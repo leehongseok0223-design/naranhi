@@ -9,16 +9,25 @@ permissions:
   security-events: write
 jobs:
   analyze:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.language == 'go' && 'windows-latest' || 'ubuntu-latest' }}
     strategy:
+      fail-fast: false
       matrix:
         language: [actions, javascript-typescript, go]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        if: matrix.language == 'go'
+        with:
+          go-version: '1.27.5'
+          cache: false
       - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           languages: ${{ matrix.language }}
-          build-mode: none
+          build-mode: ${{ matrix.language == 'go' && 'manual' || 'none' }}
+      - if: matrix.language == 'go'
+        working-directory: windows
+        run: go build .
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
