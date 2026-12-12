@@ -146,10 +146,7 @@ func store(root string, w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	limit := int64(32 << 20)
-	if len(k) == 64 {
-		limit = 250 << 20
-	}
+	limit := maxEntry(k)
 	f, err := os.CreateTemp(root, "saving")
 	if err != nil {
 		w.WriteHeader(500)
@@ -203,6 +200,8 @@ func serve(launch func(string)) {
 	var beat atomic.Int64
 	beat.Store(time.Now().Unix())
 	slots := make(chan bool, 2)
+	archiveSlot := make(chan struct{}, 1)
+	privacy := newGate(root)
 	server := &http.Server{ReadHeaderTimeout: 5 * time.Second}
 	server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
@@ -221,6 +220,28 @@ func serve(launch func(string)) {
 			return
 		}
 		beat.Store(time.Now().Unix())
+		switch r.URL.Path {
+		case "/privacy":
+			privacy.settings(w, r)
+			return
+		case "/backup", "/restore":
+			select {
+			case archiveSlot <- struct{}{}:
+				defer func() { <-archiveSlot }()
+				archiveRequest(root, w, r)
+			default:
+				w.WriteHeader(409)
+			}
+			return
+		case "/search", "/status", "/translate", "/update":
+			req, done := privacy.external(r)
+			if req == nil {
+				w.WriteHeader(423)
+				return
+			}
+			defer done()
+			r = req
+		}
 		switch r.URL.Path {
 		case "/search":
 			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1200))

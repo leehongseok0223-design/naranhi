@@ -1,0 +1,77 @@
+#inspectorTabs{display:flex;gap:3px;padding:3px;background:#e9efed;border-radius:9px;margin-bottom:17px}
+#inspectorTabs button{font-size:13px;font-weight:600;border:0;background:transparent;flex:1;padding:6px}
+#inspectorTabs [aria-selected=true]{background:#fff;color:var(--pine);box-shadow:0 1px 4px #1b3b3221}
+#catalog #inspection #editMemo{margin-left:auto;padding:3px 10px;background:transparent;color:var(--pine);font-size:12px}
+#catalogMemoHost{margin-top:18px}
+#memoEditor{display:flex;flex-direction:column;min-width:0;min-height:0;gap:9px}
+.memoToolbar{gap:5px}
+.memoToolbar label{font-size:15px;font-weight:bold}
+.memoToolbar button{font-size:12px;padding:5px 9px}
+#memoExpand{color:var(--pine);background:#e8f3ef;border-color:#ccdfd9;font-weight:600}
+#memoHalf{color:var(--pine)}
+#memoCount{align-self:flex-end;font-size:12px}
+#saved{font-weight:400;font-size:12px;white-space:nowrap;min-width:44px}
+#saved.error{color:#a33126}
+#memoRetry{color:#a33126;border-color:#e0b9b1}
+#unsavedNotes{padding:6px 15px;background:#fff4d6;color:#72391f}
+#retryNotes{margin-left:8px;padding:4px 8px}
+#memoEditor #memo{font:15px/1.8 "Malgun Gothic",sans-serif;padding:12px 14px;min-height:72px}
+#memo:focus-visible{outline:2px solid #569786;outline-offset:1px}
+#catalogMemoHost #memo{height:max(240px,56vh)}
+#clipBoard{margin-top:17px}
+#memoDialog{width:min(1110px,93vw);height:90vh;max-width:94vw;max-height:94vh;color:#18342e;padding:25px 32px}
+#memoDialog[open]{display:flex;flex-direction:column;gap:17px}
+#memoDialog::backdrop{background:#10282570}
+#memoPaper{margin:0;font-size:20px;line-height:1.45;letter-spacing:-.4px;overflow-wrap:anywhere;max-height:3em;overflow:auto}
+#largeMemoHost, #largeMemoHost #memoEditor{flex:1;display:flex;min-height:0}
+#largeMemoHost .memoToolbar{padding:0 0 14px;border-bottom:1px solid #dce8e4}
+#largeMemoHost #memoExpand{padding:6px 17px;font-size:14px}
+#largeMemoHost #memo{flex:1;width:100%;resize:none;background:#fcfdfd;border-color:transparent;padding:18px clamp(10px,5vw,72px);font-size:18px;line-height:1.95}
+#largeMemoHost #memo:focus-visible{outline:1px solid #dfe9e6}
+#catalogMemoHost #memoHalf,#largeMemoHost #memoHalf,body.home #splitMemo,body:not(.split) #paperView,body.split :is(#left,#right,#library,#clipBoard){display:none}
+#readingPages{display:flex;flex:1;min-width:0;min-height:0}
+#splitHandle{display:none;background:#e2eae7;cursor:col-resize;touch-action:none;user-select:none;align-items:center;justify-content:center}
+@media(min-width:761px){
+ body:not(.split) #reader:has(#notes:not([hidden])) #splitHandle{display:flex;flex:0 0 9px}
+}
+#splitHandle::before{content:"";background:#739d92;border-radius:6px;width:4px;height:48px}
+#splitHandle:hover,#splitHandle:active,#splitHandle:focus-visible{background:#c3dad4;outline:0}
+#splitHandle:hover::before,#splitHandle:active::before,#splitHandle:focus-visible::before{background:var(--pine)}
+#splitMemo{color:var(--pine);font-weight:bold}
+#splitMemo[aria-pressed=true]{background:var(--pine);color:white}
+body.split #reader{display:grid;grid-template-columns:minmax(0,var(--pages,50fr)) 12px minmax(0,var(--notes,50fr));grid-template-rows:minmax(0,1fr)}
+body.split #splitHandle{display:flex}
+body.split #reader[data-view=source] #translationPane,body.split #reader[data-view=translation] #sourcePane{display:none}
+body.split #notes{position:static;display:flex;width:auto;min-width:0;min-height:0;background:#f4f8f7;padding:15px 20px}
+body.split #readerMemoHost,body.split #readerMemoHost #memoEditor{display:flex;flex:1;min-height:0;min-width:0}
+body.split #readerMemoHost #memo{flex:auto;height:auto;resize:none;font-size:17px;line-height:1.9;padding:18px 22px}
+body.split .memoToolbar{gap:8px}
+body.split .memoToolbar button{font-size:13px;padding:5px 13px}
+body.split .memoToolbar label{font-size:16px}
+@media(min-width:1080px){
+ #catalog:has(#memoTab[aria-selected=true]){grid-template-columns:clamp(182px,16vw,248px) minmax(0,1fr) clamp(308px,32vw,520px)}
+}
+@media(max-width:1050px){
+ #notes .memoToolbar button{padding:4px 6px}
+ #notes .memoToolbar{gap:3px}
+ #notes .memoToolbar label{font-size:13px}
+ body.split #translation{padding:15px}
+}
+@media(max-width:760px){
+ body:not(.home) #title{min-width:90px}
+ body.split #reader{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--pages,50fr)) 14px minmax(0,var(--notes,50fr))}
+ body.split #splitHandle{cursor:row-resize}
+ body.split #splitHandle::before{height:4px;width:52px}
+ body.split #notes{padding:8px 12px}
+ body.split #readerMemoHost #memo{padding:8px 13px;font-size:15px;line-height:1.7;min-height:54px}
+ body.split #memoEditor{gap:4px}
+ body.split #memoCount{display:none}
+ body.split .head{padding:4px 8px}
+ body.split .head button{font-size:12px;padding:4px}
+ #memoDialog{padding:14px}
+ #memoPaper{font-size:17px}
+ #largeMemoHost #memo{font-size:16px;padding:10px}
+ #catalogMemoHost #memo{height:48vh}
+ #inspectorTabs{margin-bottom:9px}
+ #catalogMemoHost{margin-top:6px}
+}

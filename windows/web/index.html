@@ -3,17 +3,116 @@
 *{box-sizing:border-box} body{margin:0;color:#172e36;background:#f2f6f5;font:14px/1.55 "Malgun Gothic",sans-serif;--pine:#20685e}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d2deda;border-radius:7px;padding:7px 10px;background:white;max-width:100%}button,select{cursor:pointer}button:hover,button.active{background:#d5ebe6}button:disabled{opacity:.5;cursor:default}.strong,.strong:hover{background:var(--pine);color:white}header,footer,.row,h3{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,footer{padding:10px 16px;background:#fff;border-bottom:1px solid #d2deda}header b{font-size:21px;letter-spacing:-1px;color:var(--pine);margin-right:8px}.grow{flex:1;min-width:0}body{height:100vh;display:flex;flex-direction:column}main{display:flex;min-height:0;flex:1}aside{width:228px;overflow:auto;padding:12px}#notes{width:250px}h3{font-size:15px;margin:4px 0 12px}h3 button{font-size:12px}section{flex:1;min-width:0;display:flex;flex-direction:column;background:white;border:1px solid #dbe4e1}.head{padding:9px 12px;font-weight:bold;color:#225b52;border-bottom:1px solid #dee5e2}.scroller{overflow:auto;flex:1;background:#e4ebe9}#book{width:100%;display:block;background:white}#translation{background:white;font:17px/1.9 "휴먼명조","Batang",serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:24px;color:#202928}#translation:empty:before{content:"PDF를 열면 여기에 번역이 표시됩니다.";font:14px sans-serif;color:#677973}
 #paper{position:relative;width:100%;margin:auto}#overlay{position:absolute;inset:0;touch-action:none}#overlay.pick{cursor:crosshair}#overlay div{position:absolute;background:#ffd33366;pointer-events:none}
 #memo{width:100%;height:185px;resize:vertical;line-height:1.65}small,#info{color:#516962;font-size:12px}#items button,#clips article{display:block;width:100%;margin:7px 0;text-align:left;overflow-wrap:anywhere;padding:10px;background:white;border-radius:9px;border:1px solid #dbe6e3}#items button.active{background:#dcece8;border-color:#9ec7bd}#clips img{width:100%;display:block}#clips p{white-space:pre-wrap;max-height:150px;overflow:auto;margin:5px 0}#clips button{padding:4px 7px;font-size:12px}#clips a{font-size:12px;color:var(--pine)}#start{padding:28px;max-width:500px;margin:10% auto}#start h1{font-size:28px;letter-spacing:-1.5px;line-height:1.3}#start p{line-height:1.8}#status{color:var(--pine);font-size:12px}#page{width:58px}dialog{max-width:min(90vw,540px);border:none;border-radius:15px;padding:28px;line-height:1.8}dialog::backdrop{background:#162c3555}code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf5f2;padding:12px}#warning{padding:8px 16px;background:#fff4d6}#forest,#filter{width:100%;margin-bottom:8px}#title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}footer{border-top:1px solid #dbe4e1}a{color:#17695c} @media(max-width:1050px){aside,#notes{width:185px}button,select{padding:5px}header{font-size:12px}}@media(max-width:760px){aside{position:absolute;z-index:4;background:#eff5f3;top:110px;bottom:55px;width:230px}#notes{right:0;width:230px}}
+
+#data{width:480px;color:#172e36}#data h2{margin:0 0 12px;letter-spacing:-.7px}
+#data h3{color:var(--pine);margin:0}
+#data p{margin:4px 0 10px;font-size:13px;color:#516962}
+#data label{display:block;margin:9px 0 4px;font-weight:bold}
+#data input:not([type="checkbox"]){width:100%}
+#data hr{border:0;border-top:1px solid #d2deda;margin:18px 0}
+#data .mode{background:#e9f5f2;border-radius:9px;padding:10px 14px}
+#data .mode label{margin:0}#data .mode p{margin-bottom:0}
+#data input[type=checkbox]{accent-color:var(--pine)}
+#dataStatus{display:block;color:var(--pine);margin-top:10px}
+#dataStatus.error{color:#a33126}
 </style>
-<header><button id="left">☰ 보관함</button><img src="/brand.png" width="32" height="32" alt=""><b>나란히</b><span class="grow" id="title"></span>
+<link rel="stylesheet" href="/catalog.css">
+<link rel="stylesheet" href="/memo.css">
+<body class="home">
+<header><img src="/brand.png" width="32" height="32" alt=""><b>나란히</b><button id="home">← 보관함</button><button id="left">논문 목록</button><span class="grow" id="title">논문 보관함</span>
 <select id="model" aria-label="AI"><option value="codex">ChatGPT</option><option value="claude">Claude</option></select>
-<select id="lang" aria-label="번역 언어"></select><button id="connect">AI 연결</button><button id="search">논문 검색</button><button id="check">업데이트 확인</button><button id="right">정리</button><button id="open" class="strong">PDF 열기</button><input type="file" accept="application/pdf" id="file" hidden></header>
+<select id="lang" aria-label="번역 언어"></select><button id="connect">AI 연결</button><button id="search">논문 검색</button><button id="check">업데이트 확인</button><button id="manage">데이터 관리</button><button id="right">정리</button>
+<select id="paperView" aria-label="메모 옆에 표시할 내용"><option value="both">원문과 번역</option><option value="source">원문</option><option value="translation">번역문</option></select>
+<button id="splitMemo" aria-pressed="false">메모 반반</button>
+<button id="open" class="strong">PDF 열기</button><input type="file" accept="application/pdf" id="file" hidden></header>
 <div id="release" hidden style="background:#dcefe8;padding:8px 16px"><span id="message"></span> <a id="download" href="https://github.com/leehongseok0223-design/naranhi/releases/latest" target="_blank" rel="noopener noreferrer">업데이트 보기</a> <button id="later">닫기</button></div>
 <div id="warning" hidden></div>
-<main><aside id="library"><h3>논문 보관함</h3><input id="filter" placeholder="제목 검색"><select id="forest" aria-label="논문 폴더"></select><div class="row"><button id="folder">폴더로 이동</button><button id="remove">삭제</button></div><div id="items"></div></aside>
-<section><div class="head row">원문 <button id="minus">−</button><button id="plus">＋</button><button id="area">영역 저장</button></div>
+<div id="unsavedNotes" role="alert" hidden>저장하지 못한 메모가 있습니다. <button id="retryNotes">다시 저장</button></div>
+<main id="catalog">
+ <nav aria-label="논문 폴더">
+  <h3>내 보관함</h3>
+  <div id="collections"></div>
+  <div class="row"><h3 class="grow">폴더</h3><button id="newFolder" title="새 폴더" aria-label="새 폴더">＋</button></div>
+  <div id="folders"></div>
+  <button id="removeFolder" hidden>선택한 폴더 삭제</button>
+ </nav>
+ <div id="catalogTable">
+  <div class="row catalogBar">
+   <h2 id="collectionName"></h2><small id="resultCount" role="status"></small>
+   <input type="search" id="catalogQuery" placeholder="제목, 파일명, 저자 검색" aria-label="보관함 검색">
+   <select id="order" aria-label="정렬"><option value="recent">최근 열어 본 순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pages">쪽수 많은 순</option></select>
+   <button id="research" aria-haspopup="dialog" aria-controls="review">연구 도구</button>
+  </div>
+  <div class="grow" id="catalogScroll">
+   <table aria-label="논문 목록"><thead><tr><th>제목</th><th>저자</th><th>폴더</th><th>읽던 쪽</th></tr></thead><tbody id="papers"></tbody></table>
+   <div id="emptyCatalog" hidden><h2 id="emptyHeading"></h2><p id="emptyHint"></p><button class="strong" id="catalogAdd">PDF 열기</button></div>
+  </div>
+  <div id="catalogNotice"></div>
+ </div>
+ <div id="inspector" role="region" aria-label="논문 정보와 근거">
+  <div id="inspectorTabs" role="tablist" aria-label="논문 정리">
+   <button role="tab" id="infoTab" aria-controls="detailsPane" aria-selected="true">논문 정보</button>
+   <button role="tab" id="memoTab" aria-controls="catalogMemoHost" aria-selected="false" tabindex="-1">메모</button>
+  </div>
+  <p id="inspectorHint">논문을 선택하면 정보와 저장한 근거를 볼 수 있습니다.</p>
+  <div id="inspection" hidden>
+   <h2 id="paperHeading"></h2>
+   <div id="detailsPane" role="tabpanel" aria-labelledby="infoTab">
+   <dl id="facts"></dl>
+   <div class="row"><button id="readPaper" class="strong grow">이어서 읽기</button><button id="movePaper">폴더 이동</button><button id="deletePaper">삭제</button></div>
+   <h3>연구 메모 <button id="editMemo">편집</button></h3><div id="memoPreview"></div>
+   <h3>저장한 근거 <small id="evidenceCount"></small></h3><div id="evidence"></div>
+   </div>
+   <div id="catalogMemoHost" role="tabpanel" aria-labelledby="memoTab" hidden></div>
+  </div>
+ </div>
+</main>
+<dialog id="review" aria-labelledby="reviewTitle">
+ <div class="row"><h2 id="reviewTitle" class="grow">연구 도구</h2><button id="closeReview">닫기</button></div>
+ <p id="reviewCount" role="status"></p>
+ <div id="reviewFields">
+  <label>연구 질문<input id="question" placeholder="검토할 질문"></label>
+  <label>포함 기준<input id="includeCriteria" placeholder="대상, 연구 설계 등"></label>
+  <label>제외 기준<input id="excludeCriteria" placeholder="중복 보고, 대상 불일치 등"></label>
+ </div>
+ <p>PDF 서지정보와 첫 쪽에서 찾은 DOI 후보입니다. 원문을 열어 누락 정보와 중복 후보를 대조하세요. 기존 PDF는 다시 열 때 정보가 갱신됩니다.</p>
+ <div id="reviewList"><table aria-label="인용 점검과 문헌 검토"><thead><tr><th>논문 · DOI 후보</th><th>인용 점검</th><th>판단</th><th>검토 메모 · 제외 사유</th></tr></thead><tbody id="reviewRows"></tbody></table></div>
+ <p>검토 내용은 앱을 닫거나 새로고침하면 사라집니다. 검토표에는 논문별 메모, 번역문 발췌, 영역 위치와 PDF 쪽수가 포함되며 암호화되지 않습니다.</p>
+ <div class="row"><small>K-Dense · <a href="/ResearchSkills/NOTICE.md" target="_blank" rel="noopener">출처</a> · <a href="/ResearchSkills/LICENSE.txt" target="_blank" rel="noopener">MIT</a></small><output id="reviewStatus" class="grow" role="status"></output><button id="saveReview" class="strong">검토표 저장 (TSV)</button></div>
+</dialog>
+<dialog id="organize" aria-labelledby="actionTitle">
+ <form id="organizeForm">
+  <h2 id="actionTitle"></h2><p id="actionPaper"></p>
+  <label id="folderFields">폴더 이름<input id="folderName" list="suggestions" maxlength="120" autocomplete="off"><datalist id="suggestions"></datalist></label>
+  <p id="actionHint"></p>
+  <div class="row"><button type="button" id="cancelAction">취소</button><button class="strong" id="confirmAction" type="submit"></button></div>
+ </form>
+</dialog>
+<main id="reader"><aside id="library"><h3>논문 보관함</h3><input id="filter" placeholder="제목 검색"><select id="forest" aria-label="논문 폴더"></select><div class="row"><button id="folder">폴더로 이동</button><button id="remove">삭제</button></div><div id="items"></div></aside>
+<div id="readingPages">
+<section id="sourcePane"><div class="head row">원문 <button id="minus">−</button><button id="plus">＋</button><button id="area">영역 저장</button></div>
 <div id="source" class="scroller"><div id="start"><h1>원문과 번역을 나란히</h1><p>PDF를 열거나 이곳에 끌어놓으세요. 번역은 ChatGPT 또는 Claude 구독으로 진행합니다.</p><p>연결 후 PDF를 열면 추출한 본문이 선택한 AI로 자동 전송됩니다. 외부 전송이 가능한 문서만 열어 주세요.</p><button id="startOpen" class="strong">논문 열기</button></div><div id="paper"><canvas id="book" hidden></canvas><div id="overlay"></div></div></div></section>
-<section><div class="head row"><span id="label" class="grow">번역</span><button id="excerpt">선택 저장</button><button id="copy">복사</button></div><div id="translation" class="scroller"></div></section>
-<aside id="notes"><h3>메모장 <small id="saved"></small></h3><textarea id="memo" disabled placeholder="논문별로 메모를 남기세요."></textarea><h3>저장한 표시</h3><div id="clips"></div></aside></main>
+<section id="translationPane"><div class="head row"><span id="label" class="grow">번역</span><button id="excerpt">선택 저장</button><button id="copy">복사</button></div><div id="translation" class="scroller"></div></section>
+</div>
+<div id="splitHandle" role="separator" aria-label="논문과 메모 크기 조절" aria-controls="readingPages notes" aria-orientation="vertical" aria-valuenow="50" tabindex="0" title="드래그하거나 방향키로 조절하세요. 두 번 클릭하면 반반으로 돌아갑니다."></div>
+<aside id="notes">
+ <div id="readerMemoHost">
+  <div id="memoEditor">
+   <div class="row memoToolbar">
+    <label for="memo">메모장</label><small id="saved" class="grow" role="status"></small>
+    <button id="memoRetry" hidden>다시 저장</button>
+    <button id="memoHalf" title="논문과 메모를 반반으로 보기">반반</button>
+    <button id="memoExpand" aria-haspopup="dialog" aria-controls="memoDialog">확대</button>
+   </div>
+   <textarea id="memo" disabled autocomplete="off" spellcheck="false" placeholder="논문별로 메모를 남기세요."></textarea>
+   <small id="memoCount"></small>
+  </div>
+ </div>
+ <div id="clipBoard"><h3>저장한 표시</h3><div id="clips"></div></div>
+</aside></main>
+<dialog id="memoDialog" aria-labelledby="memoPaper">
+ <h2 id="memoPaper"></h2><div id="largeMemoHost"></div>
+</dialog>
 <footer><button id="prev">‹</button><input type="number" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next">›</button><span id="status" class="grow"></span><button id="pause">일시 정지</button><button id="export">번역 저장</button></footer>
 <dialog id="results"><form method="dialog"><button style="float:right">닫기</button></form><h2>학술 논문 검색</h2><form id="query" class="row"><input id="keywords" required maxlength="300" class="grow" placeholder="논문명 또는 주제"><button class="strong">검색</button></form><p>검색어가 Crossref에 전송됩니다. 논문 제목을 눌러 원문 사이트로 이동하세요.</p><div id="hits"></div></dialog>
 <dialog id="help"><h2>구독 계정 연결</h2><p>Windows 터미널에서 사용할 서비스의 공식 도구를 설치하고 로그인하세요. 설치 후에는 터미널과 나란히를 다시 열어 주세요.</p>
@@ -23,4 +122,30 @@ codex.cmd login</code>
 claude auth login</code>
 <p>연결하면 열린 논문의 본문이 선택한 서비스에 자동 전송되며 구독 사용량이 차감될 수 있습니다.</p>
 <form method="dialog"><button>닫기</button> <button id="retry" class="strong">연결 다시 확인</button></form></dialog>
+<dialog id="data" aria-labelledby="dataHeading">
+<div class="row"><h2 class="grow" id="dataHeading">데이터 관리</h2><button id="closeData">닫기</button></div>
+<div class="mode">
+<label><input id="private" type="checkbox"> 개인정보 보호 모드</label>
+<p>AI 번역과 연결 확인, 논문 검색, 업데이트 확인을 중지합니다. 저장한 번역과 메모는 계속 볼 수 있습니다. 이미 전송한 내용은 회수할 수 없습니다.</p>
+</div>
+<hr>
+<div class="row"><h3 class="grow">Windows 보관함</h3><button id="toBackup" class="active">백업</button><button id="toRestore">복원</button></div>
+<p>보관함의 PDF 사본, 폴더, 번역, 메모와 표시를 하나의 파일에 담습니다. 백업 파일만 암호화됩니다. 최대 1GB까지 지원합니다.</p>
+<form id="transfer">
+<div id="importOptions" hidden>
+<label for="archive">나란히 Windows 백업 파일</label>
+<input id="archive" type="file" accept=".narwin">
+<p>현재 보관함에 없는 논문만 추가하며 같은 PDF의 기존 메모와 번역은 유지합니다. 다른 나란히 창을 닫고 신뢰하는 백업만 선택하세요.</p>
+</div>
+<label for="pass">백업 비밀번호</label>
+<input id="pass" type="password" autocomplete="off" required placeholder="10자 이상">
+<div id="repeatOptions">
+<label for="repeat">비밀번호 확인</label>
+<input id="repeat" type="password" autocomplete="off">
+<p>비밀번호를 잊으면 복원할 수 없습니다.</p>
+</div>
+<button class="strong" id="runTransfer" type="submit">암호화 백업 만들기</button>
+<output id="dataStatus" role="status"></output>
+</form>
+</dialog>
 <script type="module" src="reader.mjs"></script></html>

@@ -22,7 +22,7 @@ func TestReader(t *testing.T) {
 	}
 	parts := strings.Split(u, "#")
 	base, token := parts[0], parts[1]
-	for _, page := range []string{"", "reader.mjs", "pdf.worker.min.mjs"} {
+	for _, page := range []string{"", "reader.mjs", "catalog.mjs", "catalog.css", "memo.css", "memo.mjs", "research.mjs", "ResearchSkills/NOTICE.md", "ResearchSkills/LICENSE.txt", "pdf.worker.min.mjs"} {
 		r, e := http.Get(base + page)
 		if e != nil || r.StatusCode != 200 {
 			t.Fatal(page, e)
@@ -43,6 +43,21 @@ func TestReader(t *testing.T) {
 	}
 	id := strings.Repeat("a", 64)
 	send("read?key=library", "", "", 403)
+	send("privacy", "on", "", 403)
+	send("backup", "", "", 403)
+	send("restore", "", token, 400)
+	if send("privacy", "on", token, 200) != "true\n" {
+		t.Fatal("private mode")
+	}
+	for _, route := range []string{"search", "status", "translate", "update"} {
+		send(route, "", token, 423)
+	}
+	if send("privacy", "", token, 200) != "true\n" {
+		t.Fatal("privacy persistence")
+	}
+	if send("privacy", "off", token, 200) != "false\n" {
+		t.Fatal("privacy reset")
+	}
 	send("write?key=../test", "", token, 400)
 	for _, suffix := range []string{"", "-notes", "-codex_ko_pages"} {
 		send("write?key="+id+suffix, "초안", token, 200)
