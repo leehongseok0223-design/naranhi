@@ -52,11 +52,14 @@ func command(ctx context.Context, name string, args ...string) (*exec.Cmd, error
 		return nil, os.ErrInvalid
 	}
 	cmd := exec.CommandContext(ctx, path, args...)
-	for _, v := range os.Environ() {
-		u := strings.ToUpper(v)
-		if !strings.HasPrefix(u, "OPENAI_") && !strings.HasPrefix(u, "ANTHROPIC_") && !strings.HasPrefix(u, "CLAUDE_") && !strings.HasPrefix(u, "CODEX_") {
-			cmd.Env = append(cmd.Env, v)
+	cmd.Env = []string{}
+	for _, key := range []string{"SystemRoot", "WINDIR", "COMSPEC", "PATHEXT", "PATH", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "HOME", "USERNAME", "LANG", "HOMEPATH", "HOMEDRIVE", "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "PROCESSOR_ARCHITECTURE", "OS"} {
+		if value, ok := os.LookupEnv(key); ok {
+			cmd.Env = append(cmd.Env, key+"="+value)
 		}
+	}
+	if name == "claude" {
+		cmd.Env = append(cmd.Env, "CLAUDE_CODE_SAFE_MODE=1")
 	}
 	cmd.WaitDelay = 3 * time.Second
 	hide(cmd)
@@ -91,7 +94,7 @@ func ready(ctx context.Context, name string) bool {
 		LoggedIn                                                bool
 		AuthMethod, APIProvider, SubscriptionType, APIKeySource string
 	}
-	return e == nil && json.Unmarshal(v, &a) == nil && a.LoggedIn && a.AuthMethod == "claude.ai" && a.APIProvider == "firstParty" && a.SubscriptionType != "" && (a.APIKeySource == "" || a.APIKeySource == "none")
+	return e == nil && json.Unmarshal(v, &a) == nil && a.LoggedIn && a.AuthMethod == "claude.ai" && a.APIProvider == "firstParty" && (a.SubscriptionType == "pro" || a.SubscriptionType == "max" || a.SubscriptionType == "team" || a.SubscriptionType == "enterprise") && (a.APIKeySource == "" || a.APIKeySource == "none")
 }
 func translate(ctx context.Context, name, lang, text string) (string, error) {
 	data, _ := json.Marshal(text)
@@ -228,7 +231,7 @@ func serve(launch func(string)) {
 			ctx, cancel := context.WithTimeout(r.Context(), 18*time.Second)
 			defer cancel()
 			req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.crossref.org/works?rows=12&select=DOI,title,publisher&query.bibliographic="+url.QueryEscape(string(body)), nil)
-			req.Header.Set("User-Agent", "Naranhi/1.14 (https://github.com/leehongseok0223-design/naranhi)")
+			req.Header.Set("User-Agent", "Naranhi/1.15 (https://github.com/leehongseok0223-design/naranhi)")
 			response, e := http.DefaultClient.Do(req)
 			if e != nil {
 				w.WriteHeader(502)
@@ -239,6 +242,8 @@ func serve(launch func(string)) {
 			w.WriteHeader(response.StatusCode)
 			io.Copy(w, io.LimitReader(response.Body, 1<<20))
 			return
+		case "/update":
+			update(w, r)
 		case "/ping":
 			return
 		case "/read", "/write", "/remove":

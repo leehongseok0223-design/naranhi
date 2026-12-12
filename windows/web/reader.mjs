@@ -197,3 +197,17 @@ $('query').onsubmit=async e=>{
  if(!hits.childElementCount)hits.textContent='검색 결과가 없습니다.'
  }catch{hits.textContent='검색에 실패했습니다. 잠시 후 다시 시도하세요.'}
 }
+async function checkRelease(manual=false){
+ $('check').disabled=true
+ try {
+  const {current,next}=await (await api('update')).json()
+  $('message').textContent=next?'나란히 '+next+' 업데이트가 있습니다.':'최신 버전 '+current+'을 사용 중입니다.'
+  $('download').hidden=!next;$('release').hidden=!manual&&!next
+ }catch{
+  if(manual){$('message').textContent='업데이트 확인에 실패했습니다. 잠시 후 다시 시도하세요.';$('download').hidden=true;$('release').hidden=false}
+ }finally{$('check').disabled=false}
+}
+$('later').onclick=()=>$('release').hidden=true
+$('check').onclick=()=>checkRelease(true)
+checkRelease()
+setInterval(checkRelease,86400000)

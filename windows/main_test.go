@@ -54,3 +54,11 @@ func TestReader(t *testing.T) {
 	send("remove?key="+id, "", token, 200)
 	send("read?key="+id+"-notes", "", token, 204)
 }
+
+func TestVersions(t *testing.T) {
+	for tag, ok := range map[string]bool{"v1.15.1": true, "v1.16": true, "v2.0": true, "v1.15": false, "v1.15.0": false, "v1.9": false, "v2.0-beta": false, "v2.0/site": false} {
+		if newer(tag, "1.15") != ok {
+			t.Fatal(tag)
+		}
+	}
+}
