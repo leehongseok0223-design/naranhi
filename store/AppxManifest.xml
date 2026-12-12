@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap rescap">
+  <Identity Name="Naranhi.ValidationOnly" Publisher="CN=NaranhiValidation" Version="1.15.0.0" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>나란히</DisplayName>
+    <PublisherDisplayName>Naranhi Validation</PublisherDisplayName>
+    <Logo>Assets\Logo50.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources><Resource Language="ko-kr"/></Resources>
+  <Applications>
+    <Application Id="Naranhi" Executable="Naranhi.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="나란히" Description="PDF 논문을 읽고 번역과 메모를 정리하세요."
+        Square150x150Logo="Assets\Logo150.png" Square44x44Logo="Assets\Logo44.png" BackgroundColor="transparent"/>
+    </Application>
+  </Applications>
+  <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>

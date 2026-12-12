@@ -200,7 +200,8 @@ $('query').onsubmit=async e=>{
 async function checkRelease(manual=false){
  $('check').disabled=true
  try {
-  const {current,next}=await (await api('update')).json()
+  const {current,next,channel}=await (await api('update')).json()
+  if(channel==="store"){if(manual){$("message").textContent="Microsoft Store 라이브러리에서 업데이트를 확인하세요.";$("download").hidden=true;$("release").hidden=false}return}
   $('message').textContent=next?'나란히 '+next+' 업데이트가 있습니다.':'최신 버전 '+current+'을 사용 중입니다.'
   $('download').hidden=!next;$('release').hidden=!manual&&!next
  }catch{

@@ -13,6 +13,8 @@ import (
 
 const version = "1.15"
 
+var channel = "github"
+
 var numbered = regexp.MustCompile(`^v[0-9]{1,6}\.[0-9]{1,6}(\.[0-9]{1,6})?$`)
 
 func newer(tag, current string) bool {
@@ -30,6 +32,11 @@ func newer(tag, current string) bool {
 	return false
 }
 func update(w http.ResponseWriter, r *http.Request) {
+	if channel == "store" {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"channel": "store"})
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/repos/leehongseok0223-design/naranhi/releases/latest", nil)
