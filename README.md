@@ -1,0 +1,31 @@
+# 나란히
+
+**원문 옆에서 번역을 읽고, 읽은 자리에서 바로 정리하세요.**
+
+이미 구독 중인 ChatGPT나 Claude를 연결해 쓰는 Mac용 PDF 논문 리더입니다. 논문을 찾고, 낯선 표현을 원문과 대조하고, 다음 연구에 쓸 그림과 문장을 한곳에 모을 수 있습니다.
+
+[**Mac용 나란히 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/latest/download/Naranhi-Mac.zip)  ·  [화면 예시와 설치 안내](https://leehongseok0223-design.github.io/naranhi/)  ·  [업데이트 기록](https://github.com/leehongseok0223-design/naranhi/releases)
+
+Apple Silicon Mac · macOS 14 이상 · ZIP
+
+## 읽고 싶은 논문 한 편으로 시작하세요
+
+1. **논문 검색**에서 연구 주제를 입력하거나 가지고 있는 PDF를 여세요. 보관함에 주제별 폴더를 만들 수 있습니다.
+2. **원본 양식**에서 원문과 번역을 나란히 대조하세요. 쪽을 넘겨도 번역은 계속됩니다. 저장된 쪽은 다시 열어도 그대로입니다.
+3. **정리**에서 발췌와 그림을 모으세요. 메모장에 적은 내용은 논문별로 자동 저장됩니다. 발췌를 클릭하면 그 위치로 돌아갑니다.
+
+## 설치와 계정 연결
+
+ZIP을 풀어 나란히 앱을 응용 프로그램 폴더로 옮기세요. 이 버전은 Apple 공증을 받지 않아 macOS에서 실행을 차단할 수 있습니다. 터미널에서 다운로드 폴더의 파일을 `shasum -a 256 ~/Downloads/Naranhi-Mac.zip`으로 확인하고 릴리스에 첨부된 SHA256SUMS.txt와 비교하세요. 출처를 신뢰하는 경우에만 [Apple 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
+
+첫 화면에서 ChatGPT 또는 Claude를 선택합니다. 설치가 필요하면 **설치**를 누르고 터미널에서 Codex CLI 또는 Claude Code에 본인 계정으로 로그인하세요. 서비스 이용이 가능한 계정과 인터넷 연결이 필요합니다.
+
+**연결 후 PDF를 열면 번역할 본문과 도표 문구가 선택한 AI로 자동 전송되며 구독 사용량이 차감될 수 있습니다.** 외부 전송이 허용된 문서만 여세요. 검색어는 학술 데이터베이스로 전송됩니다. AI 검색어 추천을 선택하면 입력한 검색어를 연결한 AI로 보냅니다.
+
+복잡한 표, 수식, 그림 안의 글자는 위치나 번역이 달라질 수 있습니다. 수치와 연구 결론은 원문을 확인하세요.
+
+## 문의와 구성 요소
+
+[문제 신고 및 기능 제안](https://github.com/leehongseok0223-design/naranhi/issues)에는 개인 정보와 비공개 논문을 올리지 마세요.
+
+이 저장소는 앱 다운로드와 안내 페이지를 제공합니다. 논문 검색에 [paper-search-pro](https://github.com/O0000-code/paper-search-pro)를 사용하며 라이선스와 고지는 앱에 포함했습니다.
