@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 jobs:
   test:
     runs-on: windows-latest
@@ -21,7 +24,7 @@ jobs:
           go-version: '1.27.5'
           cache: false
       - run: go test -v ./...
-      - run: go build -trimpath -ldflags="-H windowsgui -s -w" -o Naranhi.exe .
+      - run: go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o Naranhi.exe .
       - name: Check executable on Windows
         run: |
           Add-Type -AssemblyName System.Drawing
@@ -32,3 +35,8 @@ jobs:
           Start-Sleep -Seconds 4
           if ($app.HasExited) { throw "App exited during startup" }
           Stop-Process -Id $app.Id
+      - run: Get-FileHash Naranhi.exe | Format-List
+      - uses: actions/attest@883316c9a633211613c50ae9d2fc9d0aadbc7fb6
+        if: github.ref == 'refs/heads/main'
+        with:
+          subject-path: windows/Naranhi.exe

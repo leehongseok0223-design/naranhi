@@ -37,3 +37,11 @@ ZIP을 풀어 나란히 앱을 응용 프로그램 폴더로 옮기세요. 이 �
 [문제 신고 및 기능 제안](https://github.com/leehongseok0223-design/naranhi/issues)에는 개인 정보와 비공개 논문을 올리지 마세요.
 
 이 저장소는 앱 다운로드와 안내 페이지를 제공합니다. Windows에서 논문 검색은 Crossref를 사용하고, PDF를 열 때 [PDF.js](https://github.com/mozilla/pdf.js) 6.5.438을 사용합니다. Mac의 논문 검색에 [paper-search-pro](https://github.com/O0000-code/paper-search-pro)를 사용하며 라이선스와 고지는 앱에 포함했습니다.
+
+### 1.15 업데이트
+
+1.14 이하에서는 새 버전을 한 번 직접 받아 주세요. 1.15부터 시작할 때와 실행 중 24시간마다 GitHub에서 새 버전을 확인합니다. 확인 요청에 논문과 메모는 포함되지 않습니다. 설치는 직접 선택합니다.
+
+Windows 실행 파일에는 7가지 크기의 아이콘이 들어 있습니다. Windows Smart App Control에서 차단한 경우 보안 설정을 유지하고 서명된 버전을 기다려 주세요. Mac에서는 논문 검색에 ‘검색 도구 업데이트’가 보이면 눌러 주세요.
+
+Windows 아이콘 리소스를 다시 만들려면 windows 폴더에서 `go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resource_windows_amd64.syso`를 실행하세요.
