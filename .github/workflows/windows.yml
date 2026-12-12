@@ -1,0 +1,30 @@
+name: Windows reader
+on:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - run: go test -v ./...
+      - run: go build -trimpath -ldflags="-H windowsgui -s -w" -o Naranhi.exe .
+      - name: Check executable on Windows
+        run: |
+          $app = Start-Process -FilePath .\Naranhi.exe -PassThru
+          Start-Sleep -Seconds 4
+          if ($app.HasExited) { throw "App exited during startup" }
+          Stop-Process -Id $app.Id

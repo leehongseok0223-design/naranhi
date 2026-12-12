@@ -1,0 +1,56 @@
+package main
+
+import (
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestReader(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("APPDATA", root)
+	t.Setenv("HOME", root)
+	launched := make(chan string, 1)
+	go serve(func(u string) { launched <- u })
+	var u string
+	select {
+	case u = <-launched:
+	case <-time.After(10 * time.Second):
+		t.Fatal("no server")
+	}
+	parts := strings.Split(u, "#")
+	base, token := parts[0], parts[1]
+	for _, page := range []string{"", "reader.mjs", "pdf.worker.min.mjs"} {
+		r, e := http.Get(base + page)
+		if e != nil || r.StatusCode != 200 {
+			t.Fatal(page, e)
+		}
+		r.Body.Close()
+	}
+	send := func(path, body, secret string, status int) string {
+		req, _ := http.NewRequest("POST", base+path, strings.NewReader(body))
+		req.Header.Set("Origin", strings.TrimSuffix(base, "/"))
+		req.Header.Set("X-Naranhi", secret)
+		r, e := http.DefaultClient.Do(req)
+		if e != nil || r.StatusCode != status {
+			t.Fatal(path, e, r)
+		}
+		defer r.Body.Close()
+		data, _ := io.ReadAll(r.Body)
+		return string(data)
+	}
+	id := strings.Repeat("a", 64)
+	send("read?key=library", "", "", 403)
+	send("write?key=../test", "", token, 400)
+	for _, suffix := range []string{"", "-notes", "-codex_ko_pages"} {
+		send("write?key="+id+suffix, "초안", token, 200)
+		send("write?key="+id+suffix, "연구", token, 200)
+		if send("read?key="+id+suffix, "", token, 200) != "연구" {
+			t.Fatal("save failed")
+		}
+	}
+	send("remove?key="+id, "", token, 200)
+	send("read?key="+id+"-notes", "", token, 204)
+}
