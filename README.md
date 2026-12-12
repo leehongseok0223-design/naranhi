@@ -2,19 +2,27 @@
 
 **원문 옆에서 번역을 읽고, 읽은 자리에서 바로 정리하세요.**
 
-이미 구독 중인 ChatGPT나 Claude를 연결해 쓰는 Mac용 PDF 논문 리더입니다. 논문을 찾고, 낯선 표현을 원문과 대조하고, 다음 연구에 쓸 그림과 문장을 한곳에 모을 수 있습니다.
+이미 구독 중인 ChatGPT나 Claude를 연결해 쓰는 Windows와 Mac용 PDF 논문 리더입니다. 논문을 찾고, 낯선 표현을 원문과 대조하고, 다음 연구에 쓸 그림과 문장을 한곳에 모을 수 있습니다.
 
-[**Mac용 나란히 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/latest/download/Naranhi-Mac.zip)  ·  [화면 예시와 설치 안내](https://leehongseok0223-design.github.io/naranhi/)  ·  [업데이트 기록](https://github.com/leehongseok0223-design/naranhi/releases)
+[**Windows용 나란히 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/latest/download/Naranhi-Windows-x64.zip) · [**Mac용 나란히 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/latest/download/Naranhi-Mac.zip)  ·  [화면 예시와 설치 안내](https://leehongseok0223-design.github.io/naranhi/)  ·  [업데이트 기록](https://github.com/leehongseok0223-design/naranhi/releases)
 
-Apple Silicon Mac · macOS 14 이상 · ZIP
+Windows 10·11 x64 또는 Apple Silicon Mac · macOS 14 이상
 
 ## 읽고 싶은 논문 한 편으로 시작하세요
 
 1. **논문 검색**에서 연구 주제를 입력하거나 가지고 있는 PDF를 여세요. 보관함에 주제별 폴더를 만들 수 있습니다.
-2. **원본 양식**에서 원문과 번역을 나란히 대조하세요. 쪽을 넘겨도 번역은 계속됩니다. 저장된 쪽은 다시 열어도 그대로입니다.
+2. Mac의 **원본 양식** 또는 Windows의 **텍스트** 보기에서 원문과 번역을 나란히 대조하세요. 쪽을 넘겨도 번역은 계속됩니다. 저장된 쪽은 다시 열어도 그대로입니다.
 3. **정리**에서 발췌와 그림을 모으세요. 메모장에 적은 내용은 논문별로 자동 저장됩니다. 발췌를 클릭하면 그 위치로 돌아갑니다.
 
 ## 설치와 계정 연결
+
+### Windows
+
+ZIP을 모두 풀고 Naranhi.exe를 실행하세요. 최신 Microsoft Edge 창에서 열립니다. **AI 연결**에서 공식 도구 설치와 로그인을 안내합니다. Windows용은 서명되지 않았습니다. [파일 확인 안내](https://leehongseok0223-design.github.io/naranhi/#install)를 참고하세요.
+
+Windows에서는 텍스트 PDF를 쪽별로 번역하며, 원문 영역 PNG와 번역 텍스트를 저장할 수 있습니다. 스캔 인식과 원본 양식 번역은 Mac에서 지원합니다. Windows에서 보관함에 추가한 PDF 사본과 메모는 `%APPDATA%\Naranhi`에 저장됩니다.
+
+### Mac
 
 ZIP을 풀어 나란히 앱을 응용 프로그램 폴더로 옮기세요. 이 버전은 Apple 공증을 받지 않아 macOS에서 실행을 차단할 수 있습니다. 터미널에서 다운로드 폴더의 파일을 `shasum -a 256 ~/Downloads/Naranhi-Mac.zip`으로 확인하고 릴리스에 첨부된 SHA256SUMS.txt와 비교하세요. 출처를 신뢰하는 경우에만 [Apple 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
 
@@ -28,4 +36,4 @@ ZIP을 풀어 나란히 앱을 응용 프로그램 폴더로 옮기세요. 이 �
 
 [문제 신고 및 기능 제안](https://github.com/leehongseok0223-design/naranhi/issues)에는 개인 정보와 비공개 논문을 올리지 마세요.
 
-이 저장소는 앱 다운로드와 안내 페이지를 제공합니다. 논문 검색에 [paper-search-pro](https://github.com/O0000-code/paper-search-pro)를 사용하며 라이선스와 고지는 앱에 포함했습니다.
+이 저장소는 앱 다운로드와 안내 페이지를 제공합니다. Windows에서 논문 검색은 Crossref를 사용하고, PDF를 열 때 [PDF.js](https://github.com/mozilla/pdf.js) 6.5.438을 사용합니다. Mac의 논문 검색에 [paper-search-pro](https://github.com/O0000-code/paper-search-pro)를 사용하며 라이선스와 고지는 앱에 포함했습니다.
