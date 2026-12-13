@@ -333,7 +333,7 @@
         <h2 id="install-heading">Windows 설치</h2>
         <ol class="steps">
           <li><h3>압축 풀기</h3><p>Windows 10·11 x64 PC에서 Naranhi-Windows-x64.zip을 내려받고 ‘모두 압축 풀기’를 선택하세요.</p></li>
-          <li><h3>Naranhi.exe 실행</h3><p>최신 Microsoft Edge가 필요합니다. 앱 창이 열리면 ‘AI 연결’에서 설치와 로그인 방법을 확인하세요. PDF 사본, 번역과 메모는 내 PC에 저장됩니다.</p>
+          <li><h3>Naranhi.exe 실행</h3><p>최신 Microsoft Edge가 필요합니다. 앱 창이 열리면 ‘설정 → 구독 AI 연결’에서 설치와 로그인 방법을 확인하세요. PDF 사본, 번역과 메모는 기본으로 내 PC에 저장됩니다. <a href="#drive">저장 위치 설정</a></p>
           <details open><summary>Windows 보안 경고가 뜰 때</summary>
           <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 ZIP의 SHA-256을 비교합니다.</p>
           <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Windows-x64.zip").Hash -eq '6e91501922a017e41aada9d5debbe974dc1d470b9fbc86cf4bb2cc0a6640b9e5'</pre>
@@ -362,10 +362,22 @@
           </li>
         </ol>
       </section>
+      <section class="chapter" id="drive" aria-labelledby="drive-heading">
+        <h2 id="drive-heading">내 드라이브 설정</h2>
+        <div>
+          <p>상단 톱니바퀴에서 <strong>설정 → 내 드라이브</strong>를 여세요. 보관함과 메모를 저장할 폴더를 선택하세요. 컴퓨터에 연결한 Google Drive나 OneDrive의 동기화 폴더도 사용할 수 있습니다.</p>
+          <p>새 폴더를 선택하면 현재 보관함을 복사합니다. 기존 보관함을 선택하면 해당 자료를 열고, 두 보관함을 합치거나 덮어쓰지 않습니다.</p>
+          <dl>
+            <div><dt>Mac</dt><dd><code>Naranhi-Mac</code> 폴더를 사용합니다. 기존 PDF는 원래 위치에서 열므로 원본도 따로 보관하세요.</dd></div>
+            <div><dt>Windows</dt><dd><code>Naranhi-Windows</code> 폴더에 보관함과 PDF 사본을 함께 저장합니다.</dd></div>
+          </dl>
+          <p class="notice">동기화 폴더의 자료는 드라이브 앱을 통해 클라우드에 올라갈 수 있습니다. 공유 범위를 확인하고 한 번에 한 기기에서만 편집하세요.</p>
+        </div>
+      </section>
       <section class="chapter" id="connect" aria-labelledby="connect-heading">
         <h2 id="connect-heading">AI 연결</h2>
         <div>
-          <p>Mac에서는 첫 화면에서 ‘설치’를 누르면 터미널에서 공식 도구를 설치합니다. 도구가 이미 있으면 ‘로그인’을 눌러 본인 계정을 연결하세요. Windows는 앱의 ‘AI 연결’에서 필요한 터미널 명령을 확인하세요.</p>
+          <p>‘설정 → 구독 AI 연결’에서 사용할 서비스를 선택하세요. 공식 도구가 없으면 ‘설치’를 누르고, 이미 설치되어 있으면 ‘로그인’을 눌러 본인 계정을 연결하세요.</p>
           <dl>
             <div><dt>ChatGPT</dt><dd>Codex CLI에서 ChatGPT 계정으로 로그인합니다.</dd></div>
             <div><dt>Claude</dt><dd>Claude Code에서 Claude 계정으로 로그인합니다.</dd></div>

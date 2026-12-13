@@ -4,24 +4,20 @@
 #paper{position:relative;width:100%;margin:auto}#overlay{position:absolute;inset:0;touch-action:none}#overlay.pick{cursor:crosshair}#overlay div{position:absolute;background:#ffd33366;pointer-events:none}
 #memo{width:100%;height:185px;resize:vertical;line-height:1.65}small,#info{color:#516962;font-size:12px}#items button,#clips article{display:block;width:100%;margin:7px 0;text-align:left;overflow-wrap:anywhere;padding:10px;background:white;border-radius:9px;border:1px solid #dbe6e3}#items button.active{background:#dcece8;border-color:#9ec7bd}#clips img{width:100%;display:block}#clips p{white-space:pre-wrap;max-height:150px;overflow:auto;margin:5px 0}#clips button{padding:4px 7px;font-size:12px}#clips a{font-size:12px;color:var(--pine)}#start{padding:28px;max-width:500px;margin:10% auto}#start h1{font-size:28px;letter-spacing:-1.5px;line-height:1.3}#start p{line-height:1.8}#status{color:var(--pine);font-size:12px}#page{width:58px}dialog{max-width:min(90vw,540px);border:none;border-radius:15px;padding:28px;line-height:1.8}dialog::backdrop{background:#162c3555}code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf5f2;padding:12px}#warning{padding:8px 16px;background:#fff4d6}#forest,#filter{width:100%;margin-bottom:8px}#title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}footer{border-top:1px solid #dbe4e1}a{color:#17695c} @media(max-width:1050px){aside,#notes{width:185px}button,select{padding:5px}header{font-size:12px}}@media(max-width:760px){aside{position:absolute;z-index:4;background:#eff5f3;top:110px;bottom:55px;width:230px}#notes{right:0;width:230px}}
 
-#data{width:480px;color:#172e36}#data h2{margin:0 0 12px;letter-spacing:-.7px}
-#data h3{color:var(--pine);margin:0}
-#data p{margin:4px 0 10px;font-size:13px;color:#516962}
-#data label{display:block;margin:9px 0 4px;font-weight:bold}
-#data input:not([type="checkbox"]){width:100%}
-#data hr{border:0;border-top:1px solid #d2deda;margin:18px 0}
-#data .mode{background:#e9f5f2;border-radius:9px;padding:10px 14px}
-#data .mode label{margin:0}#data .mode p{margin-bottom:0}
-#data input[type=checkbox]{accent-color:var(--pine)}
-#dataStatus{display:block;color:var(--pine);margin-top:10px}
-#dataStatus.error{color:#a33126}
 </style>
 <link rel="stylesheet" href="/catalog.css">
 <link rel="stylesheet" href="/memo.css">
+<link rel="stylesheet" href="/settings.css">
 <body class="home">
 <header><img src="/brand.png" width="32" height="32" alt=""><b>나란히</b><button id="home">← 보관함</button><button id="left">논문 목록</button><span class="grow" id="title">논문 보관함</span>
 <select id="model" aria-label="AI"><option value="codex">ChatGPT</option><option value="claude">Claude</option></select>
-<select id="lang" aria-label="번역 언어"></select><button id="connect">AI 연결</button><button id="search">논문 검색</button><button id="check">업데이트 확인</button><button id="manage">데이터 관리</button><button id="right">정리</button>
+<select id="lang" aria-label="번역 언어"></select>
+<button id="connect" aria-label="설정 · 내 드라이브와 구독 AI 연결" aria-haspopup="dialog" aria-controls="help" title="설정 · 내 드라이브와 구독 AI 연결">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
+  <path d="M10 2h4l.6 2.6 1.8 1 2.5-.8 2 3.5-1.9 1.8v3.8l1.9 1.8-2 3.5-2.5-.8-1.8 1L14 22h-4l-.6-2.6-1.8-1-2.5.8-2-3.5L5 13.9v-3.8L3.1 8.3l2-3.5 2.5.8 1.8-1Z"/><circle cx="12" cy="12" r="3.2"/>
+ </svg>설정
+</button>
+<button id="search">논문 검색</button><button id="check">업데이트 확인</button><button id="right">정리</button>
 <select id="paperView" aria-label="메모 옆에 표시할 내용"><option value="both">원문과 번역</option><option value="source">원문</option><option value="translation">번역문</option></select>
 <button id="splitMemo" aria-pressed="false">메모 반반</button>
 <button id="open" class="strong">PDF 열기</button><input type="file" accept="application/pdf" id="file" hidden></header>
@@ -115,37 +111,46 @@
 </dialog>
 <footer><button id="prev">‹</button><input type="number" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next">›</button><span id="status" class="grow"></span><button id="pause">일시 정지</button><button id="export">번역 저장</button></footer>
 <dialog id="results"><form method="dialog"><button style="float:right">닫기</button></form><h2>학술 논문 검색</h2><form id="query" class="row"><input id="keywords" required maxlength="300" class="grow" placeholder="논문명 또는 주제"><button class="strong">검색</button></form><p>검색어가 Crossref에 전송됩니다. 논문 제목을 눌러 원문 사이트로 이동하세요.</p><div id="hits"></div></dialog>
-<dialog id="help"><h2>구독 계정 연결</h2><p>Windows 터미널에서 사용할 서비스의 공식 도구를 설치하고 로그인하세요. 설치 후에는 터미널과 나란히를 다시 열어 주세요.</p>
-<b>ChatGPT · Node.js LTS 필요</b><code>npm.cmd install -g @openai/codex
-codex.cmd login</code>
-<b>Claude · Claude Code</b><code>winget install Anthropic.ClaudeCode
-claude auth login</code>
-<p>연결하면 열린 논문의 본문이 선택한 서비스에 자동 전송되며 구독 사용량이 차감될 수 있습니다.</p>
-<form method="dialog"><button>닫기</button> <button id="retry" class="strong">연결 다시 확인</button></form></dialog>
-<dialog id="data" aria-labelledby="dataHeading">
-<div class="row"><h2 class="grow" id="dataHeading">데이터 관리</h2><button id="closeData">닫기</button></div>
-<div class="mode">
-<label><input id="private" type="checkbox"> 개인정보 보호 모드</label>
-<p>AI 번역과 연결 확인, 논문 검색, 업데이트 확인을 중지합니다. 저장한 번역과 메모는 계속 볼 수 있습니다. 이미 전송한 내용은 회수할 수 없습니다.</p>
-</div>
-<hr>
-<div class="row"><h3 class="grow">Windows 보관함</h3><button id="toBackup" class="active">백업</button><button id="toRestore">복원</button></div>
-<p>보관함의 PDF 사본, 폴더, 번역, 메모와 표시를 하나의 파일에 담습니다. 백업 파일만 암호화됩니다. 최대 1GB까지 지원합니다.</p>
-<form id="transfer">
-<div id="importOptions" hidden>
-<label for="archive">나란히 Windows 백업 파일</label>
-<input id="archive" type="file" accept=".narwin">
-<p>현재 보관함에 없는 논문만 추가하며 같은 PDF의 기존 메모와 번역은 유지합니다. 다른 나란히 창을 닫고 신뢰하는 백업만 선택하세요.</p>
-</div>
-<label for="pass">백업 비밀번호</label>
-<input id="pass" type="password" autocomplete="off" required placeholder="10자 이상">
-<div id="repeatOptions">
-<label for="repeat">비밀번호 확인</label>
-<input id="repeat" type="password" autocomplete="off">
-<p>비밀번호를 잊으면 복원할 수 없습니다.</p>
-</div>
-<button class="strong" id="runTransfer" type="submit">암호화 백업 만들기</button>
-<output id="dataStatus" role="status"></output>
-</form>
+<dialog id="help" aria-labelledby="settingsTitle">
+ <div class="row"><h2 class="grow" id="settingsTitle">설정</h2><form method="dialog"><button id="closeSettings" autofocus>닫기</button></form></div>
+ <div class="row settingTabs" role="group" aria-label="설정 항목">
+  <button id="driveTab" aria-controls="drivePanel" aria-pressed="true">내 드라이브</button>
+  <button id="aiTab" aria-controls="aiPanel" aria-pressed="false">구독 AI 연결</button>
+ </div>
+ <div id="drivePanel">
+  <h3>보관함 저장 위치</h3>
+  <p>내 PC 또는 Google Drive, OneDrive처럼 PC와 동기화되는 개인 폴더를 선택하세요.</p>
+  <div id="locationCard">
+   <b id="driveLabel"></b>
+   <div id="drivePath"></div>
+   <div class="row">
+    <button id="chooseDrive" class="strong">폴더 선택</button>
+    <button id="returnLocal" hidden>이 PC의 보관함 열기</button>
+    <button id="retryDrive" hidden>다시 연결</button>
+   </div>
+  </div>
+  <p>새 폴더에는 현재 PDF 사본, 번역, 메모와 표시를 Naranhi-Windows 폴더에 복사합니다. 기존 보관함은 그대로 남습니다.</p>
+  <p>동기화 폴더의 자료는 드라이브 서비스에도 저장됩니다. 한 번에 한 PC에서 사용하고 동기화를 마친 뒤 다른 PC에서 여세요.</p>
+  <hr>
+  <label><input id="private" type="checkbox"> 개인정보 보호 모드</label>
+  <p>AI 연결과 번역, 논문 검색, 업데이트 확인을 중지합니다. 드라이브 동기화는 해당 서비스에서 관리하세요.</p>
+  <output id="driveStatus" role="status"></output>
+ </div>
+ <div id="aiPanel" hidden>
+ <p>사용할 서비스의 공식 도구를 설치하고 구독 계정으로 로그인하세요. 설정을 확인하거나 로그인해도 번역은 시작되지 않습니다.</p>
+ <div id="toolLock" hidden>개인정보 보호 모드에서는 설치, 로그인, 연결 확인을 사용할 수 없습니다. <button id="toolPrivacy">보호 모드 설정</button></div>
+ <div id="providers"></div>
+ <template id="providerCard">
+  <article>
+   <div class="row"><h3></h3><small class="grow"></small><span class="badge" role="status"></span></div>
+   <p class="toolHint"></p>
+   <div class="row">
+    <button data-action="install">설치</button><button data-action="login">로그인</button><button data-action="check">연결 확인</button>
+   </div>
+   <details><summary>터미널에서 직접 설정</summary><p></p><code></code></details>
+  </article>
+ </template>
+ <small>계정 인증은 공식 도구에서 진행합니다. 번역할 때는 상단에서 선택한 서비스에 본문이 전송되고 구독 사용량이 차감될 수 있습니다.</small>
+ </div>
 </dialog>
 <script type="module" src="reader.mjs"></script></html>

@@ -1,0 +1,33 @@
+#connect{display:inline-flex;align-items:center;gap:6px;color:var(--pine);font-weight:600}
+#help{width:585px;max-width:94vw;max-height:92vh;color:#19332f;line-height:1.55;padding:25px}
+#help h2{font-size:21px;margin:0;letter-spacing:-.5px}
+#help h3{font-size:17px;margin:0;line-height:1.5}
+#help p{font-size:13px;line-height:1.65;color:#4f6661;margin:9px 0 14px}
+#help button{font-size:13px;padding:7px 15px}
+#help article{border:1px solid #d6e3df;border-radius:12px;margin:12px 0;padding:16px 18px}
+#help .badge{font-size:12px;font-weight:600;padding:4px 9px;background:#eff2f2;color:#526b68;border-radius:12px}
+#help [data-state="missing"] .badge,#help [data-state="login"] .badge{color:#80501f;background:#fcf0dc}
+#help [data-state="connected"] .badge{color:#166052;background:#ddf2ea}
+#help [data-state="unknown"] .badge,#help [data-state="unavailable"] .badge{color:#992c26;background:#fae7e1}
+#help details{font-size:12px;color:#516962;margin-top:12px}
+#help summary{cursor:pointer}
+#help details p{margin:7px 0}
+#help article code{font-size:13px;border-radius:7px;user-select:text}
+#toolLock{padding:11px 15px;color:#1c594f;background:#e7f2ef;border-radius:9px;font-size:13px}
+#help #toolPrivacy{padding:4px 11px}
+@media(max-width:550px){
+ #help{padding:16px}
+ #help article{padding:12px}
+ #help button{padding:6px 9px}
+ #help h3{font-size:15px}
+}
+.settingTabs{margin:18px 0 22px;gap:4px;padding:4px;background:#eef4f2;border-radius:10px}
+#help .settingTabs button{flex:1;background:transparent;color:#45625d;border:0;font-weight:600;font-size:14px}
+#help .settingTabs button[aria-pressed=true]{background:var(--pine);color:white}
+#locationCard{padding:16px;background:#f3f7f6;border:1px solid #d6e3df;border-radius:10px}
+#drivePath{overflow-wrap:anywhere;user-select:text;color:#44625c;margin:5px 0 15px;font-size:13px}
+#drivePanel hr{border:0;border-top:1px solid #d2deda;margin:20px 0}
+#drivePanel label{display:flex;gap:8px;align-items:center;font-weight:600}
+#private{margin:0;width:17px;height:17px;accent-color:var(--pine)}
+#driveStatus{display:block;color:var(--pine);font-size:14px}
+#driveStatus.error{color:#a33126}

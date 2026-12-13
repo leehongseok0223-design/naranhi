@@ -22,7 +22,7 @@ func TestReader(t *testing.T) {
 	}
 	parts := strings.Split(u, "#")
 	base, token := parts[0], parts[1]
-	for _, page := range []string{"", "reader.mjs", "catalog.mjs", "catalog.css", "memo.css", "memo.mjs", "research.mjs", "ResearchSkills/NOTICE.md", "ResearchSkills/LICENSE.txt", "pdf.worker.min.mjs"} {
+	for _, page := range []string{"", "reader.mjs", "catalog.mjs", "catalog.css", "memo.css", "memo.mjs", "settings.css", "settings.mjs", "research.mjs", "ResearchSkills/NOTICE.md", "ResearchSkills/LICENSE.txt", "pdf.worker.min.mjs"} {
 		r, e := http.Get(base + page)
 		if e != nil || r.StatusCode != 200 {
 			t.Fatal(page, e)
@@ -44,6 +44,9 @@ func TestReader(t *testing.T) {
 	id := strings.Repeat("a", 64)
 	send("read?key=library", "", "", 403)
 	send("privacy", "on", "", 403)
+	send("tools?model=codex", "install", "", 403)
+	send("tools?model=invalid", "login", token, 400)
+	send("tools?model=claude", "custom", token, 400)
 	send("backup", "", "", 403)
 	send("restore", "", token, 400)
 	if send("privacy", "on", token, 200) != "true\n" {
@@ -51,6 +54,10 @@ func TestReader(t *testing.T) {
 	}
 	for _, route := range []string{"search", "status", "translate", "update"} {
 		send(route, "", token, 423)
+	}
+	for _, action := range []string{"check", "install", "login", "install-node"} {
+		send("tools?model=codex", action, token, 423)
+		send("tools?model=claude", action, token, 423)
 	}
 	if send("privacy", "", token, 200) != "true\n" {
 		t.Fatal("privacy persistence")

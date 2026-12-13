@@ -30,37 +30,26 @@ var ui embed.FS
 var keyPattern = regexp.MustCompile("^(library|[0-9a-f]{64}(-[a-zA-Z0-9_]{1,60})?)$")
 var writes sync.Mutex
 
-func command(ctx context.Context, name string, args ...string) (*exec.Cmd, error) {
-	path, err := exec.LookPath(name + ".exe")
-	if err != nil {
-		if name == "claude" {
-			path = filepath.Join(os.Getenv("USERPROFILE"), ".local", "bin", "claude.exe")
-		} else {
-			node, e := exec.LookPath("node.exe")
-			if e != nil {
-				return nil, e
-			}
-			cli := filepath.Join(os.Getenv("APPDATA"), "npm", "node_modules", "@openai", "codex", "bin", "codex.js")
-			if c, e := exec.LookPath("codex.cmd"); e == nil {
-				cli = filepath.Join(filepath.Dir(c), "node_modules", "@openai", "codex", "bin", "codex.js")
-			}
-			path = node
-			args = append([]string{cli}, args...)
-		}
-	}
-	if !filepath.IsAbs(path) {
-		return nil, os.ErrInvalid
-	}
-	cmd := exec.CommandContext(ctx, path, args...)
-	cmd.Env = []string{}
+func toolEnvironment(name string) []string {
+	env := []string{}
 	for _, key := range []string{"SystemRoot", "WINDIR", "COMSPEC", "PATHEXT", "PATH", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "HOME", "USERNAME", "LANG", "HOMEPATH", "HOMEDRIVE", "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "PROCESSOR_ARCHITECTURE", "OS"} {
 		if value, ok := os.LookupEnv(key); ok {
-			cmd.Env = append(cmd.Env, key+"="+value)
+			env = append(env, key+"="+value)
 		}
 	}
 	if name == "claude" {
-		cmd.Env = append(cmd.Env, "CLAUDE_CODE_SAFE_MODE=1")
+		env = append(env, "CLAUDE_CODE_SAFE_MODE=1")
 	}
+	return env
+}
+
+func command(ctx context.Context, name string, args ...string) (*exec.Cmd, error) {
+	path, prefix := providerPath(name)
+	if path == "" {
+		return nil, os.ErrNotExist
+	}
+	cmd := exec.CommandContext(ctx, path, append(prefix, args...)...)
+	cmd.Env = toolEnvironment(name)
 	cmd.WaitDelay = 3 * time.Second
 	hide(cmd)
 	return cmd, nil
@@ -83,18 +72,7 @@ func run(ctx context.Context, name, input string, args ...string) ([]byte, error
 	return cmd.Output()
 }
 func ready(ctx context.Context, name string) bool {
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	if name == "codex" {
-		v, e := run(ctx, name, "", "login", "status")
-		return e == nil && strings.TrimSpace(string(v)) == "Logged in using ChatGPT"
-	}
-	v, e := run(ctx, "claude", "", "--safe-mode", "--setting-sources", "", "auth", "status", "--json")
-	var a struct {
-		LoggedIn                                                bool
-		AuthMethod, APIProvider, SubscriptionType, APIKeySource string
-	}
-	return e == nil && json.Unmarshal(v, &a) == nil && a.LoggedIn && a.AuthMethod == "claude.ai" && a.APIProvider == "firstParty" && (a.SubscriptionType == "pro" || a.SubscriptionType == "max" || a.SubscriptionType == "team" || a.SubscriptionType == "enterprise") && (a.APIKeySource == "" || a.APIKeySource == "none")
+	return connectionState(ctx, name) == "connected"
 }
 func translate(ctx context.Context, name, lang, text string) (string, error) {
 	data, _ := json.Marshal(text)
@@ -116,6 +94,10 @@ func store(root string, w http.ResponseWriter, r *http.Request) {
 	}
 	file := filepath.Join(root, k+".dat")
 	if r.URL.Path == "/read" {
+		if st, err := os.Lstat(file); err == nil && !st.Mode().IsRegular() {
+			w.WriteHeader(500)
+			return
+		}
 		f, e := os.Open(file)
 		if os.IsNotExist(e) {
 			w.WriteHeader(204)
@@ -137,9 +119,17 @@ func store(root string, w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(400)
 			return
 		}
-		paths, _ := filepath.Glob(filepath.Join(root, k+"*.dat"))
-		for _, p := range paths {
-			if os.Remove(p) != nil {
+		entries, err := os.ReadDir(root)
+		if err != nil {
+			w.WriteHeader(500)
+			return
+		}
+		for _, entry := range entries {
+			key, ok := strings.CutSuffix(entry.Name(), ".dat")
+			if !ok || !strings.HasPrefix(key, k) || !keyPattern.MatchString(key) {
+				continue
+			}
+			if os.Remove(filepath.Join(root, entry.Name())) != nil {
 				w.WriteHeader(500)
 				return
 			}
@@ -202,6 +192,8 @@ func serve(launch func(string)) {
 	slots := make(chan bool, 2)
 	archiveSlot := make(chan struct{}, 1)
 	privacy := newGate(root)
+	drive := &driveManager{home: root, choose: chooseDriveFolder}
+	tools := newToolPanel(launchConsole)
 	server := &http.Server{ReadHeaderTimeout: 5 * time.Second}
 	server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
@@ -221,6 +213,9 @@ func serve(launch func(string)) {
 		}
 		beat.Store(time.Now().Unix())
 		switch r.URL.Path {
+		case "/drive":
+			drive.ServeHTTP(w, r)
+			return
 		case "/privacy":
 			privacy.settings(w, r)
 			return
@@ -228,12 +223,12 @@ func serve(launch func(string)) {
 			select {
 			case archiveSlot <- struct{}{}:
 				defer func() { <-archiveSlot }()
-				archiveRequest(root, w, r)
+				drive.withLibrary(w, r, archiveRequest)
 			default:
 				w.WriteHeader(409)
 			}
 			return
-		case "/search", "/status", "/translate", "/update":
+		case "/search", "/status", "/translate", "/update", "/tools":
 			req, done := privacy.external(r)
 			if req == nil {
 				w.WriteHeader(423)
@@ -243,6 +238,8 @@ func serve(launch func(string)) {
 			r = req
 		}
 		switch r.URL.Path {
+		case "/tools":
+			tools.ServeHTTP(w, r)
 		case "/search":
 			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1200))
 			if err != nil || len(body) == 0 {
@@ -268,7 +265,7 @@ func serve(launch func(string)) {
 		case "/ping":
 			return
 		case "/read", "/write", "/remove":
-			store(root, w, r)
+			drive.withLibrary(w, r, store)
 		case "/translate", "/status":
 			name := r.URL.Query().Get("model")
 			if name != "codex" && name != "claude" {

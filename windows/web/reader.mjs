@@ -1,15 +1,20 @@
 import * as pdfjs from './pdf.min.mjs'
 import {createCatalog,folders,pdfInfo} from './catalog.mjs'
 import {setupMemo} from './memo.mjs'
+import {setupConnections} from './settings.mjs'
+import {setupDrive} from './drive.mjs'
 pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs'
 const $=s=>document.getElementById(s),token=location.hash.slice(1)
 const languages={ko:'한국어',en:'영어',ja:'일본어',zh:'중국어',de:'독일어',fr:'프랑스어',es:'스페인어',it:'이탈리아어',pt:'포르투갈어',ru:'러시아어',vi:'베트남어'}
 for(const [id,label] of Object.entries(languages))$('lang').add(new Option(label,id))
 function warn(msg=''){$('warning').hidden=!msg;$('warning').textContent=msg}
 window.onunhandledrejection=e=>warn(e.reason?.message||'처리 중 오류가 발생했습니다.')
-async function api(path,key='',body=null,signal){
- const r=await fetch('/'+path+'?key='+key+'&model='+$('model').value+'&lang='+$('lang').value,{method:'POST',headers:{'X-Naranhi':token},body,signal})
- if(!r.ok)throw Error(r.status===423?'개인정보 보호 모드에서 사용할 수 없습니다.':r.status===422?'백업 파일과 비밀번호를 확인하세요. 저장 공간이 부족하거나 기존 데이터와 충돌하면 복원할 수 없습니다.':r.status===401?'AI 연결에서 설치 및 로그인을 확인하세요.':r.status===502?'번역 오류 · 구독 한도와 연결을 확인하세요.':'저장하거나 불러오지 못했습니다. 파일과 디스크를 확인하세요.')
+let drive
+async function api(path,key='',body=null,signal,model=$('model').value,selection=''){
+ const r=await fetch('/'+path+'?key='+key+'&model='+model+'&lang='+$('lang').value,{method:'POST',headers:{'X-Naranhi':token,'X-Library':drive?.id||'','X-Selected-Folder':selection},body,signal})
+ if(r.status===409)throw Error('보관함 위치가 바뀌었거나 연결이 끊겼습니다. 드라이브를 확인한 뒤 다시 열어 주세요.')
+ if(path==='drive'&&r.status===422)throw Error('보관함을 확인할 수 없습니다. 동기화를 마친 기존 보관함이나 다른 폴더를 선택하세요.')
+ if(!r.ok)throw Error(r.status===423?'개인정보 보호 모드에서 사용할 수 없습니다.':r.status===401?'상단 설정에서 구독 AI를 연결한 뒤 계속을 눌러 주세요.':r.status===502?'번역 오류 · 구독 한도와 연결을 확인하세요.':'저장하거나 불러오지 못했습니다. 파일과 디스크를 확인하세요.')
  return r
 }
 setInterval(()=>api('ping').catch(()=>warn('앱이 종료되었습니다. 나란히를 다시 실행하세요.')),15000)
@@ -30,8 +35,13 @@ function save(key,value){
  return enqueue(key,()=>body)
 }
 async function read(key,fallback){await writes;const r=await api('read',key);return r.status===204?fallback:r.json()}
-let isPrivate=await (await api('privacy')).json(),transferring=false,restoring=false
-const lib=await read('library',{papers:[],model:'codex',lang:'ko'})
+let isPrivate=await (await api('privacy')).json(),transferring=false
+drive=await (await api('drive')).json()
+let lib={papers:[],model:'codex',lang:'ko'}
+if(drive.available){
+ try{lib=await read('library',lib)}
+ catch{drive.available=false}
+}
 $('model').value=lib.model;$('lang').value=lib.lang
 let session,serial=0,zoom=1,drag,paint=0,paused=false,controller
 const persist=()=>save('library',lib)
@@ -219,8 +229,7 @@ $('model').onchange=$('lang').onchange=()=>{
   catalog.render()
  }else start()
 }
-$('connect').onclick=()=>$('help').showModal()
-$('retry').onclick=async()=>{if(session&&!catalog.isHome())start();else{await api('status');warn();$('status').textContent='연결됨'}}
+setupConnections({api,privateMode:()=>isPrivate})
 $('pause').onclick=()=>paused?start():stop()
 $('left').onclick=()=>$('library').hidden=!$('library').hidden
 $('right').onclick=()=>$('notes').hidden=!$('notes').hidden
@@ -263,9 +272,9 @@ const startNotice=$('start').querySelectorAll('p')[1],normalNotice=startNotice.t
 function applyPrivacy(){
  catalog.notice()
  $('private').checked=isPrivate
- $('manage').textContent=isPrivate?'보호 모드 · 데이터 관리':'데이터 관리'
- $('manage').classList.toggle('active',isPrivate)
- for(const id of ['connect','search','check','pause'])$(id).disabled=isPrivate
+ $('connect').classList.toggle('active',isPrivate)
+ $('connect').title=isPrivate?'설정 · 보호 모드 켜짐':'설정 · 내 드라이브와 구독 AI 연결'
+ for(const id of ['search','check','pause'])$(id).disabled=isPrivate
  startNotice.textContent=isPrivate?'개인정보 보호 모드입니다. 저장해 둔 번역과 메모를 열 수 있습니다.':normalNotice
  if(isPrivate){
   $('release').hidden=true
@@ -273,81 +282,21 @@ function applyPrivacy(){
   if(session){stop();session.work='개인정보 보호 모드';show()}
  }else if(session&&paused){session.work='일시 정지';show()}
 }
-function dataMessage(message='',error=false){
- $('dataStatus').textContent=message
- $('dataStatus').classList.toggle('error',error)
-}
-function dataMode(importing){
- restoring=importing
- $('transfer').reset()
- $('importOptions').hidden=!importing
- $('repeatOptions').hidden=importing
- $('toRestore').classList.toggle('active',importing)
- $('toBackup').classList.toggle('active',!importing)
- $('runTransfer').textContent=importing?'누락된 논문 복원':'암호화 백업 만들기'
- dataMessage()
-}
-function dataBusy(value){
- transferring=value
- for(const e of $('data').querySelectorAll('button,input'))e.disabled=value
-}
-$('manage').onclick=()=>{dataMode(false);$('data').showModal()}
-$('toBackup').onclick=()=>dataMode(false)
-$('toRestore').onclick=()=>dataMode(true)
-$('closeData').onclick=()=>$('data').close()
-$('data').oncancel=e=>{if(transferring)e.preventDefault()}
-$('data').onclose=()=>$('transfer').reset()
-$('private').onchange=async e=>{
- const enabled=e.target.checked
- if(enabled)stop()
- dataBusy(true)
- try{
-  isPrivate=await (await api('privacy','',enabled?'on':'off')).json()
-  applyPrivacy()
-  dataMessage(enabled?'개인정보 보호 모드를 켰습니다.':'보호 모드를 껐습니다. 열어 둔 문서는 계속 버튼을 눌러 번역하세요.')
- }catch(e){$('private').checked=isPrivate;dataMessage(e.message,true)}
- finally{dataBusy(false)}
-}
-$('transfer').onsubmit=async e=>{
- e.preventDefault()
- if(transferring)return
- const file=$('archive').files[0],pass=$('pass').value.normalize('NFC'),bytes=new TextEncoder().encode(pass)
- if(Array.from(pass).length<10||bytes.length>1024)return dataMessage('비밀번호는 10자 이상, 1024바이트 이하로 입력하세요.',true)
- if(!restoring&&pass!==$('repeat').value.normalize('NFC'))return dataMessage('두 비밀번호가 다릅니다.',true)
- if(restoring&&(!file||file.size>1024**3))return dataMessage('1GB 이하의 백업 파일을 선택하세요.',true)
- if(!restoring&&!lib.papers.length)return dataMessage('먼저 논문을 추가하세요.',true)
- if(restoring)stop()
- dataBusy(true)
- dataMessage(restoring?'백업 파일을 확인하고 있습니다…':'백업을 암호화하고 있습니다…')
- try{
+setupDrive({
+ drive,api,
+ async prepare(){
+  if(session)stop()
   await writes
   if(editor.dirty()||failed)throw Error('저장하지 못한 변경 사항이 있습니다. 먼저 저장 상태를 확인하세요.')
-  const body=new Blob([new Uint8Array([bytes.length>>8,bytes.length&255]),bytes,...(restoring?[file]:[])])
-  bytes.fill(0)
-  const response=await api(restoring?'restore':'backup','',body)
-  if(restoring){
-   const added=await response.json()
-   if(added){
-    const updated=await read('library',{})
-    Object.assign(lib,updated)
-    if(session)session.paper=lib.papers.find(x=>x.id===session.paper.id)
-    $('model').value=lib.model;$('lang').value=lib.lang
-    $('filter').value='';$('forest').value='';list();catalog.render()
-   }
-   dataMessage(added?added+'편을 추가했습니다.':'추가할 논문이 없습니다. 기존 자료를 유지했습니다.')
-  }else{
-   const file=await response.blob(),a=el('a','')
-   a.href=URL.createObjectURL(file)
-   a.download='나란히-Windows-'+new Date().toISOString().slice(0,10)+'.narwin'
-   a.click()
-   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-   dataMessage('암호화했습니다. 브라우저에서 다운로드가 끝났는지 확인하세요.')
-  }
-  $('transfer').reset()
- }catch(e){dataMessage(e.message,true)}
- finally{bytes.fill(0);dataBusy(false)}
-}
+ },
+ busy:value=>{transferring=value},
+ async privacy(enabled){
+  if(enabled)stop()
+  isPrivate=await (await api('privacy','',enabled?'on':'off')).json()
+  applyPrivacy()
+ }
+})
 
 applyPrivacy()
 catalog.home()
-checkRelease()
+if(drive.available)checkRelease()

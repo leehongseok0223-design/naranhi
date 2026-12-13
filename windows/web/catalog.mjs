@@ -238,7 +238,7 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
   if(isHome()&&s.paper.id===selected&&!s.reload)updateProgress?.(s.cache)
  }
  function notice(){
-  $('catalogNotice').textContent=privateMode()?'개인정보 보호 모드 · 저장한 번역과 메모를 볼 수 있습니다.':'AI 연결 후 PDF를 열면 추출한 본문이 선택한 서비스로 자동 전송됩니다. 데이터 관리에서 보호 모드를 켤 수 있습니다.'
+  $('catalogNotice').textContent=privateMode()?'개인정보 보호 모드 · 저장한 번역과 메모를 볼 수 있습니다.':'AI 연결 후 PDF를 열면 추출한 본문이 선택한 서비스로 자동 전송됩니다. 설정의 내 드라이브에서 보호 모드를 켤 수 있습니다.'
  }
  $('catalogQuery').oninput=$('order').onchange=()=>{$('catalogScroll').scrollTop=0;render()}
  $('catalogAdd').onclick=()=>$('file').click()
