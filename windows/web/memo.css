@@ -1,6 +1,6 @@
-#inspectorTabs{display:flex;gap:3px;padding:3px;background:#e9efed;border-radius:9px;margin-bottom:17px}
-#inspectorTabs button{font-size:13px;font-weight:600;border:0;background:transparent;flex:1;padding:6px}
-#inspectorTabs [aria-selected=true]{background:#fff;color:var(--pine);box-shadow:0 1px 4px #1b3b3221}
+:is(#inspectorTabs,#readerTabs){display:flex;gap:3px;padding:3px;background:#e9efed;border-radius:9px;margin-bottom:17px}
+:is(#inspectorTabs,#readerTabs) button{font-size:13px;font-weight:600;border:0;background:transparent;flex:1;padding:6px}
+:is(#inspectorTabs,#readerTabs) [aria-selected=true]{background:#fff;color:var(--pine);box-shadow:0 1px 4px #1b3b3221}
 #catalog #inspection #editMemo{margin-left:auto;padding:3px 10px;background:transparent;color:var(--pine);font-size:12px}
 #catalogMemoHost{margin-top:18px}
 #memoEditor{display:flex;flex-direction:column;min-width:0;min-height:0;gap:9px}
@@ -28,7 +28,7 @@
 #largeMemoHost #memoExpand{padding:6px 17px;font-size:14px}
 #largeMemoHost #memo{flex:1;width:100%;resize:none;background:#fcfdfd;border-color:transparent;padding:18px clamp(10px,5vw,72px);font-size:18px;line-height:1.95}
 #largeMemoHost #memo:focus-visible{outline:1px solid #dfe9e6}
-#catalogMemoHost #memoHalf,#largeMemoHost #memoHalf,body.home #splitMemo,body:not(.split) #paperView,body.split :is(#left,#right,#library,#clipBoard){display:none}
+#catalogMemoHost #memoHalf,#largeMemoHost #memoHalf,body.home #splitMemo,body:not(.split) #paperView,body.split :is(#left,#right,#library){display:none}
 #readingPages{display:flex;flex:1;min-width:0;min-height:0}
 #splitHandle{display:none;background:#e2eae7;cursor:col-resize;touch-action:none;user-select:none;align-items:center;justify-content:center}
 body:not(.split) #reader aside[data-collapsed]{display:none}
@@ -43,7 +43,7 @@ body:not(.split) #reader aside[data-collapsed]{display:none}
 body.split #reader{display:grid;grid-template-columns:minmax(0,var(--pages,50fr)) 12px minmax(0,var(--notes,50fr));grid-template-rows:minmax(0,1fr)}
 body.split #splitHandle{display:flex}
 body.split #reader[data-view=source] #translationPane,body.split #reader[data-view=translation] #sourcePane{display:none}
-body.split #notes{position:static;display:flex;width:auto;min-width:0;min-height:0;background:#f4f8f7;padding:15px 20px}
+body.split #notes{position:static;display:flex;flex-direction:column;width:auto;min-width:0;min-height:0;background:#f4f8f7;padding:15px 20px}
 body.split #readerMemoHost,body.split #readerMemoHost #memoEditor{display:flex;flex:1;min-height:0;min-width:0}
 body.split #readerMemoHost #memo{flex:auto;height:auto;resize:none;font-size:17px;line-height:1.9;padding:18px 22px}
 body.split .memoToolbar{gap:8px}
@@ -73,6 +73,25 @@ body.split .memoToolbar label{font-size:16px}
  #memoPaper{font-size:17px}
  #largeMemoHost #memo{font-size:16px;padding:10px}
  #catalogMemoHost #memo{height:48vh}
- #inspectorTabs{margin-bottom:9px}
+ :is(#inspectorTabs,#readerTabs){margin-bottom:9px}
  #catalogMemoHost{margin-top:6px}
 }
+
+#readerTree{padding:0 0 14px;border:0;border-bottom:1px solid var(--line);margin-bottom:16px}
+#readerTree .tree{min-width:0}
+.tree button.dropFolder{outline:2px solid var(--pine)}
+#notes:not([data-tab=info]) #readerFields,
+#notes:not([data-tab=memo]) #readerMemoHost,
+#notes:not([data-tab=memo]) #clipBoard{display:none}
+#readerTabs{position:sticky;top:0;z-index:1}
+:is(#catalogFields,#readerFields) label{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:baseline;font-size:12px;color:#576d68;margin:4px 0}
+:is(#catalogFields,#readerFields) :is(input,textarea){width:100%;min-width:0;font:13px/1.55 system-ui;padding:6px;border:1px solid transparent;border-bottom-color:#dae4e1;background:transparent;border-radius:4px;color:#172e36}
+:is(#catalogFields,#readerFields) :is(input,textarea):is(:hover,:focus){background:white;border-color:#90b8ae}
+:is(#catalogFields,#readerFields) textarea{resize:vertical;min-height:63px}
+:is(#catalogFields,#readerFields) small{display:block;text-align:right;margin:10px;color:var(--pine)}
+#format{font-size:12px;min-height:29px;padding-block:3px}
+
+body #reader #translation.facsimile{padding:0;background:#e8edec}
+.sheet{container-type:inline-size;position:relative;background:white}
+.sheet canvas{width:100%;display:block}
+.sheet span{position:absolute;line-height:1;white-space:pre;color:#182421}

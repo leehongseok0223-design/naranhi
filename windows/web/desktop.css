@@ -77,7 +77,7 @@ section{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff}
 #translationPane{border-left:1px solid #d4dcda}
 .scroller{overflow:auto;flex:1;background:#e8edec}
 #book{width:100%;display:block;background:#fff;box-shadow:0 2px 8px #213e3517}
-#translation{background:#fff;font:17px/1.95 "휴먼명조","Batang",serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 24px;color:#202928}
+#translation{background:#fff;font:17px/1.95 "휴먼명조","HumanMyeongjo","HUMyeongjo","HYMyeongJo-Extra","바탕","Batang",serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 24px;color:#202928}
 #translation:empty:before{content:"PDF를 열면 여기에 번역이 표시됩니다.";font:14px sans-serif;color:#677973}
 #paper{position:relative;width:100%;margin:auto}
 #overlay{position:absolute;inset:0;touch-action:none}

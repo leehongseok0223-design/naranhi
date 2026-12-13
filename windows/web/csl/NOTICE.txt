@@ -1,0 +1,3 @@
+﻿Citation Style Language styles and locales from https://github.com/citation-style-language/styles and https://github.com/citation-style-language/locales (CC BY-SA, see individual XML files for attribution and license).
+citeproc-js 2.4.63 by Frank Bennett, https://github.com/Juris-M/citeproc-js
+The CommonJS export was changed to an ES module export for browser use. See citeproc-LICENSE.txt.

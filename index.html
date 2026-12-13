@@ -315,7 +315,7 @@
         <h2>논문 한 편을 읽는 동안</h2>
         <div><dl>
           <div><dt>찾고</dt><dd>연구 주제로 학술 논문을 검색하세요. 공개 PDF를 열고 주제별 폴더에 모을 수 있습니다.</dd></div>
-          <div><dt>대조하고</dt><dd>쪽을 넘기면 번역문도 함께 바뀝니다. Mac에서는 원본 양식으로, Windows에서는 페이지별 텍스트로 번역을 읽을 수 있습니다.</dd></div>
+          <div><dt>대조하고</dt><dd>쪽을 넘기면 번역문도 함께 바뀝니다. 원본 양식으로 원문과 번역의 위치를 비교하며 읽을 수 있습니다.</dd></div>
           <div><dt>남기세요</dt><dd>핵심 문장을 발췌하고 그래프는 드래그해 PNG로 저장하세요. 메모는 논문마다 따로 남고, 발췌를 누르면 해당 위치로 돌아갑니다.</dd></div>
         </dl></div>
       </section>
@@ -338,7 +338,7 @@
           <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 ZIP의 SHA-256을 비교합니다.</p>
           <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Windows-x64.zip").Hash -eq '6e91501922a017e41aada9d5debbe974dc1d470b9fbc86cf4bb2cc0a6640b9e5'</pre>
           <p><b>True</b>는 배포 파일과 일치한다는 뜻입니다. 파일이 다르거나 악성 코드 경고가 뜨면 실행하지 마세요. 보안 기능은 켜 두세요. 조직에서 실행을 제한한 경우 관리자에게 문의하세요.</p></details></li>
-          <li><h3>지원 기능 확인</h3><p>텍스트를 선택할 수 있는 PDF를 사용하세요. 원본 양식 번역, 스캔 문서 인식, 번역 PDF 내보내기는 Mac에서 지원합니다. Windows에서는 원문 영역 PNG와 번역 텍스트를 저장할 수 있습니다.</p></li>
+          <li><h3>지원 기능 확인</h3><p>원본 양식과 텍스트 보기 중 선택하세요. Windows 내장 OCR로 스캔 문서를 인식하고 원본 양식으로 처리한 쪽을 이미지 기반 PDF로 저장할 수 있습니다.</p></li>
         </ol>
       </section>
       <section class="chapter" id="mac">

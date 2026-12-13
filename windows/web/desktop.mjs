@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id)
 
 export function setupDesktop({load}){
  const small=matchMedia('(max-width: 940px)')
- const medium=matchMedia('(max-width: 1160px)')
+ const compact=matchMedia('(max-width: 1500px)')
  const left={button:$('left'),pane:$('library')}
  const right={button:$('right'),pane:$('notes')}
  function reveal(side,show){
@@ -13,18 +13,18 @@ export function setupDesktop({load}){
  function toggle(side,other){
   if(small.matches)reveal(other,false)
   const show=side.pane.hasAttribute('data-collapsed')
-  if(!small.matches&&(side===right||!medium.matches))side.preferred=show
+  if(!small.matches)side.preferred=show
   reveal(side,show)
  }
  left.button.onclick=()=>toggle(left,right)
  right.button.onclick=()=>toggle(right,left)
  function fit(){
-  reveal(left,!medium.matches&&left.preferred!==false)
-  reveal(right,!small.matches&&right.preferred!==false)
+  reveal(left,!small.matches&&left.preferred===true)
+  reveal(right,!small.matches&&(right.preferred??!compact.matches))
  }
  fit()
  small.addEventListener('change',fit)
- medium.addEventListener('change',fit)
+ compact.addEventListener('change',fit)
 
  const modal=()=>document.querySelector('dialog[open]')
  const card=$('dropHint')

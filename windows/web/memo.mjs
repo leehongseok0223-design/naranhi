@@ -1,3 +1,4 @@
+import {memoEntries,collectedMemos,renderMemo} from './notebook.mjs'
 const $=id=>document.getElementById(id)
 
 // Reads share the live record while a PDF is opening or a write is outstanding.
@@ -32,7 +33,7 @@ export function createNoteStore({read,enqueue,notify}){
  return {load,save,retry,failed,dirty:id=>id?pending.has(id):pending.size>0,state:id=>pending.get(id)?.state||'자동 저장'}
 }
 
-export function setupMemo({read,enqueue,current}){
+export function setupMemo({read,enqueue,current,jump}){
  const memo=$('memo'),editor=$('memoEditor'),dialog=$('memoDialog')
  let active=null,preview=null
  const showFailures=()=>{
@@ -51,6 +52,78 @@ export function setupMemo({read,enqueue,current}){
   if(current()?.paper.id===p.id)return Promise.resolve(current().notes)
   return store.load(p.id)
  }
+ const choice=$('noteChoice'),rendered=$('noteRendered'),selected=new Map()
+ function entry(){
+  const entries=memoEntries(active.notes)
+  return entries[selected.get(active.id)]||active.notes
+ }
+ function previewMode(on){
+  $('notePreview').textContent=on?'편집':'미리보기'
+  $('notePreview').setAttribute('aria-pressed',String(on))
+  rendered.hidden=!on;memo.hidden=on
+  if(on&&active)renderMemo(rendered,memo.value,(page,line)=>{
+   if(dialog.open)dialog.close()
+   jump(active.id,page,line)
+  })
+ }
+ function selectEntry(index){
+  const entries=memoEntries(active.notes)
+  if(!entries[index])index=0
+  selected.set(active.id,index)
+  choice.replaceChildren(...entries.map((n,i)=>new Option(i?n.title:'기본 메모',String(i))))
+  choice.value=String(index)
+  choice.title=choice.selectedOptions[0].textContent
+  if(memo.value!==(entry().memo||''))memo.value=entry().memo||''
+  previewMode(false);count()
+ }
+ choice.onchange=()=>{if(active)selectEntry(Number(choice.value))}
+ $('noteNew').onclick=()=>{
+  if(!active)return
+  $('noteName').value=''
+  $('newNote').showModal();$('noteName').focus()
+ }
+ $('cancelNote').onclick=()=>$('newNote').close()
+ $('newNote').querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const title=$('noteName').value.trim()
+  if(!active||!title)return
+  const entries=memoEntries(active.notes)
+  const found=entries.findIndex((n,i)=>(i?n.title:'기본 메모')===title)
+  if(found<0){
+   active.notes.notebooks=[...entries.slice(1),{title,memo:''}]
+   store.save(active.id,active.notes)
+  }
+  selectEntry(found<0?entries.length:found)
+  $('newNote').close();memo.focus()
+ }
+ $('notePreview').onclick=()=>previewMode(rendered.hidden)
+ $('noteDownload').onclick=()=>{
+  if(!active)return
+  const a=document.createElement('a')
+  a.download=($('memoPaper').textContent+' - '+choice.title).replace(/[\\/:*?"<>|]/g,'_').slice(0,150)+'.md'
+  a.href=URL.createObjectURL(new Blob([memo.value],{type:'text/markdown;charset=utf-8'}))
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+ }
+ for(const btn of editor.querySelectorAll('[data-wrap]')){
+  btn.onmousedown=e=>e.preventDefault()
+  btn.onclick=()=>{
+   if(!active)return
+   previewMode(false)
+   const prefix=btn.dataset.wrap,bold=prefix==='**'
+   const from=bold?memo.selectionStart:memo.value.lastIndexOf('\n',memo.selectionStart-1)+1
+   const to=memo.selectionEnd,part=memo.value.slice(from,to)
+   memo.setRangeText(bold?'**'+part+'**':prefix+part.replaceAll('\n','\n'+prefix),from,to,'end')
+   if(bold)memo.setSelectionRange(from+2,to+2)
+   memo.dispatchEvent(new Event('input'));memo.focus()
+  }
+ }
+ function append(id,text){
+  if(!active||active.id!==id||!text.trim())return false
+  previewMode(false)
+  memo.setRangeText((memo.value.trim()?'\n\n':'')+text,memo.value.length,memo.value.length,'end')
+  memo.dispatchEvent(new Event('input'));memo.focus();memo.scrollTop=memo.scrollHeight
+  return true
+ }
  function count(){
   $('memoCount').textContent=memo.value.length.toLocaleString('ko')+'자'
  }
@@ -63,7 +136,7 @@ export function setupMemo({read,enqueue,current}){
  }
  function clear(p){
   if(p&&p.id===active?.id)return
-  active=null;preview=null
+  active=null;preview=null;previewMode(false);choice.replaceChildren()
   $('unsavedNotes').hidden=!store.failed().length
   memo.value='';memo.disabled=true
   $('memoExpand').disabled=true
@@ -78,11 +151,8 @@ export function setupMemo({read,enqueue,current}){
   preview=updatePreview
   place($(preview?'catalogMemoHost':'readerMemoHost'))
   $('memoPaper').textContent=p.info?.title||p.title
-  if(!same||memo.value!==notes.memo){
-   memo.value=notes.memo||''
-   memo.setSelectionRange(0,0)
-   memo.scrollTop=0
-  }
+  selectEntry(selected.get(p.id)||0)
+  if(!same){memo.setSelectionRange(0,0);memo.scrollTop=0}
   memo.disabled=false
   $('memoExpand').disabled=false
   notify(p.id,store.state(p.id))
@@ -90,46 +160,53 @@ export function setupMemo({read,enqueue,current}){
  }
  memo.oninput=()=>{
   if(!active)return
-  active.notes.memo=memo.value
+  entry().memo=memo.value
   count()
   store.save(active.id,active.notes)
  }
  $('memoRetry').onclick=()=>{if(active)store.save(active.id,active.notes)}
  $('retryNotes').onclick=()=>store.retry()
- function tab(showMemo,focus=false){
-  $('detailsPane').hidden=showMemo
-  $('catalogMemoHost').hidden=!showMemo
-  for(const id of ['infoTab','memoTab']){
-   const selected=(id==='memoTab')===showMemo
-   $(id).setAttribute('aria-selected',String(selected))
-   $(id).tabIndex=selected?0:-1
-  }
-  if(!showMemo)preview?.(memo.value)
+ function setupTabs(id,change){
+  const tabs=Array.from($(id).children)
+  tabs.forEach((tab,i)=>{
+   tab.onclick=()=>{
+    for(const button of tabs){
+     button.tabIndex=button===tab?0:-1
+     button.setAttribute('aria-selected',String(button===tab))
+    }
+    change(tab)
+   }
+   tab.onkeydown=e=>{
+    const next={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key]
+    if(next===undefined)return
+    e.preventDefault();tabs[next].click();tabs[next].focus()
+   }
+  })
+ }
+ setupTabs('inspectorTabs',tab=>{
+  for(const button of $('inspectorTabs').children)$(button.getAttribute('aria-controls')).hidden=button!==tab
+  if(tab!==$('memoTab')&&active)preview?.(collectedMemos(active.notes))
   showFailures()
   $('inspector').scrollTop=0
-  if(focus)memo.focus({preventScroll:true})
- }
- $('infoTab').onclick=()=>tab(false)
- $('memoTab').onclick=()=>tab(true)
- $('editMemo').onclick=()=>tab(true,true)
- $('inspectorTabs').onkeydown=e=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
-  e.preventDefault()
-  const toMemo=e.key==='End'||(e.key!=='Home'&&e.target===$('infoTab'))
-  tab(toMemo)
-  $(toMemo?'memoTab':'infoTab').focus()
- }
+ })
+ $('editMemo').onclick=()=>{$('memoTab').click();memo.focus()}
+ setupTabs('readerTabs',tab=>{
+  $('notes').dataset.tab=tab.id==='readerMemo'?'memo':tab.id==='readerInfo'?'info':'chat'
+  $('notes').scrollTop=0
+ })
  $('memoExpand').onclick=()=>{
   if(!active)return
   if(dialog.open){dialog.close();return}
   dialog.showModal()
   place($('largeMemoHost'))
-  $('memoExpand').textContent='접기'
+  $('memoExpand').querySelector('span').textContent='접기'
+  $('memoExpand').title='메모 접기'
   memo.focus({preventScroll:true})
  }
  dialog.onclose=()=>{
   place($(document.body.classList.contains('home')?'catalogMemoHost':'readerMemoHost'))
-  $('memoExpand').textContent='확대'
+  $('memoExpand').querySelector('span').textContent='확대'
+  $('memoExpand').title='메모 확대'
   if(!memo.disabled)memo.focus({preventScroll:true})
  }
  const split=setupSplit()
@@ -138,7 +215,7 @@ export function setupMemo({read,enqueue,current}){
   place($('catalogMemoHost'))
   showFailures()
  }
- return {load,clear,bind,save:store.save,dirty:store.dirty,home}
+ return {load,clear,bind,append,selectEntry,save:store.save,dirty:store.dirty,home}
 }
 
 // The two fractions divide only the usable area, excluding the divider itself.
@@ -176,21 +253,27 @@ function setupSplit(){
   handle.setAttribute('aria-valuenow',ratio)
   handle.setAttribute('aria-valuetext','논문 '+ratio+'%, 메모 '+(100-ratio)+'%')
  }
+ function changeView(update){
+  const panes=[$('source'),$('translation')]
+  const current=panes.find(p=>p.clientWidth)
+  const progress=current?current.scrollTop/Math.max(1,current.scrollHeight-current.clientHeight):0
+  update()
+  for(const pane of panes)if(pane.clientWidth)pane.scrollTop=progress*(pane.scrollHeight-pane.clientHeight)
+ }
  function toggle(on){
   if(on===shown())return
-  document.body.classList.toggle('split',on)
+  changeView(()=>{
+   reader.dataset.view=mode.value
+   document.body.classList.toggle('split',on)
+   if(on)adjust(50)
+   else{pointer=null;adjust(ratio)}
+  })
   $('splitMemo').setAttribute('aria-pressed',String(on))
   $('splitMemo').textContent=on?'읽기 화면 복귀':'메모 반반'
-  $('memoHalf').textContent=on?'50:50':'반반'
-  if(on){
-   mode.value=innerWidth>=1240?'both':'source'
-   mode.onchange()
-   adjust(50)
-  }else{pointer=null;adjust(ratio)}
  }
- mode.onchange=()=>{reader.dataset.view=mode.value}
+ mode.onchange=()=>changeView(()=>{reader.dataset.view=mode.value})
  $('splitMemo').onclick=()=>toggle(!shown())
- $('memoHalf').onclick=()=>shown()?adjust(50):toggle(true)
+ $('memoHalf').onclick=()=>toggle(true)
  handle.ondblclick=()=>shown()?adjust(50):toggle(true)
  handle.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return

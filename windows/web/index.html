@@ -3,12 +3,14 @@
 <link rel="stylesheet" href="/catalog.css">
 <link rel="stylesheet" href="/memo.css">
 <link rel="stylesheet" href="/settings.css">
+<link rel="stylesheet" href="/workspace.css">
 <body class="home" data-empty-library="true">
 <header class="toolbar">
  <div class="identity"><img src="/brand.png" width="30" height="30" alt=""><b>나란히</b></div>
  <button id="home" title="보관함으로 돌아가기" aria-label="보관함으로 돌아가기"><svg class="icon" aria-hidden="true"><use href="/icons.svg#back"/></svg> <span>보관함</span></button>
- <button id="left" class="compact" title="논문 목록" aria-label="논문 목록" aria-controls="library" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#panel"/></svg></button>
+ <button id="left" class="compact" title="폴더와 논문 목록" aria-label="폴더와 논문 목록" aria-controls="library" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#panel"/></svg></button>
  <span class="grow" id="title">논문 보관함</span>
+ <button id="resume" hidden>이어 읽기</button><button id="writeNote">글쓰기</button>
  <div class="service">
   <select id="model" aria-label="번역 서비스"><option value="codex">ChatGPT</option><option value="claude">Claude</option></select>
   <button id="modelState" aria-live="polite" aria-haspopup="dialog" aria-controls="help">확인 중</button>
@@ -19,8 +21,8 @@
   <button id="check" class="compact" aria-label="업데이트 확인" title="업데이트 확인"><svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"/></svg></button>
   <button id="connect" aria-label="설정 · 내 드라이브와 구독 AI 연결" aria-haspopup="dialog" aria-controls="help" title="설정 · 내 드라이브와 구독 AI 연결"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg><span>설정</span></button>
  </div>
- <button id="right" title="메모와 저장한 표시" aria-label="메모와 저장한 표시" aria-controls="notes" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#notes"/></svg><span>정리</span></button>
- <select id="paperView" aria-label="메모 옆에 표시할 내용"><option value="both">원문과 번역</option><option value="source">원문</option><option value="translation">번역문</option></select>
+ <button id="right" title="서지정보, 메모와 발췌" aria-label="서지정보, 메모와 발췌" aria-controls="notes" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#notes"/></svg><span>메모 · 표시</span></button>
+ <select id="paperView" aria-label="메모 옆에 표시할 내용"><option value="source">원문</option><option value="translation">번역문</option></select>
  <button id="splitMemo" aria-pressed="false">메모 반반</button>
  <button id="open" class="strong" aria-label="PDF 열기" title="PDF 열기 (Ctrl+O)" aria-keyshortcuts="Control+o"><svg class="icon" aria-hidden="true"><use href="/icons.svg#open"/></svg><span>PDF 열기</span></button>
  <input type="file" accept="application/pdf,.pdf" id="file" hidden>
@@ -30,23 +32,26 @@
 <div id="unsavedNotes" role="alert" hidden>저장하지 못한 메모가 있습니다. <button id="retryNotes">다시 저장</button></div>
 <main id="catalog">
  <nav aria-label="논문 폴더">
-  <div class="tree"><h3>내 보관함</h3>
+  <div class="tree"><div class="row"><h3 class="grow">폴더</h3><button id="newFolder" title="새 폴더" aria-label="새 폴더">＋</button></div>
   <div id="collections"></div>
-  <div class="row"><h3 class="grow">폴더</h3><button id="newFolder" title="새 폴더" aria-label="새 폴더">＋</button></div>
   <div id="folders"></div>
   <button id="removeFolder" hidden>선택한 폴더 삭제</button>
   </div>
+  <button id="duplicates">중복 문헌 검토</button><button id="inLibrary">보관함 논문 검색</button>
+  <button id="findNotes">메모·발췌 검색</button>
   <button id="storage" aria-haspopup="dialog" aria-controls="help" title="내 드라이브 설정"><svg class="icon" aria-hidden="true"><use href="/icons.svg#drive"/></svg><span>내 드라이브<small id="storageName"></small></span></button>
  </nav>
  <div id="catalogTable">
   <div class="row catalogBar">
    <h2 id="collectionName"></h2><small id="resultCount" role="status"></small>
-   <label class="filterBox"><svg class="icon" aria-hidden="true"><use href="/icons.svg#search"/></svg><input type="search" id="catalogQuery" placeholder="보관함 검색" title="제목, 파일명, 저자 또는 DOI로 검색 (Ctrl+F)" aria-label="보관함 검색" aria-keyshortcuts="Control+f"></label>
-   <select id="order" aria-label="정렬"><option value="recent">최근 열어 본 순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pages">쪽수 많은 순</option></select>
+   <label class="filterBox"><svg class="icon" aria-hidden="true"><use href="/icons.svg#search"/></svg><input type="search" id="catalogQuery" placeholder="제목·저자·DOI·태그" title="제목, 파일명, 저자 또는 DOI로 검색 (Ctrl+F)" aria-label="보관함 검색" aria-keyshortcuts="Control+f"></label>
+  </div>
+  <div class="row actionbar"><button id="apa">서지정보 · APA</button><button id="saveEvidence">근거표 저장</button><button id="compare">논문 비교</button>
+   <button id="copyReferences" title="현재 목록의 참고문헌 초안 복사">참고문헌 일괄 복사</button>
    <button id="research" aria-haspopup="dialog" aria-controls="review"><svg class="icon" aria-hidden="true"><use href="/icons.svg#research"/></svg> 연구 도구</button>
   </div>
   <div class="grow" id="catalogScroll">
-   <table id="paperTable" aria-label="논문 목록"><thead><tr><th>제목</th><th>저자</th><th>폴더</th><th>읽던 쪽</th></tr></thead><tbody id="papers"></tbody></table>
+   <table id="paperTable" aria-label="논문 목록"><thead><tr><th>제목</th><th>저자</th><th>연도</th><th>번역</th></tr></thead><tbody id="papers"></tbody></table>
    <div id="emptyCatalog" hidden>
     <div class="welcome">
      <img class="paperArt" src="/papers.svg" alt="" width="242" height="144">
@@ -58,24 +63,31 @@
     <button id="startSetup" hidden aria-haspopup="dialog" aria-controls="help"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg><span id="setupHint"></span><b>연결 설정</b></button>
    </div>
   </div>
-  <div class="notice"><svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"/></svg><span id="catalogNotice"></span></div>
+  <div class="notice"><svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"/></svg><span id="catalogNotice" class="grow"></span>   <select id="order" aria-label="정렬"><option value="recent">최근 열어 본 순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pages">쪽수 많은 순</option></select>
+</div>
  </div>
  <div id="inspector" role="region" aria-label="논문 정보와 근거">
   <div id="inspectorTabs" role="tablist" aria-label="논문 정리">
-   <button role="tab" id="infoTab" aria-controls="detailsPane" aria-selected="true">논문 정보</button>
+   <button role="tab" id="infoTab" aria-controls="detailsPane" aria-selected="true">서지정보</button>
+   <button role="tab" id="evidenceTab" aria-controls="evidencePane" aria-selected="false" tabindex="-1">근거표</button>
    <button role="tab" id="memoTab" aria-controls="catalogMemoHost" aria-selected="false" tabindex="-1">메모</button>
+   <button role="tab" id="chatTab" aria-controls="catalogChat" aria-selected="false" tabindex="-1">채팅</button>
   </div>
   <p id="inspectorHint">논문을 선택하면 정보와 저장한 근거를 볼 수 있습니다.</p>
   <div id="inspection" hidden>
    <h2 id="paperHeading"></h2>
    <div id="detailsPane" role="tabpanel" aria-labelledby="infoTab">
-   <dl id="facts"></dl>
-   <div class="row"><button id="readPaper" class="strong grow">이어서 읽기</button><button id="movePaper">폴더 이동</button><button id="deletePaper">삭제</button></div>
-   <h3>연구 메모 <button id="editMemo">편집</button></h3><div id="memoPreview"></div>
-   <h3>저장한 근거 <small id="evidenceCount"></small></h3><div id="evidence"></div>
+   <div id="catalogFields"></div><dl id="facts"></dl>
+   <div class="row"><button id="movePaper">폴더 정리</button><button id="deletePaper">삭제</button></div>
+   <h3>PDF 저장 경로</h3><p id="paperPath"></p>
+   <div class="row"><button id="copyPath">경로 복사</button><button id="reveal">탐색기에서 보기</button></div>
    </div>
+   <div id="evidencePane" role="tabpanel" hidden><h3>저장한 근거 <small id="evidenceCount"></small></h3><div id="evidence"></div>
+   <h3>연구 메모 <button id="editMemo">편집</button></h3><div id="memoPreview"></div></div>
+   <div id="catalogChat" role="tabpanel" hidden></div>
    <div id="catalogMemoHost" role="tabpanel" aria-labelledby="memoTab" hidden></div>
   </div>
+  <div id="openDock" hidden><small id="dockFile"></small><button id="readPaper">논문 열기</button></div>
  </div>
 </main>
 <dialog id="review" aria-labelledby="reviewTitle">
@@ -86,7 +98,7 @@
   <label>포함 기준<input id="includeCriteria" placeholder="대상, 연구 설계 등"></label>
   <label>제외 기준<input id="excludeCriteria" placeholder="중복 보고, 대상 불일치 등"></label>
  </div>
- <p>PDF 서지정보와 첫 쪽에서 찾은 DOI 후보입니다. 원문을 열어 누락 정보와 중복 후보를 대조하세요. 기존 PDF는 다시 열 때 정보가 갱신됩니다.</p>
+ <p>PDF 서지정보와 첫 쪽에서 찾은 DOI 후보입니다. 원문을 열어 누락 정보와 중복 후보를 대조하세요. 직접 수정한 서지정보는 PDF를 다시 열어도 유지됩니다.</p>
  <div id="reviewList"><table aria-label="인용 점검과 문헌 검토"><thead><tr><th>논문 · DOI 후보</th><th>인용 점검</th><th>판단</th><th>검토 메모 · 제외 사유</th></tr></thead><tbody id="reviewRows"></tbody></table></div>
  <p>검토 내용은 앱을 닫거나 새로고침하면 사라집니다. 검토표에는 논문별 메모, 번역문 발췌, 영역 위치와 PDF 쪽수가 포함되며 암호화되지 않습니다.</p>
  <div class="row"><small>K-Dense · <a href="/ResearchSkills/NOTICE.md" target="_blank" rel="noopener">출처</a> · <a href="/ResearchSkills/LICENSE.txt" target="_blank" rel="noopener">MIT</a></small><output id="reviewStatus" class="grow" role="status"></output><button id="saveReview" class="strong">검토표 저장 (TSV)</button></div>
@@ -99,32 +111,71 @@
   <div class="row"><button type="button" id="cancelAction">취소</button><button class="strong" id="confirmAction" type="submit"></button></div>
  </form>
 </dialog>
-<main id="reader"><aside id="library"><h3>논문 보관함</h3><input id="filter" placeholder="제목 검색"><select id="forest" aria-label="논문 폴더"></select><div class="row"><button id="folder">폴더로 이동</button><button id="remove">삭제</button></div><div id="items"></div></aside>
+<div id="markBar" class="row"><div class="cursorModes"><button id="hand" aria-label="손" aria-pressed="true" title="드래그하여 페이지 이동"><img src="/hand-open.svg" alt=""><span>손</span></button><button id="selectText" aria-label="텍스트 선택" title="텍스트 선택"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M12 3v18M7 21h10M4 7v10M20 7v10"/></svg><span>텍스트 선택</span></button></div><button id="highlight" aria-label="형광펜" title="형광펜"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l5 5 12-13-5-5zM5 17l-3 4h6m1-10 5 5"/></svg><span>형광펜</span></button><button id="underline" aria-label="밑줄" title="밑줄"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3M4 21h16"/></svg><span>밑줄</span></button><button id="strike" aria-label="취소선" title="취소선"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6c-1-4-12-4-12 1 0 3 3 4 6 5s6 1 6 5c0 5-11 5-12 1M3 12h18"/></svg><span>취소선</span></button><div id="colors" class="row"></div><button id="markArea" aria-label="영역 표시" title="영역 표시"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M4 12h.1M20 12h.1M12 4h.1M12 20h.1"/></svg><span>영역 표시</span></button><button id="undoMark" aria-label="실행 취소" title="실행 취소"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6M3 11h11q7 0 7 8"/></svg><span>실행 취소</span></button></div>
+<div id="workBar" class="row"><span id="work" class="grow"></span><button id="pause">전체 일시 정지</button></div>
+<main id="reader"><aside id="library"><div id="readerTree"></div><h3>논문 목록</h3><input id="filter" placeholder="제목 · 저자 검색"><div class="row"><button id="folder">폴더로 이동</button><button id="remove">삭제</button></div><div id="items"></div></aside>
 <div id="readingPages">
-<section id="sourcePane"><div class="head row">원문 <button id="minus" title="축소" aria-label="원문 축소">−</button><button id="plus" title="확대" aria-label="원문 확대">＋</button><button id="area">영역 저장</button></div>
-<div id="source" class="scroller"><div id="start"><h1>원문과 번역을 나란히</h1><p>PDF를 열거나 이곳에 끌어놓으세요. 번역은 ChatGPT 또는 Claude 구독으로 진행합니다.</p><p id="startNotice">연결 후 PDF를 열면 추출한 본문이 선택한 AI로 자동 전송됩니다. 외부 전송이 가능한 문서만 열어 주세요.</p><button id="startOpen" class="strong">논문 열기</button></div><div id="paper"><canvas id="book" hidden></canvas><div id="overlay"></div></div></div></section>
-<section id="translationPane"><div class="head row"><span id="label" class="grow">번역</span><button id="excerpt">선택 저장</button><button id="copy">복사</button></div><div id="translation" class="scroller"></div></section>
+<section id="sourcePane"><div class="head row">원문 <small id="pageLabel"></small><div class="zoomTools"><button id="minus" title="축소" aria-label="원문 축소">−</button><button id="plus" title="확대" aria-label="원문 확대">＋</button><output id="sourceZoom" aria-label="확대율">100%</output><button id="fit" title="폭 맞춤" aria-label="원문 폭 맞춤"><svg class="icon" aria-hidden="true"><use href="/icons.svg#fit-width"/></svg></button><button id="fitPage" title="쪽 맞춤" aria-label="원문 쪽 맞춤"><svg class="icon" aria-hidden="true"><use href="/icons.svg#fit-page"/></svg></button></div><button id="area">영역 저장</button></div>
+<div id="source" class="scroller"><div id="start"><h1>원문과 번역을 나란히</h1><p>PDF를 열거나 이곳에 끌어놓으세요. 번역은 ChatGPT 또는 Claude 구독으로 진행합니다.</p><p id="startNotice">연결 후 PDF를 열면 스캔 인식 결과를 포함한 본문이 선택한 AI로 자동 전송됩니다. 외부 전송이 가능한 문서만 열어 주세요.</p><button id="startOpen" class="strong">논문 열기</button></div><div id="paper"><canvas id="book" hidden></canvas><div id="selectLayer"></div><div id="overlay"></div></div></div></section>
+<section id="translationPane"><div class="head row"><span id="label" class="grow">번역</span><div class="viewChoice"><button id="layoutMode" aria-pressed="true">원본 양식</button><button id="textMode">텍스트</button></div><label class="fontChoice"><span aria-hidden="true">가⌄</span><select id="translationFont" aria-label="번역 글꼴"><option value="serif">Noto Serif KR</option><option value="sans">Noto Sans KR</option><option value="malgun">맑은 고딕</option></select></label><select hidden id="format" aria-label="번역 보기"><option value="layout">원본 양식</option><option value="text">텍스트</option></select><div class="zoomTools"><button id="translationMinus" title="축소" aria-label="번역 축소">−</button><button id="translationPlus" title="확대" aria-label="번역 확대">＋</button><output id="translationZoom" aria-label="확대율">100%</output><button id="translationFit" title="폭 맞춤" aria-label="번역 폭 맞춤"><svg class="icon" aria-hidden="true"><use href="/icons.svg#fit-width"/></svg></button><button id="translationPageFit" title="쪽 맞춤" aria-label="번역 쪽 맞춤"><svg class="icon" aria-hidden="true"><use href="/icons.svg#fit-page"/></svg></button></div><button id="excerpt" aria-label="선택 저장" title="선택 저장"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg></button><button id="copy" aria-label="복사" title="복사"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button></div><div id="translation" class="scroller"></div></section>
 </div>
 <div id="splitHandle" role="separator" aria-label="논문과 메모 크기 조절" aria-controls="readingPages notes" aria-orientation="vertical" aria-valuenow="50" tabindex="0" title="드래그하거나 방향키로 조절하세요. 두 번 클릭하면 반반으로 돌아갑니다."></div>
-<aside id="notes">
- <div id="readerMemoHost">
+<aside id="notes" data-tab="memo">
+ <div id="readerTabs" role="tablist" aria-label="논문 정리">
+  <button id="readerMemo" role="tab" aria-selected="true" aria-controls="readerMemoHost">메모장</button>
+  <button id="readerChatTab" role="tab" aria-selected="false" aria-controls="readerChat" tabindex="-1">논문 채팅</button>
+  <button id="readerInfo" role="tab" aria-selected="false" aria-controls="readerFields" tabindex="-1">서지정보</button>
+ </div>
+ <div id="readerChat" role="tabpanel" aria-labelledby="readerChatTab"></div>
+ <div id="readerFields" role="tabpanel" aria-labelledby="readerInfo"></div>
+ <div id="readerMemoHost" role="tabpanel" aria-labelledby="readerMemo">
   <div id="memoEditor">
    <div class="row memoToolbar">
-    <label for="memo">메모장</label><small id="saved" class="grow" role="status"></small>
-    <button id="memoRetry" hidden>다시 저장</button>
-    <button id="memoHalf" title="논문과 메모를 반반으로 보기">반반</button>
-    <button id="memoExpand" aria-haspopup="dialog" aria-controls="memoDialog">확대</button>
+    <select id="noteChoice" class="grow" aria-label="논문 메모 선택"></select>
+    <button id="noteNew" title="새 메모" aria-label="새 메모">＋</button>
+    <button id="memoHalf" title="논문과 메모를 반반으로 보기" aria-label="논문과 메모를 반반으로 보기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>반반</span></button>
+    <button id="memoExpand" title="메모 확대" aria-haspopup="dialog" aria-controls="memoDialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg><span>확대</span></button>
    </div>
-   <textarea id="memo" disabled autocomplete="off" spellcheck="false" placeholder="논문별로 메모를 남기세요."></textarea>
-   <small id="memoCount"></small>
+   <div class="noteActions">
+    <button data-wrap="## " title="제목">H</button><button data-wrap="**" title="굵게"><b>B</b></button><button data-wrap="* " title="목록">☷</button><button data-wrap="- [ ] " title="할 일">☐</button>
+    <button id="notePreview" aria-pressed="false">미리보기</button><button id="noteDownload" title="Markdown 파일로 저장" aria-label="메모 파일 저장">↓</button>
+   </div>
+   <textarea id="memo" aria-label="논문 메모" disabled autocomplete="off" spellcheck="false" placeholder="이 논문에 대한 메모를 작성하세요."></textarea>
+   <div id="noteRendered" hidden></div>
+   <div class="memoStatus"><small id="saved" class="grow" role="status"></small><button id="memoRetry" hidden>다시 저장</button><small id="memoCount"></small></div>
   </div>
  </div>
- <div id="clipBoard"><h3>저장한 표시</h3><div id="clips"></div></div>
+ <div id="clipBoard">
+  <div class="clipTools"><h3 id="clipHeading">저장한 표시 <span id="clipCount">0</span></h3>
+   <button id="pickArea" title="표나 그림을 드래그해 저장"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4M9 12h6m-3-3v6"/></svg>영역 선택</button><button id="copySelection" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>선택 복사</button>
+  </div>
+  <div id="selectionPreview"></div><button id="saveSelection" hidden>선택한 글 저장</button><div class="clipScope" role="group" aria-label="표시 범위"><button id="clipAll" aria-pressed="true">전체</button><button id="clipFilter" aria-pressed="false">현재 쪽</button></div>
+  <div id="clipActions"><select id="clipColor" aria-label="표시 색상 필터"><option value="">모든 색상</option></select><button id="addClips">모두 메모에 추가</button></div>
+  <div id="clips"></div>
+  <div id="clipEmpty"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4zM9 8h6m-6 4h4"/></svg><strong>아직 저장한 표시가 없어요</strong><p>글에 형광펜을 칠하거나 표와 그림을 영역으로 선택해 보세요.</p></div>
+ </div>
 </aside></main>
+<dialog id="deleteClip" aria-labelledby="deleteClipTitle" aria-describedby="deleteClipMeta">
+ <form method="dialog">
+  <div class="deleteTitle"><svg class="icon" aria-hidden="true"><use href="/icons.svg#trashClip"/></svg><h2 id="deleteClipTitle">이 표시를 삭제할까요?</h2></div>
+  <div class="deletePreview"><strong id="deleteClipMeta"></strong><p id="deleteClipText"></p><img id="deleteClipImage" alt="선택한 영역" hidden></div>
+  <div class="deleteActions"><button value="cancel" autofocus>취소</button><button value="delete">삭제</button></div>
+ </form>
+</dialog>
+<dialog id="newNote"><form method="dialog"><h2>새 메모</h2><input id="noteName" aria-label="메모 제목" placeholder="메모 제목" maxlength="80" required><div class="row"><button type="button" id="cancelNote">취소</button><button class="strong">만들기</button></div></form></dialog>
 <dialog id="memoDialog" aria-labelledby="memoPaper">
  <h2 id="memoPaper"></h2><div id="largeMemoHost"></div>
 </dialog>
-<footer><button id="prev" aria-label="이전 쪽" title="이전 쪽">‹</button><input type="number" aria-label="현재 쪽" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next" aria-label="다음 쪽" title="다음 쪽">›</button><span id="status" class="grow"></span><button id="pause">일시 정지</button><button id="export">번역 저장</button></footer>
+<footer><button id="prev" aria-label="이전 쪽" title="이전 쪽">‹</button><input type="number" aria-label="현재 쪽" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next" aria-label="다음 쪽" title="다음 쪽">›</button><div class="viewChoice"><button id="sourceOnly" title="원문만 보고 번역 일시 정지" aria-pressed="false">원문만</button><button id="sideBySide" aria-pressed="true">나란히</button></div><span id="status" class="grow"></span><button id="export">TXT 저장</button><button id="pdfExport">번역 PDF</button></footer>
+<dialog id="noteSearch"><div class="row"><h2 class="grow">메모·발췌 검색</h2><form method="dialog"><button>닫기</button></form></div>
+ <form id="noteSearchForm" class="row"><input id="noteQuery" type="search" class="grow" aria-label="메모와 발췌 검색어" placeholder="전체 논문에서 찾기" required><button class="strong">검색</button></form>
+ <small id="noteSearchStatus" role="status"></small><div id="noteHits"></div>
+</dialog>
+<dialog id="bibDialog"><div class="row"><h2 class="grow">서지정보 조회</h2><form method="dialog"><button>닫기</button></form></div>
+<p>제목·DOI는 Crossref에, KCI 논문 주소의 ART 번호는 KCI에 보냅니다. 후보를 대조한 후 적용할 서지를 선택하세요. 겹치는 필드는 선택한 값으로 바뀝니다.</p>
+<form id="bibForm" class="row"><input id="bibQuery" class="grow" required maxlength="300" placeholder="제목, DOI, KCI 논문 주소 또는 ART 번호"><button class="strong">조회</button></form>
+<p>RIS 파일 가져오기 <input type="file" id="risFile" accept=".ris,.txt"></p><div id="bibHits"></div></dialog>
+<dialog id="compareDialog"><form method="dialog"><button>닫기</button></form><h2>논문 비교</h2><div id="comparison"></div></dialog>
 <dialog id="results" aria-labelledby="searchTitle"><div class="row"><h2 id="searchTitle" class="grow">학술 논문 검색</h2><form method="dialog"><button aria-label="닫기" class="compact"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></form></div><form id="query" class="row"><input id="keywords" aria-label="논문명 또는 주제" autofocus required maxlength="300" class="grow" placeholder="논문명 또는 주제"><button class="strong">검색</button></form><p>검색어가 Crossref에 전송됩니다. 논문 제목을 눌러 원문 사이트로 이동하세요.</p><div id="hits"></div></dialog>
 <dialog id="help" aria-labelledby="settingsTitle">
  <div class="row"><h2 class="grow" id="settingsTitle">설정</h2><form method="dialog"><button id="closeSettings" class="compact" title="닫기" aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></form></div>

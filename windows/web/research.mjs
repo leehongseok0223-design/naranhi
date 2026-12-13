@@ -1,3 +1,4 @@
+import {collectedMemos} from './notebook.mjs'
 const $=id=>document.getElementById(id)
 const text=(tag,value)=>{
  const e=document.createElement(tag)
@@ -49,7 +50,7 @@ export async function reviewTSV(rows,criteria,decisions,read){
  for(const {paper:p,flags,index} of rows){
   const info=p.info||{},d=decisions.get(p.id)
   const notes=await read(p.id+'-notes',{memo:'',clips:[]})
-  const common=[...criteria,index,p.title,p.id,info.title,info.author,info.year,info.journal,info.doi,flags.join(' / '),d.decision,d.note,notes.memo]
+  const common=[...criteria,index,p.title,p.id,info.title,info.author,info.year,info.journal,info.doi,flags.join(' / '),d.decision,d.note,collectedMemos(notes)]
   if(!notes.clips.length)parts.push(line([...common,'','저장한 근거 없음','']))
   for(const c of notes.clips){
    const page=Number.isInteger(c.page)&&c.page>0&&c.page<=p.count?c.page:'쪽수 확인 필요'

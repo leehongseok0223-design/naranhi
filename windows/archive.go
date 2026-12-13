@@ -30,7 +30,7 @@ const (
 
 const providers = `(codex|claude)_(ko|en|ja|zh|de|fr|es|pt|it|ru|vi)`
 
-var paperKey = regexp.MustCompile(`^[0-9a-f]{64}(-(notes|` + providers + `_pages))?$`)
+var paperKey = regexp.MustCompile(`^[0-9a-f]{64}(-(notes|` + providers + `_(pages|layout)))?$`)
 var modelLanguage = regexp.MustCompile("^" + providers + "$")
 
 // Each archive gets a new salt and hence a new key. Consecutive GCM nonces
@@ -83,12 +83,20 @@ type paperInfo struct {
 	Info   *pdfInfo `json:"info,omitempty"`
 }
 type pdfInfo struct {
-	Title   string `json:"title,omitempty"`
-	Author  string `json:"author,omitempty"`
-	DOI     string `json:"doi,omitempty"`
-	Year    string `json:"year,omitempty"`
-	Journal string `json:"journal,omitempty"`
-	Size    int64  `json:"size"`
+	Title    string `json:"title,omitempty"`
+	Author   string `json:"author,omitempty"`
+	DOI      string `json:"doi,omitempty"`
+	Year     string `json:"year,omitempty"`
+	Journal  string `json:"journal,omitempty"`
+	Volume   string `json:"volume,omitempty"`
+	Issue    string `json:"issue,omitempty"`
+	Pages    string `json:"pages,omitempty"`
+	Tags     string `json:"tags,omitempty"`
+	Abstract string `json:"abstract,omitempty"`
+	KCI      string `json:"kci,omitempty"`
+	Source   string `json:"source,omitempty"`
+	Edited   bool   `json:"edited,omitempty"`
+	Size     int64  `json:"size"`
 }
 type libraryIndex struct {
 	Papers  []paperInfo `json:"papers"`
