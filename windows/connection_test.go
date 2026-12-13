@@ -60,12 +60,20 @@ func TestProfileDirectoryIsolation(t *testing.T) {
 // Copy this test executable into an isolated PATH so Windows exercises the
 // same process, argument and stream handling as other platforms.
 func TestMain(m *testing.M) {
+	signedOut := func() bool {
+		_, err := os.Stat(filepath.Join(os.Getenv("APPDATA"), "fixture-signed-out"))
+		return err == nil
+	}
 	switch filepath.Base(os.Args[0]) {
 	case "codex.exe":
 		if os.Getenv("CODEX_HOME") != os.Getenv("APPDATA") {
 			os.Exit(5)
 		}
 		if strings.Join(os.Args[1:], " ") == "login status" {
+			if signedOut() {
+				fmt.Fprintln(os.Stderr, "Not logged in")
+				os.Exit(1)
+			}
 			fmt.Fprint(os.Stdout, "Optional warning without newline")
 			fmt.Fprintln(os.Stderr, "Logged in using ChatGPT")
 		} else if len(os.Args) > 3 && os.Args[3] == "exec" {
@@ -78,6 +86,10 @@ func TestMain(m *testing.M) {
 			os.Exit(5)
 		}
 		if len(os.Args) > 4 && strings.Join(os.Args[4:], " ") == "auth status --json" {
+			if signedOut() {
+				fmt.Println(`{"loggedIn":false,"email":"sensitive-account"}`)
+				os.Exit(1)
+			}
 			fmt.Fprintln(os.Stderr, "Optional warning")
 			fmt.Println(`{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"team","email":"must-not-leak"}`)
 		} else if len(os.Args) > 4 && os.Args[4] == "--print" {
@@ -90,7 +102,8 @@ func TestMain(m *testing.M) {
 	}
 }
 
-func TestWindowsCheckAndTranslateAgree(t *testing.T) {
+func installFixtureTools(t *testing.T, signedIn bool) {
+	t.Helper()
 	root := isolatedTools(t)
 	t.Setenv("CLAUDE_CONFIG_DIR", root)
 	t.Setenv("CODEX_HOME", root)
@@ -107,6 +120,13 @@ func TestWindowsCheckAndTranslateAgree(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if !signedIn {
+		writeTestTool(t, filepath.Join(root, "fixture-signed-out"), "")
+	}
+}
+
+func TestWindowsCheckAndTranslateAgree(t *testing.T) {
+	installFixtureTools(t, true)
 	tools := newToolPanel(func(*exec.Cmd) (func(), error) { t.Fatal("login must not run on check"); return nil, nil })
 	for _, name := range []string{"codex", "claude"} {
 		rec := httptest.NewRecorder()

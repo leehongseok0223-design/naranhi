@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -135,15 +134,11 @@ func TestToolPanelLaunch(t *testing.T) {
 }
 
 func TestProviderLogin(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("fixture uses /bin/sh")
-	}
-	root := isolatedTools(t)
-	writeTestTool(t, filepath.Join(root, "codex.exe"), "#!/bin/sh\necho 'Not logged in'\nexit 1\n")
-	writeTestTool(t, filepath.Join(root, "claude.exe"), "#!/bin/sh\n[ \"$4 $5 $6\" = 'auth status --json' ] || exit 2\necho '{\"loggedIn\":false,\"email\":\"sensitive-account\"}'\nexit 1\n")
+	installFixtureTools(t, false)
 	var launched []*exec.Cmd
 	panel := newToolPanel(func(c *exec.Cmd) (func(), error) { launched = append(launched, c); return func() {}, nil })
 	for _, tt := range []struct{ name, args string }{{"codex", "login"}, {"claude", "auth login --claudeai"}} {
+		previous := len(launched)
 		for _, action := range []string{"check", "login"} {
 			req := httptest.NewRequest("POST", "/tools?model="+tt.name, strings.NewReader(action))
 			rec := httptest.NewRecorder()
@@ -151,11 +146,11 @@ func TestProviderLogin(t *testing.T) {
 			if rec.Code != 200 || strings.Contains(rec.Body.String(), "sensitive-account") {
 				t.Fatal("unsafe response")
 			}
-			if action == "check" && !strings.Contains(rec.Body.String(), `"state":"login"`) {
+			if action == "check" && (len(launched) != previous || !strings.Contains(rec.Body.String(), `"state":"login"`)) {
 				t.Fatal("not signed out")
 			}
 		}
-		if len(launched) == 0 || strings.Join(launched[len(launched)-1].Args[1:], " ") != tt.args {
+		if len(launched) != previous+1 || strings.Join(launched[len(launched)-1].Args[1:], " ") != tt.args {
 			t.Fatal("incorrect login command")
 		}
 	}
