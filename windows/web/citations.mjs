@@ -37,8 +37,25 @@ export function cite(p,id,xml,locales,page=''){
   if(who&&who!==inline)variants.push(['서술형',[who,rest].filter(Boolean).join(' ')])
  }
  const bib=engine.makeBibliography()
- if(bib)variants.push(['참고문헌',bib[1][0].trim()])
+ if(bib){
+  engine.setOutputFormat('html')
+  const html=engine.makeBibliography()[1][0].replace(/<(?!\/?(?:i|b|sup|sub)>)[^>]*>/gi,'').trim()
+  variants.push(['참고문헌',bib[1][0].trim(),html])
+ }
  return variants
+}
+
+export async function copyCitation([,value,html]){
+ if(html&&globalThis.ClipboardItem&&navigator.clipboard.write){
+  try{
+   await navigator.clipboard.write([new ClipboardItem({
+    'text/plain':new Blob([value],{type:'text/plain'}),
+    'text/html':new Blob([html],{type:'text/html'})
+   })])
+   return
+  }catch{ /* Text-only clipboard clients can still receive the citation. */ }
+ }
+ await navigator.clipboard.writeText(value)
 }
 
 export function styleLabel(lib){
@@ -69,12 +86,12 @@ export function citationPanel(p,lib,save,toolbar){
    const entries=await formatCitation(p,lib,locator.value.trim())
    if(id!==seq)return
    preview.textContent=entries[0][1]
-   for(const [name,value] of entries){
+   for(const [name,value,html] of entries){
     const button=document.createElement('button')
     button.textContent=name;button.title=value
     button.onfocus=button.onmouseenter=()=>preview.textContent=value
     button.onclick=async()=>{
-     try{await navigator.clipboard.writeText(value);button.textContent='복사됨'}
+     try{await copyCitation([name,value,html]);button.textContent='복사됨'}
      catch{button.textContent='복사 실패'}
      setTimeout(()=>button.textContent=name,1300)
     }

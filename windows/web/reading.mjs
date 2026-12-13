@@ -62,6 +62,32 @@ export function restoreStyles(boxes,raw){
    return {...b,x,w,text,masks:[[x,b.y,w,b.h]]}
   }))
  }
+ // Close gaps left by a split OCR word and align stacked labels within one node.
+ for(const b of boxes.filter(b=>b.diagram)){
+  const last=b.masks?.at(-1)
+  if(!last)continue
+  const tail=boxes.find(t=>t!==b&&t.diagram&&t.text.length===1&&Math.abs(t.y-last[1])<last[3]*.4&&
+   t.x>=last[0]+last[2]&&t.x-last[0]-last[2]<last[3]*3)
+  if(tail){
+   last[2]=tail.x+tail.w-last[0]
+   const top=Math.min(last[1],tail.y),bottom=Math.max(last[1]+last[3],tail.y+tail.h)
+   last[1]=top;last[3]=bottom-top
+   b.w=Math.max(b.w,tail.x+tail.w-b.x)
+   b.text+=tail.text
+   boxes.splice(boxes.indexOf(tail),1)
+  }
+  if(b.masks.length>1&&last[2]<b.w*.5&&last[0]>b.x+b.w*.22&&last[0]+last[2]<b.x+b.w){
+   // The last word can be split into two OCR fragments, one with low confidence.
+   // Stay inside the preceding line, leaving the diagram border intact.
+   last[0]=b.x+b.w*.07;last[2]=b.w*.86
+  }
+  const next=boxes.find(t=>t!==b&&t.diagram&&t.y>b.y&&t.y-b.y-b.h<b.font*.48&&
+   Math.abs(t.x+t.w/2-b.x-b.w/2)<b.font*2)
+  if(next&&b.rows===1){
+   b.h=Math.min(b.h,next.y-b.y)
+   b.font=Math.min(b.font,b.h)
+  }
+ }
  for(const b of boxes){
   if(b.keep||b.diagram)continue
   const matches=raw.filter(a=>a.x>=b.x-.003&&a.x<b.x+b.w&&a.y>=b.y-.003&&a.y<b.y+b.h-.001)
@@ -77,6 +103,11 @@ export function restoreStyles(boxes,raw){
   }
   if(/^(주제어|키워드|핵심어)\s*[:：]/.test(b.text)){
    const end=b.text.search(/[:：]/)+1
+   if(b.rows>2&&b.w<.18){
+    const adjacent=boxes.find(a=>a.x>b.x+b.w&&a.y<b.y+b.h&&a.y+a.h>b.y)
+    if(adjacent)b.w=Math.max(b.w,Math.min(.21,adjacent.x-b.x-.025))
+    b.text=b.text.slice(0,end)+'\n\n'+b.text.slice(end).trim()
+   }
    if(end<b.text.length)b.runs=[{start:0,style:2},{start:end,style:0}]
   }
  }

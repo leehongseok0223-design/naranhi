@@ -153,11 +153,15 @@ func store(root string, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		for _, entry := range entries {
-			key, ok := strings.CutSuffix(entry.Name(), ".dat")
-			if !ok || !strings.HasPrefix(key, k) || !keyPattern.MatchString(key) {
+			name := entry.Name()
+			if !strings.HasPrefix(name, k) || !entry.Type().IsRegular() {
 				continue
 			}
-			if os.Remove(filepath.Join(root, entry.Name())) != nil {
+			key, dat := strings.CutSuffix(name, ".dat")
+			if !(dat && keyPattern.MatchString(key)) && !isTranslatedPDF(name) {
+				continue
+			}
+			if os.Remove(filepath.Join(root, name)) != nil {
 				w.WriteHeader(500)
 				return
 			}
@@ -318,6 +322,8 @@ func runReader(launch func(string) bool) error {
 			return
 		case "/read", "/write", "/remove", "/reveal":
 			drive.withLibrary(w, r, store)
+		case "/pdf-info", "/pdf-read", "/pdf-write":
+			drive.withLibrary(w, r, translatedPDF)
 		case "/translate", "/ask", "/status":
 			name := r.URL.Query().Get("model")
 			if name != "codex" && name != "claude" {

@@ -71,6 +71,9 @@ func inspectDrive(path string) (driveStatus, error) {
 }
 
 func (m *driveManager) current() driveStatus {
+	if st, err := os.Lstat(m.home); err != nil || !st.IsDir() {
+		return driveStatus{}
+	}
 	raw, err := os.ReadFile(m.preference())
 	if os.IsNotExist(err) {
 		return driveStatus{driveLocation: driveLocation{Path: m.home}, Available: true, Local: true, Existing: true}
@@ -108,6 +111,10 @@ func copyDriveFile(source, dest string) error {
 	st, err := src.Stat()
 	if err != nil || !st.Mode().IsRegular() {
 		return os.ErrInvalid
+	}
+	// A damaged rendering can be rebuilt from the paper and translated pages.
+	if isTranslatedPDF(st.Name()) && pdfRevision(src, st.Size()) == "" {
+		return nil
 	}
 	out, err := os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
@@ -155,7 +162,13 @@ func initializeDrive(source, dest string) error {
 	hasIndex := false
 	for _, entry := range entries {
 		key, ok := strings.CutSuffix(entry.Name(), ".dat")
-		if !ok || !keyPattern.MatchString(key) {
+		if isTranslatedPDF(entry.Name()) {
+			if err := pdfSource(source, entry.Name()[:64]); os.IsNotExist(err) {
+				continue
+			} else if err != nil {
+				return err
+			}
+		} else if !ok || !keyPattern.MatchString(key) {
 			continue
 		}
 		if !entry.Type().IsRegular() {

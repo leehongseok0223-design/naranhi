@@ -1,6 +1,6 @@
 import {collectedMemos,findNotes} from './notebook.mjs'
 import {lookup,firstPageInfo} from './bibliography.mjs'
-import {citationPanel,formatCitation,styleLabel} from './citations.mjs'
+import {citationPanel,formatCitation,styleLabel,copyCitation} from './citations.mjs'
 import {setupReview,findDOI} from './research.mjs'
 const $=id=>document.getElementById(id)
 const element=(tag,text='')=>{
@@ -29,7 +29,7 @@ export async function pdfInfo(doc,size){
  const clean=value=>typeof value==='string'?value.replace(/\s+/g,' ').trim().slice(0,512):''
  let info,metadata
  try{({info,metadata}=await doc.getMetadata())}catch{ /* Fall back to the printed journal header. */ }
- const result={size,title:clean(info?.Title),author:clean(info?.Author)}
+ const result=info?{size,title:clean(info.Title),author:clean(info.Author)}:{size}
  const custom=info?.Custom||{}
  const authors=metadata?.get('dc:creator')
  if(Array.isArray(authors)&&authors.length)result.author=authors.map(clean).filter(Boolean).join('; ')||result.author
@@ -215,7 +215,7 @@ export function createCatalog({lib,read,editor,open,saveLibrary,refreshList,remo
   $('apa').onclick=async()=>{
    const ref=(await formatCitation(p,lib)).find(([name])=>name==='참고문헌')
    if(!ref)return
-   await navigator.clipboard.writeText(ref[1])
+   await copyCitation(ref)
    $('apa').textContent='인용 초안 복사됨'
    setTimeout(()=>$('apa').textContent='서지정보 · '+styleLabel(lib).split(' · ')[0],1800)
   }
@@ -235,7 +235,15 @@ export function createCatalog({lib,read,editor,open,saveLibrary,refreshList,remo
   const lang=$('lang').selectedOptions[0].textContent
   const model=$('model').selectedOptions[0].textContent
   const active=current()?.paper===p?current():null
-  updateProgress=cache=>{progress.textContent=model+' · '+lang+' · '+Object.keys(cache).length+' / '+p.count+'쪽'}
+  const pdf=$('libraryPDF')
+  pdf.hidden=true
+  pdf.onclick=()=>open(p,null,p.page,true)
+  pdf.title='추가 번역 요청 없이 저장된 번역 열기'
+  updateProgress=cache=>{
+   const count=Object.keys(cache).length
+   progress.textContent=model+' · '+lang+' · '+count+' / '+p.count+'쪽'
+   pdf.hidden=!count
+  }
   if(active&&!active.reload)updateProgress(active.cache)
   else read(p.id+'-'+lib.model+'_'+lib.lang+'_pages',{}).then(cache=>{
    if(version===revision)updateProgress(cache)

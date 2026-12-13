@@ -14,6 +14,7 @@ test('APA 7 is first and handles named authors and article numbers',()=>{
  assert.equal(result[0][1],'(Lee & Park, 2026)')
  assert.equal(result[1][1],'Lee and Park (2026)')
  assert.match(result[2][1],/Article 100684/)
+ assert.match(result[2][2],/<i>Journal/)
 })
 test('each bundled CSL style produces a citation and a reference offline',()=>{
  for(const [id] of styles){

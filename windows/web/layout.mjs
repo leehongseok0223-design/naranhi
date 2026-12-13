@@ -229,16 +229,22 @@ export function fitText(ctx,b,w,h,original,font=defaultFont){
 }
 
 // Use identical measurements for selectable text and PDF output.
-export function compose(canvas,boxes,host,font=defaultFont){
+export function compose(canvas,boxes,host,font=defaultFont,positions){
  const {width:W,height:H}=canvas,ctx=canvas.getContext('2d')
  ctx.fillStyle='white'
  for(const b of boxes)if(b.scan&&!b.keep){
   for(const [x,y,w,h] of b.masks||[[b.x,b.y,b.w,b.h]]){
    if(b.diagram){
-    const pixel=ctx.getImageData(Math.max(0,x*W-3),y*H+h*H/2,1,1).data
-    ctx.fillStyle='rgb('+Array.from(pixel.slice(0,3)).join(',')+')'
+    // Median edge colour avoids sampling a dark letter or a connector.
+    const pixels=[]
+    for(const edge of [x*W-2,(x+w)*W+2])for(const f of [.1,.5,.9]){
+     pixels.push(ctx.getImageData(Math.max(0,Math.min(W-1,edge)),H*(y+h*f),1,1).data)
+    }
+    const rgb=[0,1,2].map(k=>pixels.map(p=>p[k]).sort((a,b)=>a-b)[3])
+    ctx.fillStyle='rgb('+rgb.join(',')+')'
    }else ctx.fillStyle='white'
-   ctx.fillRect(x*W-1,y*H-1,w*W+2,h*H+2)
+   const pad=b.diagram?2:1
+   ctx.fillRect(x*W-pad,y*H-pad,w*W+2*pad,h*H+2*pad)
   }
  }
  ctx.fillStyle='#182421';ctx.textBaseline='middle'
@@ -250,6 +256,7 @@ export function compose(canvas,boxes,host,font=defaultFont){
    const y=b.y*H+(lines.length===1&&h<=b.font*H*1.1?h/2:size*.5+i*step)
    for(const part of line){
     const x=b.x*W+part.x+(b.diagram?(w-line.at(-1).x-line.at(-1).w)/2:0)
+    positions?.push({text:part.text,x:x/W,y:(y-size/2)/H,width:part.w/W,height:size/H})
     ctx.font=face(part.style,size,font)
     if(!host&&!b.keep)ctx.fillText(part.text,x,y,w-part.x)
     if(!host)continue

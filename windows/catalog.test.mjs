@@ -26,6 +26,11 @@ test('missing metadata is safe and creation dates are not inferred as publicatio
  assert.deepEqual(await pdfInfo({getMetadata:async()=>({info:{Title:'  Sample\nPaper ',Author:' A. Kim ',CreationDate:'D:20261101'}})},234),
   {size:234,title:'Sample Paper',author:'A. Kim'})
 })
+test('XMP cover date, author sequence and article locator are preserved',async()=>{
+ const xmp={'prism:coverdate':'2026-12-01','prism:volume':'11','prism:pagerange':'100684','dc:creator':['Anna Lee','David Park']}
+ const result=await pdfInfo({getMetadata:async()=>({info:{Author:'Anna Lee'},metadata:{get:k=>xmp[k]}})},125)
+ assert.deepEqual(result,{size:125,title:'',author:'Anna Lee; David Park',year:'2026',volume:'11',pages:'100684'})
+})
 
 import {audit,reviewTSV,tsvCell} from './web/research.mjs'
 test('DOI metadata and first-page candidates drive duplicate checks only inside the selected set',async()=>{

@@ -29,10 +29,14 @@ func TestReader(t *testing.T) {
 		}
 		r.Body.Close()
 	}
+	revision := strings.Repeat("e", 64)
 	send := func(path, body, secret string, status int) string {
 		req, _ := http.NewRequest("POST", base+path, strings.NewReader(body))
 		req.Header.Set("Origin", strings.TrimSuffix(base, "/"))
 		req.Header.Set("X-Naranhi", secret)
+		if strings.HasPrefix(path, "pdf-") {
+			req.Header.Set("X-PDF-Revision", revision)
+		}
 		r, e := http.DefaultClient.Do(req)
 		if e != nil || r.StatusCode != status {
 			t.Fatal(path, e, r)
@@ -61,6 +65,14 @@ func TestReader(t *testing.T) {
 	}
 	if send("privacy", "", token, 200) != "true\n" {
 		t.Fatal("privacy persistence")
+	}
+	key := id + "-codex_ko_pdf"
+	send("pdf-info?key="+key, "", "", 403)
+	send("write?key="+id, sourceFixture, token, 200)
+	send("pdf-write?key="+key, renderedFixture(revision), token, 200)
+	send("pdf-info?key="+key, "", token, 200)
+	if send("pdf-read?key="+key, "", token, 200) != renderedFixture(revision) {
+		t.Fatal("offline PDF in privacy mode")
 	}
 	if send("privacy", "off", token, 200) != "false\n" {
 		t.Fatal("privacy reset")

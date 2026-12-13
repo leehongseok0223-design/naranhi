@@ -1,0 +1,30 @@
+#translationMode{font-size:12px;font-weight:600;color:var(--pine);padding:3px 23px 3px 8px;min-height:29px}
+#translatedPage{position:relative;width:100%;container-type:inline-size;background:white;box-shadow:0 2px 8px #213e3517}
+#translatedBook{display:block;width:100%}
+#translationLayer{position:absolute;inset:0;overflow:hidden;user-select:text;cursor:text}
+#translationLayer span{position:absolute;white-space:pre;color:transparent;line-height:1;font-family:sans-serif;transform-origin:left top;forced-color-adjust:none}
+#translationLayer span::selection{background:#3ba58c52;color:transparent}
+.progress{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-width:140px}
+#pdfStatus{font-size:12px;color:var(--muted)}
+#libraryPDF{width:100%;margin-top:10px;border-color:#bedbd3;background:#e4f3ee;color:var(--dark);font-weight:600}
+#libraryPDF:not(:disabled):hover{background:#d6ebe5}
+#translationPane{container-type:inline-size}
+@container (max-width:335px){
+ #translationPane .head{gap:4px;padding-inline:6px}
+ #translationPane .head button{padding-inline:5px;font-size:12px}
+ #translationPane #label{font-size:12px}
+ #translationMode{width:63px;padding-left:5px}
+}
+@container (max-width:260px){
+ #translationPane #label{display:none}
+ #translationMode{margin-right:auto}
+}
+@media(max-width:740px){
+ footer{gap:5px}
+ footer button{font-size:12px;padding-inline:6px}
+ #page{width:44px}
+}
+@media(max-width:580px){
+ footer .progress{order:1;flex-basis:100%}
+ #pause{margin-left:auto}
+}

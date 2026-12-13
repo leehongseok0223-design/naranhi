@@ -5,7 +5,8 @@ import {paragraphBoxes,translatePage,pageLayout,storePage,restoreOriginal} from 
 import {pdfLines,blocks,compose,translateBlocks} from './layout.mjs'
 import {recognize,diagramLabels} from './recognition.mjs'
 import {readingView,restoreStyles,images,crop,tableCells,figureTitle} from './reading.mjs'
-import {imagePDF} from './pdf-export.mjs'
+import {createPDF} from './pdf-writer.mjs'
+import {pdfRevision,translationName} from './translation-pdf.mjs'
 import * as pdfjs from './pdf.min.mjs'
 import {createCatalog,paperList,pdfInfo} from './catalog.mjs'
 import {setupMemo} from './memo.mjs'
@@ -19,8 +20,8 @@ for(const [id,label] of Object.entries(languages))$('lang').add(new Option(label
 function warn(msg=''){$('warning').hidden=!msg;$('warning').textContent=msg}
 window.onunhandledrejection=e=>warn(e.reason?.message||'처리 중 오류가 발생했습니다.')
 let drive
-async function api(path,key='',body=null,signal,model=$('model').value,selection=''){
- const r=await fetch('/'+path+'?key='+key+'&model='+model+'&lang='+$('lang').value,{method:'POST',headers:{'X-Naranhi':token,'X-Library':drive?.id||'','X-Selected-Folder':selection},body,signal})
+async function api(path,key='',body=null,signal,model=$('model').value,selection='',revision=''){
+ const r=await fetch('/'+path+'?key='+key+'&model='+model+'&lang='+$('lang').value,{method:'POST',headers:{'X-Naranhi':token,'X-Library':drive?.id||'','X-Selected-Folder':selection,...(revision?{'X-PDF-Revision':revision}:{})},body,signal})
  if(r.status===409)throw Error('보관함 위치가 바뀌었거나 연결이 끊겼습니다. 드라이브를 확인한 뒤 다시 열어 주세요.')
  if(path==='drive'&&r.status===422)throw Error('보관함을 확인할 수 없습니다. 동기화를 마친 기존 보관함이나 다른 폴더를 선택하세요.')
  if(r.status===401){
@@ -244,7 +245,7 @@ function clipList(reveal=false){
 function storeMemo(){
  editor.save(session.paper.id,session.notes)
 }
-window.onbeforeunload=e=>{if(editor.dirty()||failed||transferring){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(editor.dirty()||failed||transferring||$('pdfExport').disabled){e.preventDefault();e.returnValue=true}}
 async function load(file){
  if(!file||document.querySelector('dialog[open]'))return
  if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')return warn('PDF 파일을 선택하세요.')
@@ -254,7 +255,7 @@ async function load(file){
  const p=lib.papers.find(x=>x.id===id)||{id,title:file.name,page:1,folder:catalog.folder()||''}
  await open(p,data)
 }
-async function open(p,data,page=p.page){
+async function open(p,data,page=p.page,savedOnly=false){
  if(failed)return
  // Never change the destination of a document during loading or translation.
  allowAutoSelect=false
@@ -262,7 +263,8 @@ async function open(p,data,page=p.page){
  if(session?.paper===p){
   catalog.enterReader(p)
   if(page!==p.page)turn(page)
-  if(session.reload)start()
+  if(session.reload)start(savedOnly)
+  else if(savedOnly&&!paused)stop()
   return
  }
  const bytes=data||new Uint8Array(await (await api('read',p.id)).arrayBuffer())
@@ -284,7 +286,7 @@ async function open(p,data,page=p.page){
  p.count=doc.numPages;p.info=p.info?.edited?{...info,...p.info,size}:info;lib.papers=[p,...lib.papers.filter(q=>q!==p)]
  $('start').hidden=true;$('paper').hidden=false
  catalog.enterReader(p);$('count').textContent='/ '+p.count;$('page').max=p.count
- $('filter').value='';zoom=1;autoFit=true;fitMode='content';textZoom=1;clipList();turn(page);start()
+ $('filter').value='';zoom=1;autoFit=true;fitMode='content';textZoom=1;clipList();turn(page);start(savedOnly)
 }
 const textOps=new Set(['showText','showSpacedText','nextLineShowText','nextLineSetSpacingShowText'].map(key=>pdfjs.OPS[key]))
 async function raster(pg,background=false){
@@ -537,7 +539,7 @@ async function completeVisuals(s,prefix,signal){
   if(!signal.aborted)show()
  }
 }
-async function start(){
+async function start(savedOnly=false){
  const s=session;if(!s)return
  s.reload=false
  controller?.abort();const {signal}=controller=new AbortController()
@@ -553,7 +555,7 @@ async function start(){
   stop()
   return
  }
- if(isPrivate){s.work='개인정보 보호 모드';paused=true;$('pause').textContent='계속';show();return}
+ if(isPrivate||savedOnly){s.work=isPrivate?'개인정보 보호 모드':'저장한 번역';paused=true;$('pause').textContent='계속';show();return}
  const ready=new Set(Object.keys(done).filter(n=>pageLayout(layouts[n],done[n])).map(Number))
  let verified=false
  while(!signal.aborted){
@@ -886,24 +888,49 @@ $('export').onclick=()=>{if(!session)return;const a=el('a','');a.href=URL.create
 $('pdfExport').onclick=async()=>{
  const s=session
  if(!s)return
- const layouts=s.layouts,cache=s.cache,family=fonts[fontChoice.value]
- const numbers=Object.keys(cache).filter(n=>pageLayout(layouts[n],cache[n]))
- if(!numbers.length)return warn('아직 PDF 양식으로 변환된 쪽이 없습니다. 자동 번역 진행 상태를 확인하세요.')
- if(numbers.length<s.paper.count&&!confirm('원본 양식으로 처리된 '+numbers.length+'쪽만 PDF로 저장할까요?'))return
+ const layouts={...s.layouts},cache={...s.cache},family=fonts[fontChoice.value]
+ const {model,lang}=lib,count=s.paper.count,library=drive.id
+ const key=s.paper.id+'-'+model+'_'+lang+'_pdf'
+ const total=Object.keys(cache).filter(n=>pageLayout(layouts[n],cache[n])).length
+ if(!total)return warn('저장할 번역이 없습니다.')
+ if(total<count&&!confirm('번역이 끝난 '+total+'쪽과 나머지 원문을 함께 저장할까요?'))return
  const button=$('pdfExport')
  button.disabled=true
  try{
-  const blob=await imagePDF(numbers,async n=>{
-   if(session!==s||s.cache!==cache)throw Error('문서 또는 번역 설정이 바뀌어 PDF 저장을 취소했습니다.')
-   button.textContent=n+'쪽 저장 중'
-   const pg=await s.doc.getPage(+n),page=await raster(pg,true)
-   const boxes=pageLayout(layouts[n],cache[n])
-   await originalLabels(s,+n,pg,boxes)
-   if(boxes.some(b=>b.keep))restoreOriginal(page.canvas,(await raster(pg)).canvas,boxes)
-   compose(page.canvas,boxes,null,family)
-   return page
-  })
-  const a=el('a','');a.download=s.paper.title.replace(/\.pdf$/i,'')+'-번역.pdf'
+  const revision=await pdfRevision(key,count,{layouts,cache,family,version:5})
+  const send=(path,data)=>api(path,key,data,null,model,'',revision)
+  let blob
+  if((await send('pdf-info')).status===200){
+   const saved=await send('pdf-read')
+   if(saved.status===200)blob=await saved.blob()
+  }
+  if(!blob){
+   const writer=createPDF(revision)
+   let bytes=0
+   for(let n=1;n<=count;n++){
+    if(session!==s||library!==drive.id)throw Error('보관함이나 문서가 바뀌어 저장을 취소했습니다.')
+    button.textContent=n+'쪽 저장 중'
+    const pg=await s.doc.getPage(n),boxes=pageLayout(layouts[n],cache[n])
+    const {canvas,width,height}=await raster(pg,!!boxes?.length)
+    const positions=[]
+    if(boxes?.length){
+     await originalLabels(s,n,pg,boxes)
+     if(boxes.some(b=>b.keep))restoreOriginal(canvas,(await raster(pg)).canvas,boxes)
+     compose(canvas,boxes,null,family,positions)
+    }
+    const lines=positions.map(t=>({text:t.text,x:t.x*width,y:t.y*height,width:t.width*width,height:t.height*height}))
+    const data=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94))
+    if(!data)throw Error('번역 페이지를 저장할 수 없습니다.')
+    bytes+=data.size
+    if(bytes>250*1024*1024)throw Error('번역 PDF 용량이 250MB를 넘습니다.')
+    writer.addPage({width,height,lines,pixelWidth:canvas.width,pixelHeight:canvas.height,jpeg:new Uint8Array(await data.arrayBuffer())})
+    canvas.width=0
+   }
+   blob=writer.finish()
+   if(library!==drive.id||session!==s)throw Error('보관함이나 문서가 바뀌어 저장을 취소했습니다.')
+   try{await send('pdf-write',blob)}catch{warn('보관함에 PDF를 저장하지 못해 다운로드만 진행합니다.')}
+  }
+  const a=el('a','');a.download=translationName(s.paper,lang,model,total<count,'pdf')
   a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }finally{button.disabled=false;button.textContent='번역 PDF'}
 }
