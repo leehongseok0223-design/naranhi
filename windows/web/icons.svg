@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <symbol id="open" viewBox="0 0 24 24"><path d="M3 17V5a1 1 0 0 1 1-1h5l3 3h7a1 1 0 0 1 1 1v2M3 18l2.5-7A1.5 1.5 0 0 1 7 10h14a1 1 0 0 1 1 1.4l-2.5 7A2 2 0 0 1 17.6 20H4.5A1.5 1.5 0 0 1 3 18Z"/></symbol>
+ <symbol id="library" viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="16" rx="1"/><path d="M11 4v16m4-15 3-1 4 15-3 1zM3 8h4"/></symbol>
+ <symbol id="inbox" viewBox="0 0 24 24"><path d="M3 12 6 5h12l3 7v7H3zM3 12h5l1.5 3h5l1.5-3h5"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M2.5 6a2 2 0 0 1 2-2H9l2.5 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="research" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4"/></symbol>
+ <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-3L4 9m0-5v5h5m-5 5a8 8 0 0 0 14 3l2-2m0 5v-5h-5"/></symbol>
+ <symbol id="settings" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.6 1.8 1 2.5-.8 2 3.5-1.9 1.8v3.8l1.9 1.8-2 3.5-2.5-.8-1.8 1L14 22h-4l-.6-2.6-1.8-1-2.5.8-2-3.5L5 13.9v-3.8L3.1 8.3l2-3.5 2.5.8 1.8-1Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+ <symbol id="drive" viewBox="0 0 24 24"><path d="m3 13 3-8h12l3 8"/><rect x="3" y="13" width="18" height="6" rx="1.5"/><path d="M16 16h1.5"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+ <symbol id="notes" viewBox="0 0 24 24"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6m-6 4h4"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></symbol>
+ <symbol id="panel" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+</svg>

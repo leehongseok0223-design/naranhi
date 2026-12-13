@@ -21,7 +21,7 @@ func TestToolIsolationWithInstalledRunner(t *testing.T) {
 	t.Run("uninstalled", func(t *testing.T) {
 		isolatedTools(t)
 		for _, name := range []string{"codex", "claude"} {
-			if _, cmd := installer(name); cmd != nil {
+			if _, cmd := installationPlan(name, ""); cmd != nil {
 				t.Fatalf("runner installer leaked into %s fixture", name)
 			}
 		}

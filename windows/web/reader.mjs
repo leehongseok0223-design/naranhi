@@ -3,6 +3,7 @@ import {createCatalog,folders,pdfInfo} from './catalog.mjs'
 import {setupMemo} from './memo.mjs'
 import {setupConnections} from './settings.mjs'
 import {setupDrive} from './drive.mjs'
+import {setupDesktop} from './desktop.mjs'
 pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs'
 const $=s=>document.getElementById(s),token=location.hash.slice(1)
 const languages={ko:'한국어',en:'영어',ja:'일본어',zh:'중국어',de:'독일어',fr:'프랑스어',es:'스페인어',it:'이탈리아어',pt:'포르투갈어',ru:'러시아어',vi:'베트남어'}
@@ -91,6 +92,7 @@ function storeMemo(){
 window.onbeforeunload=e=>{if(editor.dirty()||failed||transferring){e.preventDefault();e.returnValue=true}}
 async function load(file){
  if(!file||document.querySelector('dialog[open]'))return
+ if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')return warn('PDF 파일을 선택하세요.')
  if(file.size>250*1024*1024)throw Error('250MB 이하의 PDF를 선택하세요.')
  const data=new Uint8Array(await file.arrayBuffer())
  const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -111,7 +113,13 @@ async function open(p,data,page=p.page){
  const bytes=data||new Uint8Array(await (await api('read',p.id)).arrayBuffer())
  const size=bytes.byteLength
  const task=pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false,useSystemFonts:true,enableXfa:false})
- const doc=await task.promise
+ let doc
+ try{doc=await task.promise}
+ catch(err){
+  await task.destroy()
+  if(seq===serial)warn(err.name==='PasswordException'?'암호가 걸린 PDF입니다. 잠금을 해제한 사본을 여세요.':'PDF를 읽지 못했습니다. 파일이 손상되지 않았는지 확인하세요.')
+  return
+ }
  const [notes,info]=await Promise.all([editor.load(p),pdfInfo(doc,size)])
  if(seq!==serial){task.destroy();return}
  if(data)await api('write',p.id,data)
@@ -133,7 +141,10 @@ function show(){
 async function turn(num){
  const s=session;if(!s)return
  const i=++paint,n=s.paper.page=Math.min(s.paper.count,Math.max(1,Math.floor(+num)||1))
- $('page').value=n;list();persist();show();drag=null;$('overlay').replaceChildren()
+ $('page').value=n
+ $('prev').disabled=n===1
+ $('next').disabled=n===s.paper.count
+ list();persist();show();drag=null;$('overlay').replaceChildren()
  $('translation').scrollTop=$('source').scrollTop=0
  const pg=await s.doc.getPage(n),base=pg.getViewport({scale:1})
  const view=pg.getViewport({scale:Math.min(3,2500/Math.max(base.width,base.height))})
@@ -229,7 +240,7 @@ async function removePaper(p){
 $('filter').oninput=$('forest').onchange=list
 $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''}
 $('open').onclick=$('startOpen').onclick=()=>$('file').click()
-window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])}
+setupDesktop({load})
 $('prev').onclick=()=>turn(session?.paper.page-1);$('next').onclick=()=>turn(session?.paper.page+1);$('page').onchange=e=>turn(e.target.value)
 $('plus').onclick=()=>{zoom=Math.min(4,zoom+.25);$('paper').style.width=zoom*100+'%'}
 $('minus').onclick=()=>{zoom=Math.max(1,zoom-.25);$('paper').style.width=zoom*100+'%'}
@@ -260,10 +271,7 @@ const connections=setupConnections({
 $('model').onchange=()=>{allowAutoSelect=false;changeSelection()}
 $('lang').onchange=changeSelection
 $('pause').onclick=()=>paused?start():stop()
-$('left').onclick=()=>$('library').hidden=!$('library').hidden
-$('right').onclick=()=>$('notes').hidden=!$('notes').hidden
 $('export').onclick=()=>{if(!session)return;const a=el('a','');a.href=URL.createObjectURL(new Blob([Object.entries(session.cache).map(([k,v])=>k+'쪽\n'+v).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download=session.paper.title+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-if(innerWidth<760)$('library').hidden=$('notes').hidden=true
 $('paper').hidden=true;list()
 $('search').onclick=()=>$('results').showModal()
 $('query').onsubmit=async e=>{
@@ -297,7 +305,7 @@ $('later').onclick=()=>$('release').hidden=true
 $('check').onclick=()=>checkRelease(true)
 setInterval(checkRelease,86400000)
 
-const startNotice=$('start').querySelectorAll('p')[1],normalNotice=startNotice.textContent
+const startNotice=$('startNotice'),normalNotice=startNotice.textContent
 function applyPrivacy(){
  connections.privacyChanged()
  catalog.notice()

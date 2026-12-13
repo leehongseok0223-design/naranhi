@@ -10,7 +10,7 @@ import (
 )
 
 // A GUI build has no console. Create one for the provider's interactive
-// prompts, without inheriting handles or passing through cmd.exe/PowerShell.
+// prompts, without inheriting handles. Only installation uses a fixed shell script.
 func launchConsole(cmd *exec.Cmd) (func(), error) {
 	exe, err := syscall.UTF16PtrFromString(cmd.Path)
 	if err != nil {

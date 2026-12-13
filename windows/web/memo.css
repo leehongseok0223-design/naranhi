@@ -31,8 +31,9 @@
 #catalogMemoHost #memoHalf,#largeMemoHost #memoHalf,body.home #splitMemo,body:not(.split) #paperView,body.split :is(#left,#right,#library,#clipBoard){display:none}
 #readingPages{display:flex;flex:1;min-width:0;min-height:0}
 #splitHandle{display:none;background:#e2eae7;cursor:col-resize;touch-action:none;user-select:none;align-items:center;justify-content:center}
-@media(min-width:761px){
- body:not(.split) #reader:has(#notes:not([hidden])) #splitHandle{display:flex;flex:0 0 9px}
+body:not(.split) #reader aside[data-collapsed]{display:none}
+@media(min-width:941px){
+ body:not(.split) #reader:has(#notes:not([data-collapsed])) #splitHandle{display:flex;flex:0 0 9px}
 }
 #splitHandle::before{content:"";background:#739d92;border-radius:6px;width:4px;height:48px}
 #splitHandle:hover,#splitHandle:active,#splitHandle:focus-visible{background:#c3dad4;outline:0}

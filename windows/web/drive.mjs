@@ -5,6 +5,7 @@ export function setupDrive({drive,api,prepare,busy,privacy}){
  let switching=false
  $('drivePath').textContent=drive.path
  $('driveLabel').textContent=!drive.available?'보관함 연결 필요':drive.local?'이 PC':'내 드라이브'
+ $('storageName').textContent=drive.available?(drive.local?'이 PC':'선택한 폴더'):'연결 필요'
  $('returnLocal').hidden=drive.local
  $('retryDrive').hidden=drive.available
  function message(text,error=false){

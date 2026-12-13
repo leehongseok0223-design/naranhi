@@ -128,7 +128,7 @@ func authState(name string, raw []byte, ok bool) string {
 			return "unknown"
 		}
 		switch strings.ToLower(strings.TrimSpace(a.SubscriptionType)) {
-		case "pro", "max", "team", "enterprise":
+		case "pro", "max", "ultra", "team", "enterprise":
 			return "connected"
 		case "":
 			return "unknown"
@@ -155,26 +155,6 @@ func connectionState(ctx context.Context, name string) string {
 	return authState(name, raw, err == nil)
 }
 
-// The app chooses fixed executables and arguments. No command, path, or
-// package name supplied by the browser is executed.
-func installer(name string) (string, *exec.Cmd) {
-	if name != "claude" && name != "codex" {
-		return "", nil
-	}
-	winget := findTool("winget.exe", filepath.Join(os.Getenv("LOCALAPPDATA"), "Microsoft", "WindowsApps", "winget.exe"))
-	if name == "codex" {
-		if node, script := nodePath(), npmScript("npm"); node != "" && script != "" {
-			return "npm", exec.Command(node, script, "install", "--global", "@openai/codex")
-		}
-		if winget != "" {
-			return "node", exec.Command(winget, "install", "--id", "OpenJS.NodeJS.LTS", "--exact", "--source", "winget")
-		}
-	} else if winget != "" {
-		return "winget", exec.Command(winget, "install", "--id", "Anthropic.ClaudeCode", "--exact", "--source", "winget")
-	}
-	return "", nil
-}
-
 type toolPanel struct {
 	launch  func(*exec.Cmd) (func(), error)
 	mu      sync.Mutex
@@ -196,7 +176,7 @@ func (t *toolPanel) run(ctx context.Context, name string, cmd *exec.Cmd) bool {
 		return false
 	}
 	cmd.Dir = dir
-	cmd.Env = toolEnvironment(name)
+	cmd.Env = append(toolEnvironment(name), cmd.Env...)
 	wait, err := t.launch(cmd)
 	if err != nil {
 		os.Remove(dir)
@@ -217,7 +197,7 @@ func (t *toolPanel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	name := r.URL.Query().Get("model")
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 12))
 	action := string(raw)
-	if err != nil || (name != "codex" && name != "claude") || (action != "check" && action != "install" && action != "install-node" && action != "login") {
+	if err != nil || (name != "codex" && name != "claude") || (action != "check" && action != "install" && action != "login") {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
@@ -237,8 +217,7 @@ func (t *toolPanel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	method := ""
 	if state == "missing" {
 		method, cmd = installer(name)
-		// A Node.js install needs its own explicit click.
-		if action == "check" || action == "login" || (method == "node") != (action == "install-node") {
+		if action != "install" {
 			reply(state, method)
 			return
 		}
@@ -247,7 +226,9 @@ func (t *toolPanel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if name == "claude" {
 			args = []string{"auth", "login", "--claudeai"}
 		}
-		cmd, _ = command(r.Context(), name, args...)
+		if path, prefix := providerPath(name); path != "" {
+			cmd = exec.Command(path, append(prefix, args...)...)
+		}
 	} else {
 		reply(state, method)
 		return

@@ -1,50 +1,64 @@
 <!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/brand.png"><title>나란히</title>
-<style>
-*{box-sizing:border-box} body{margin:0;color:#172e36;background:#f2f6f5;font:14px/1.55 "Malgun Gothic",sans-serif;--pine:#20685e}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d2deda;border-radius:7px;padding:7px 10px;background:white;max-width:100%}button,select{cursor:pointer}button:hover,button.active{background:#d5ebe6}button:disabled{opacity:.5;cursor:default}.strong,.strong:hover{background:var(--pine);color:white}header,footer,.row,h3{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,footer{padding:10px 16px;background:#fff;border-bottom:1px solid #d2deda}header b{font-size:21px;letter-spacing:-1px;color:var(--pine);margin-right:8px}.grow{flex:1;min-width:0}body{height:100vh;display:flex;flex-direction:column}main{display:flex;min-height:0;flex:1}aside{width:228px;overflow:auto;padding:12px}#notes{width:250px}h3{font-size:15px;margin:4px 0 12px}h3 button{font-size:12px}section{flex:1;min-width:0;display:flex;flex-direction:column;background:white;border:1px solid #dbe4e1}.head{padding:9px 12px;font-weight:bold;color:#225b52;border-bottom:1px solid #dee5e2}.scroller{overflow:auto;flex:1;background:#e4ebe9}#book{width:100%;display:block;background:white}#translation{background:white;font:17px/1.9 "휴먼명조","Batang",serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:24px;color:#202928}#translation:empty:before{content:"PDF를 열면 여기에 번역이 표시됩니다.";font:14px sans-serif;color:#677973}
-#paper{position:relative;width:100%;margin:auto}#overlay{position:absolute;inset:0;touch-action:none}#overlay.pick{cursor:crosshair}#overlay div{position:absolute;background:#ffd33366;pointer-events:none}
-#memo{width:100%;height:185px;resize:vertical;line-height:1.65}small,#info{color:#516962;font-size:12px}#items button,#clips article{display:block;width:100%;margin:7px 0;text-align:left;overflow-wrap:anywhere;padding:10px;background:white;border-radius:9px;border:1px solid #dbe6e3}#items button.active{background:#dcece8;border-color:#9ec7bd}#clips img{width:100%;display:block}#clips p{white-space:pre-wrap;max-height:150px;overflow:auto;margin:5px 0}#clips button{padding:4px 7px;font-size:12px}#clips a{font-size:12px;color:var(--pine)}#start{padding:28px;max-width:500px;margin:10% auto}#start h1{font-size:28px;letter-spacing:-1.5px;line-height:1.3}#start p{line-height:1.8}#status{color:var(--pine);font-size:12px}#page{width:58px}dialog{max-width:min(90vw,540px);border:none;border-radius:15px;padding:28px;line-height:1.8}dialog::backdrop{background:#162c3555}code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf5f2;padding:12px}#warning{padding:8px 16px;background:#fff4d6}#forest,#filter{width:100%;margin-bottom:8px}#title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}footer{border-top:1px solid #dbe4e1}a{color:#17695c} @media(max-width:1050px){aside,#notes{width:185px}button,select{padding:5px}header{font-size:12px}}@media(max-width:760px){aside{position:absolute;z-index:4;background:#eff5f3;top:110px;bottom:55px;width:230px}#notes{right:0;width:230px}}
-
-</style>
+<link rel="stylesheet" href="/desktop.css">
 <link rel="stylesheet" href="/catalog.css">
 <link rel="stylesheet" href="/memo.css">
 <link rel="stylesheet" href="/settings.css">
-<body class="home">
-<header><img src="/brand.png" width="32" height="32" alt=""><b>나란히</b><button id="home">← 보관함</button><button id="left">논문 목록</button><span class="grow" id="title">논문 보관함</span>
-<div class="service"><select id="model" aria-label="AI"><option value="codex">ChatGPT</option><option value="claude">Claude</option></select>
-<button id="modelState" aria-live="polite" aria-haspopup="dialog" aria-controls="help">확인 중</button></div>
-<select id="lang" aria-label="번역 언어"></select>
-<button id="connect" aria-label="설정 · 내 드라이브와 구독 AI 연결" aria-haspopup="dialog" aria-controls="help" title="설정 · 내 드라이브와 구독 AI 연결">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
-  <path d="M10 2h4l.6 2.6 1.8 1 2.5-.8 2 3.5-1.9 1.8v3.8l1.9 1.8-2 3.5-2.5-.8-1.8 1L14 22h-4l-.6-2.6-1.8-1-2.5.8-2-3.5L5 13.9v-3.8L3.1 8.3l2-3.5 2.5.8 1.8-1Z"/><circle cx="12" cy="12" r="3.2"/>
- </svg>설정
-</button>
-<button id="search">논문 검색</button><button id="check">업데이트 확인</button><button id="right">정리</button>
-<select id="paperView" aria-label="메모 옆에 표시할 내용"><option value="both">원문과 번역</option><option value="source">원문</option><option value="translation">번역문</option></select>
-<button id="splitMemo" aria-pressed="false">메모 반반</button>
-<button id="open" class="strong">PDF 열기</button><input type="file" accept="application/pdf" id="file" hidden></header>
+<body class="home" data-empty-library="true">
+<header class="toolbar">
+ <div class="identity"><img src="/brand.png" width="30" height="30" alt=""><b>나란히</b></div>
+ <button id="home" title="보관함으로 돌아가기" aria-label="보관함으로 돌아가기"><svg class="icon" aria-hidden="true"><use href="/icons.svg#back"/></svg> <span>보관함</span></button>
+ <button id="left" class="compact" title="논문 목록" aria-label="논문 목록" aria-controls="library" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#panel"/></svg></button>
+ <span class="grow" id="title">논문 보관함</span>
+ <div class="service">
+  <select id="model" aria-label="번역 서비스"><option value="codex">ChatGPT</option><option value="claude">Claude</option></select>
+  <button id="modelState" aria-live="polite" aria-haspopup="dialog" aria-controls="help">확인 중</button>
+ </div>
+ <label class="language"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg><select id="lang" aria-label="번역 언어"></select></label>
+ <div class="commands">
+  <button id="search" aria-label="논문 검색" aria-haspopup="dialog" title="논문 검색"><svg class="icon" aria-hidden="true"><use href="/icons.svg#search"/></svg><span>논문 검색</span></button>
+  <button id="check" class="compact" aria-label="업데이트 확인" title="업데이트 확인"><svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"/></svg></button>
+  <button id="connect" aria-label="설정 · 내 드라이브와 구독 AI 연결" aria-haspopup="dialog" aria-controls="help" title="설정 · 내 드라이브와 구독 AI 연결"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg><span>설정</span></button>
+ </div>
+ <button id="right" title="메모와 저장한 표시" aria-label="메모와 저장한 표시" aria-controls="notes" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#notes"/></svg><span>정리</span></button>
+ <select id="paperView" aria-label="메모 옆에 표시할 내용"><option value="both">원문과 번역</option><option value="source">원문</option><option value="translation">번역문</option></select>
+ <button id="splitMemo" aria-pressed="false">메모 반반</button>
+ <button id="open" class="strong" aria-label="PDF 열기" title="PDF 열기 (Ctrl+O)" aria-keyshortcuts="Control+o"><svg class="icon" aria-hidden="true"><use href="/icons.svg#open"/></svg><span>PDF 열기</span></button>
+ <input type="file" accept="application/pdf,.pdf" id="file" hidden>
+</header>
 <div id="release" hidden style="background:#dcefe8;padding:8px 16px"><span id="message"></span> <a id="download" href="https://github.com/leehongseok0223-design/naranhi/releases/latest" target="_blank" rel="noopener noreferrer">업데이트 보기</a> <button id="later">닫기</button></div>
-<div id="warning" hidden></div>
+<div id="warning" role="alert" hidden></div>
 <div id="unsavedNotes" role="alert" hidden>저장하지 못한 메모가 있습니다. <button id="retryNotes">다시 저장</button></div>
 <main id="catalog">
  <nav aria-label="논문 폴더">
-  <h3>내 보관함</h3>
+  <div class="tree"><h3>내 보관함</h3>
   <div id="collections"></div>
   <div class="row"><h3 class="grow">폴더</h3><button id="newFolder" title="새 폴더" aria-label="새 폴더">＋</button></div>
   <div id="folders"></div>
   <button id="removeFolder" hidden>선택한 폴더 삭제</button>
+  </div>
+  <button id="storage" aria-haspopup="dialog" aria-controls="help" title="내 드라이브 설정"><svg class="icon" aria-hidden="true"><use href="/icons.svg#drive"/></svg><span>내 드라이브<small id="storageName"></small></span></button>
  </nav>
  <div id="catalogTable">
   <div class="row catalogBar">
    <h2 id="collectionName"></h2><small id="resultCount" role="status"></small>
-   <input type="search" id="catalogQuery" placeholder="제목, 파일명, 저자 검색" aria-label="보관함 검색">
+   <label class="filterBox"><svg class="icon" aria-hidden="true"><use href="/icons.svg#search"/></svg><input type="search" id="catalogQuery" placeholder="보관함 검색" title="제목, 파일명, 저자 또는 DOI로 검색 (Ctrl+F)" aria-label="보관함 검색" aria-keyshortcuts="Control+f"></label>
    <select id="order" aria-label="정렬"><option value="recent">최근 열어 본 순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pages">쪽수 많은 순</option></select>
-   <button id="research" aria-haspopup="dialog" aria-controls="review">연구 도구</button>
+   <button id="research" aria-haspopup="dialog" aria-controls="review"><svg class="icon" aria-hidden="true"><use href="/icons.svg#research"/></svg> 연구 도구</button>
   </div>
   <div class="grow" id="catalogScroll">
-   <table aria-label="논문 목록"><thead><tr><th>제목</th><th>저자</th><th>폴더</th><th>읽던 쪽</th></tr></thead><tbody id="papers"></tbody></table>
-   <div id="emptyCatalog" hidden><h2 id="emptyHeading"></h2><p id="emptyHint"></p><button class="strong" id="catalogAdd">PDF 열기</button></div>
+   <table id="paperTable" aria-label="논문 목록"><thead><tr><th>제목</th><th>저자</th><th>폴더</th><th>읽던 쪽</th></tr></thead><tbody id="papers"></tbody></table>
+   <div id="emptyCatalog" hidden>
+    <div class="welcome">
+     <img class="paperArt" src="/papers.svg" alt="" width="242" height="144">
+     <h2 id="emptyHeading"></h2>
+     <p id="emptyHint"></p>
+     <button class="strong" id="catalogAdd" title="PDF 열기 (Ctrl+O)"><svg class="icon" aria-hidden="true"><use href="/icons.svg#open"/></svg> PDF 열기</button>
+     <button id="clearQuery" hidden>검색어 지우기</button>
+    </div>
+    <button id="startSetup" hidden aria-haspopup="dialog" aria-controls="help"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg><span id="setupHint"></span><b>연결 설정</b></button>
+   </div>
   </div>
-  <div id="catalogNotice"></div>
+  <div class="notice"><svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"/></svg><span id="catalogNotice"></span></div>
  </div>
  <div id="inspector" role="region" aria-label="논문 정보와 근거">
   <div id="inspectorTabs" role="tablist" aria-label="논문 정리">
@@ -65,7 +79,7 @@
  </div>
 </main>
 <dialog id="review" aria-labelledby="reviewTitle">
- <div class="row"><h2 id="reviewTitle" class="grow">연구 도구</h2><button id="closeReview">닫기</button></div>
+ <div class="row"><h2 id="reviewTitle" class="grow">연구 도구</h2><button id="closeReview" aria-label="닫기" class="compact"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
  <p id="reviewCount" role="status"></p>
  <div id="reviewFields">
   <label>연구 질문<input id="question" placeholder="검토할 질문"></label>
@@ -87,8 +101,8 @@
 </dialog>
 <main id="reader"><aside id="library"><h3>논문 보관함</h3><input id="filter" placeholder="제목 검색"><select id="forest" aria-label="논문 폴더"></select><div class="row"><button id="folder">폴더로 이동</button><button id="remove">삭제</button></div><div id="items"></div></aside>
 <div id="readingPages">
-<section id="sourcePane"><div class="head row">원문 <button id="minus">−</button><button id="plus">＋</button><button id="area">영역 저장</button></div>
-<div id="source" class="scroller"><div id="start"><h1>원문과 번역을 나란히</h1><p>PDF를 열거나 이곳에 끌어놓으세요. 번역은 ChatGPT 또는 Claude 구독으로 진행합니다.</p><p>연결 후 PDF를 열면 추출한 본문이 선택한 AI로 자동 전송됩니다. 외부 전송이 가능한 문서만 열어 주세요.</p><button id="startOpen" class="strong">논문 열기</button></div><div id="paper"><canvas id="book" hidden></canvas><div id="overlay"></div></div></div></section>
+<section id="sourcePane"><div class="head row">원문 <button id="minus" title="축소" aria-label="원문 축소">−</button><button id="plus" title="확대" aria-label="원문 확대">＋</button><button id="area">영역 저장</button></div>
+<div id="source" class="scroller"><div id="start"><h1>원문과 번역을 나란히</h1><p>PDF를 열거나 이곳에 끌어놓으세요. 번역은 ChatGPT 또는 Claude 구독으로 진행합니다.</p><p id="startNotice">연결 후 PDF를 열면 추출한 본문이 선택한 AI로 자동 전송됩니다. 외부 전송이 가능한 문서만 열어 주세요.</p><button id="startOpen" class="strong">논문 열기</button></div><div id="paper"><canvas id="book" hidden></canvas><div id="overlay"></div></div></div></section>
 <section id="translationPane"><div class="head row"><span id="label" class="grow">번역</span><button id="excerpt">선택 저장</button><button id="copy">복사</button></div><div id="translation" class="scroller"></div></section>
 </div>
 <div id="splitHandle" role="separator" aria-label="논문과 메모 크기 조절" aria-controls="readingPages notes" aria-orientation="vertical" aria-valuenow="50" tabindex="0" title="드래그하거나 방향키로 조절하세요. 두 번 클릭하면 반반으로 돌아갑니다."></div>
@@ -110,13 +124,13 @@
 <dialog id="memoDialog" aria-labelledby="memoPaper">
  <h2 id="memoPaper"></h2><div id="largeMemoHost"></div>
 </dialog>
-<footer><button id="prev">‹</button><input type="number" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next">›</button><span id="status" class="grow"></span><button id="pause">일시 정지</button><button id="export">번역 저장</button></footer>
-<dialog id="results"><form method="dialog"><button style="float:right">닫기</button></form><h2>학술 논문 검색</h2><form id="query" class="row"><input id="keywords" required maxlength="300" class="grow" placeholder="논문명 또는 주제"><button class="strong">검색</button></form><p>검색어가 Crossref에 전송됩니다. 논문 제목을 눌러 원문 사이트로 이동하세요.</p><div id="hits"></div></dialog>
+<footer><button id="prev" aria-label="이전 쪽" title="이전 쪽">‹</button><input type="number" aria-label="현재 쪽" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next" aria-label="다음 쪽" title="다음 쪽">›</button><span id="status" class="grow"></span><button id="pause">일시 정지</button><button id="export">번역 저장</button></footer>
+<dialog id="results" aria-labelledby="searchTitle"><div class="row"><h2 id="searchTitle" class="grow">학술 논문 검색</h2><form method="dialog"><button aria-label="닫기" class="compact"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></form></div><form id="query" class="row"><input id="keywords" aria-label="논문명 또는 주제" autofocus required maxlength="300" class="grow" placeholder="논문명 또는 주제"><button class="strong">검색</button></form><p>검색어가 Crossref에 전송됩니다. 논문 제목을 눌러 원문 사이트로 이동하세요.</p><div id="hits"></div></dialog>
 <dialog id="help" aria-labelledby="settingsTitle">
- <div class="row"><h2 class="grow" id="settingsTitle">설정</h2><form method="dialog"><button id="closeSettings" autofocus>닫기</button></form></div>
+ <div class="row"><h2 class="grow" id="settingsTitle">설정</h2><form method="dialog"><button id="closeSettings" class="compact" title="닫기" aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></form></div>
  <div class="row settingTabs" role="group" aria-label="설정 항목">
-  <button id="aiTab" aria-controls="aiPanel" aria-pressed="true">구독 AI 연결</button>
-  <button id="driveTab" aria-controls="drivePanel" aria-pressed="false">내 드라이브</button>
+  <button id="aiTab" aria-controls="aiPanel" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg> 구독 AI 연결</button>
+  <button id="driveTab" aria-controls="drivePanel" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/icons.svg#drive"/></svg> 내 드라이브</button>
  </div>
  <div id="drivePanel" hidden>
   <h3>보관함 저장 위치</h3>
@@ -138,20 +152,20 @@
   <output id="driveStatus" role="status"></output>
  </div>
  <div id="aiPanel">
- <p>공식 도구의 로그인 상태를 자동으로 확인합니다. 웹에서만 로그인했다면 아래에서 사용할 서비스 하나를 연결하세요.</p>
+ <p>사용할 서비스 하나를 선택하세요. 설치 후 구독 계정으로 로그인하면 연결됩니다.</p>
  <div id="toolLock" hidden>개인정보 보호 모드에서는 설치, 로그인, 연결 확인을 사용할 수 없습니다. <button id="toolPrivacy">보호 모드 설정</button></div>
  <div id="providers"></div>
  <template id="providerCard">
   <article>
-   <div class="row"><h3></h3><small class="grow"></small><span class="badge" role="status"></span></div>
-   <p class="toolHint"></p>
+   <div class="row providerTitle"><h3></h3><small class="grow"></small><span class="badge" role="status"></span></div>
+   <p class="toolHint" aria-live="polite"></p>
    <div class="row">
-    <button data-action="install">설치</button><button data-action="login">로그인</button><button data-action="use" hidden>사용하기</button><button data-action="check">연결 확인</button>
+    <button class="strong" data-action="install" hidden>설치하기</button><button class="strong" data-action="login" hidden>구독 계정으로 로그인</button><button data-action="use" hidden>사용하기</button><button data-action="check">연결 확인</button>
    </div>
-   <details><summary>터미널에서 직접 설정</summary><p></p><code></code></details>
   </article>
  </template>
- <small>계정 인증은 공식 도구에서 진행합니다. 번역할 때는 상단에서 선택한 서비스에 본문이 전송되고 구독 사용량이 차감될 수 있습니다.</small>
+ <small>번역할 본문은 선택한 서비스로 전송되며 구독 사용량이 차감될 수 있습니다.</small>
  </div>
 </dialog>
+<div id="dropHint" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#open"/></svg> PDF를 놓아 열기</div>
 <script type="module" src="reader.mjs"></script></html>

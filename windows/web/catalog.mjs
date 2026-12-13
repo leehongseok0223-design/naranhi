@@ -5,6 +5,15 @@ const element=(tag,text='')=>{
  item.textContent=text
  return item
 }
+function icon(id){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ const use=document.createElementNS(svg.namespaceURI,'use')
+ use.setAttribute('href','/icons.svg#'+id)
+ svg.setAttribute('class','icon')
+ svg.setAttribute('aria-hidden','true')
+ svg.append(use)
+ return svg
+}
 const title=p=>p.info?.title||p.title.replace(/\.pdf$/i,'')||p.title
 const collator=new Intl.Collator('ko',{numeric:true,sensitivity:'base'})
 
@@ -56,7 +65,7 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
 
  function folderButton(name,label,count){
   const button=element('button')
-  button.append(element('span',label),element('small',count))
+  button.append(icon(name===null?'library':name===''?'inbox':'folder'),element('span',label),element('small',count))
   button.title=label
   button.setAttribute('aria-current',String(folder===name))
   button.onclick=()=>{folder=name;$('catalogScroll').scrollTop=0;render()}
@@ -70,7 +79,7 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
   $('removeFolder').hidden=!folder
   $('collections').replaceChildren(folderButton(null,'전체 논문',lib.papers.length),folderButton('','미분류',counts.get('')||0))
   $('folders').replaceChildren(...all.map(name=>folderButton(name,name,counts.get(name)||0)))
-  if(!all.length)$('folders').append(element('small','＋로 폴더를 만들어 보세요.'))
+  if(!all.length)$('folders').append(element('small','새 폴더를 만들어 논문을 분류하세요.'))
   $('collectionName').textContent=folder===null?'전체 논문':folder||'미분류'
  }
  function inspect(p){
@@ -143,7 +152,7 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
   tr.tabIndex=0
   button.title=title(p)+' 열기'
   button.onclick=e=>{e.stopPropagation();open(p)}
-  cell.append(button)
+  cell.append(icon('file'),button)
   tr.append(cell,element('td',p.info?.author||'—'),element('td',p.folder||'미분류'),element('td',p.page+' / '+p.count))
   for(const td of tr.cells)td.title=td.textContent
   tr.onclick=()=>select(p)
@@ -154,8 +163,11 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
  }
  function render(){
   if(!isHome())return
+  if(!lib.papers.length)$('catalogQuery').value=''
   tree()
   const rows=filtered()
+  document.body.dataset.emptyLibrary=String(!lib.papers.length)
+  $('paperTable').hidden=!rows.length
   $('research').disabled=!rows.length
   const p=rows.find(p=>p.id===selected)||rows[0]
   selected=p?.id||''
@@ -164,8 +176,9 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
   $('emptyCatalog').hidden=!!rows.length
   if(!rows.length){
    const searching=!!$('catalogQuery').value.trim()
-   $('emptyHeading').textContent=searching?'검색 결과가 없습니다':'PDF를 여기에 끌어 놓으세요'
-   $('emptyHint').textContent=searching?'다른 검색어나 폴더를 선택하세요.':'원문과 번역을 나란히 읽고 메모와 근거를 모아 보세요.'
+   $('emptyHeading').textContent=searching?'검색 결과가 없습니다':folder?'이 폴더에 논문을 추가하세요':lib.papers.length?'미분류 논문이 없습니다':'첫 논문을 열어 보세요'
+   $('emptyHint').textContent=searching?'다른 검색어나 폴더를 선택하세요.':'PDF를 이곳에 끌어 놓거나 PC에서 선택하세요.'
+   $('clearQuery').hidden=!searching
    $('catalogAdd').hidden=searching
   }
   inspect(p)
@@ -241,6 +254,11 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
   $('catalogNotice').textContent=privateMode()?'개인정보 보호 모드 · 저장한 번역과 메모를 볼 수 있습니다.':'AI 연결 후 PDF를 열면 추출한 본문이 선택한 서비스로 자동 전송됩니다. 설정의 내 드라이브에서 보호 모드를 켤 수 있습니다.'
  }
  $('catalogQuery').oninput=$('order').onchange=()=>{$('catalogScroll').scrollTop=0;render()}
+ $('clearQuery').onclick=()=>{
+  $('catalogQuery').value=''
+  render()
+  $('catalogQuery').focus()
+ }
  $('catalogAdd').onclick=()=>$('file').click()
  $('newFolder').onclick=()=>organize('create')
  $('removeFolder').onclick=()=>organize('removeFolder')

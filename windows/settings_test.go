@@ -62,21 +62,24 @@ func writeTestTool(t *testing.T, path, content string) {
 
 func TestInstallerSelection(t *testing.T) {
 	root := isolatedTools(t)
-	if _, cmd := installer("codex"); cmd != nil {
+	if _, cmd := installationPlan("codex", ""); cmd != nil {
 		t.Fatal("installer unexpectedly found")
 	}
 	writeTestTool(t, filepath.Join(root, "winget.exe"), "")
 	for _, tt := range []struct{ name, method, id string }{
-		{"codex", "node", "OpenJS.NodeJS.LTS"}, {"claude", "winget", "Anthropic.ClaudeCode"},
+		{"codex", "winget", "OpenAI.Codex"}, {"claude", "winget", "Anthropic.ClaudeCode"},
 	} {
-		method, cmd := installer(tt.name)
+		method, cmd := installationPlan(tt.name, "")
 		if method != tt.method || cmd == nil || strings.Join(cmd.Args[1:], " ") != "install --id "+tt.id+" --exact --source winget" {
 			t.Fatal("incorrect WinGet package", tt.name)
 		}
 	}
 	writeTestTool(t, filepath.Join(root, "nodejs", "node.exe"), "")
 	writeTestTool(t, filepath.Join(root, "nodejs", "node_modules", "npm", "bin", "npm-cli.js"), "")
-	method, cmd := installer("codex")
+	if err := os.Remove(filepath.Join(root, "winget.exe")); err != nil {
+		t.Fatal(err)
+	}
+	method, cmd := installationPlan("codex", "")
 	if method != "npm" || cmd == nil || strings.Join(cmd.Args[2:], " ") != "install --global @openai/codex" {
 		t.Fatal("Codex package mismatch")
 	}
@@ -117,10 +120,10 @@ func TestToolPanelLaunch(t *testing.T) {
 		}
 		return result["state"]
 	}
-	if send("codex", "check") != "missing" || send("codex", "install") != "missing" || send("claude", "login") != "missing" || len(launched) > 0 {
+	if send("codex", "check") != "missing" || send("codex", "login") != "missing" || send("claude", "login") != "missing" || len(launched) > 0 {
 		t.Fatal("implicit launch")
 	}
-	if send("codex", "install-node") != "running" || send("codex", "install-node") != "running" || len(launched) != 1 {
+	if send("codex", "install") != "running" || send("codex", "install") != "running" || len(launched) != 1 {
 		t.Fatal("duplicate launch")
 	}
 	if send("claude", "install") != "running" || len(launched) != 2 {
@@ -156,14 +159,73 @@ func TestProviderLogin(t *testing.T) {
 	}
 }
 
-func TestClaudeManualCommands(t *testing.T) {
-	script, err := ui.ReadFile("web/settings.mjs")
-	if err != nil {
-		t.Fatal(err)
+func TestPowerShellInstallPlan(t *testing.T) {
+	for _, tc := range []struct{ name, id, pkg string }{
+		{"codex", "OpenAI.Codex", "@openai/codex"},
+		{"claude", "Anthropic.ClaudeCode", "@anthropic-ai/claude-code"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := isolatedTools(t)
+			ps := filepath.Join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+			writeTestTool(t, ps, "fixture")
+			t.Setenv("SystemRoot", root)
+			assertPlan := func(want string, env ...string) {
+				t.Helper()
+				method, c := installer(tc.name)
+				if method != want || c == nil || c.Path != ps || len(c.Args) != 5 ||
+					strings.Join(c.Args[1:4], " ") != "-NoLogo -NoProfile -Command" || c.Args[4] != installScript {
+					t.Fatal("unexpected installer", method)
+				}
+				if strings.Join(c.Env, "|") != strings.Join(env, "|") || strings.Contains(c.Args[4], root) {
+					t.Fatal("package or path not passed separately", c.Env)
+				}
+			}
+			alias := filepath.Join(root, "Microsoft", "WindowsApps", "winget.exe")
+			assertPlan("store", "NARANHI_WINGET="+alias, "NARANHI_ID="+tc.id, "NARANHI_STORE=1")
+			prefix := filepath.Join(root, "도구 & test's (local)")
+			t.Setenv("PATH", prefix)
+			node := filepath.Join(prefix, "node.exe")
+			script := filepath.Join(prefix, "node_modules", "npm", "bin", "npm-cli.js")
+			writeTestTool(t, node, "fixture")
+			writeTestTool(t, script, "fixture")
+			assertPlan("npm", "NARANHI_NODE="+node, "NARANHI_NPM="+script, "NARANHI_PACKAGE="+tc.pkg)
+			path := filepath.Join(prefix, "winget.exe")
+			writeTestTool(t, path, "fixture")
+			assertPlan("winget", "NARANHI_WINGET="+path, "NARANHI_ID="+tc.id)
+			writeTestTool(t, alias, "fixture")
+			assertPlan("winget", "NARANHI_WINGET="+alias, "NARANHI_ID="+tc.id)
+		})
 	}
-	for _, command := range []string{"claude auth login --claudeai", "claude auth status --json"} {
-		if !strings.Contains(string(script), command) {
-			t.Fatal("manual command missing", command)
+}
+
+func TestInvalidToolActionsCannotOpenConsole(t *testing.T) {
+	isolatedTools(t)
+	panel := newToolPanel(func(*exec.Cmd) (func(), error) { t.Fatal("unexpected launch"); return nil, nil })
+	for _, tt := range []struct{ model, action string }{{"codex", "install-node"}, {"claude", "install test"}, {"codex", "install;foo"}, {"other", "install"}} {
+		rec := httptest.NewRecorder()
+		panel.ServeHTTP(rec, httptest.NewRequest("POST", "/tools?model="+tt.model, strings.NewReader(tt.action)))
+		if rec.Code != 400 {
+			t.Errorf("unexpected status %d", rec.Code)
+		}
+	}
+}
+
+func TestInstallRelaunchAfterError(t *testing.T) {
+	root := isolatedTools(t)
+	writeTestTool(t, filepath.Join(root, "winget.exe"), "fixture")
+	attempts := 0
+	panel := newToolPanel(func(c *exec.Cmd) (func(), error) {
+		attempts++
+		if attempts == 1 {
+			return nil, os.ErrPermission
+		}
+		return func() {}, nil
+	})
+	for _, state := range []string{"unavailable", "running"} {
+		rec := httptest.NewRecorder()
+		panel.ServeHTTP(rec, httptest.NewRequest("POST", "/tools?model=codex", strings.NewReader("install")))
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), state) {
+			t.Fatal(rec.Body.String())
 		}
 	}
 }

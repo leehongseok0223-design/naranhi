@@ -7,7 +7,7 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"io"
 	"io/fs"
 	"mime"
@@ -18,7 +18,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -157,36 +156,39 @@ func store(root string, w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(500)
 	}
 }
-func main() { serve(openBrowser) }
-func openBrowser(url string) {
-	if runtime.GOOS == "windows" {
-		opened := false
-		for _, base := range []string{"ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"} {
-			path := filepath.Join(os.Getenv(base), "Microsoft", "Edge", "Application", "msedge.exe")
-			if filepath.IsAbs(path) && exec.Command(path, "--app="+url).Start() == nil {
-				opened = true
-				break
-			}
-		}
-		if !opened {
-			exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
-		}
-	} else {
-		fmt.Println(url)
+
+func main() {
+	if err := serve(nil); err != nil {
+		showStartupError(err.Error())
+		os.Exit(1)
 	}
 }
-func serve(launch func(string)) {
+
+// An in-process client may capture the URL instead of opening a window.
+func serve(launch func(string)) error {
+	if launch == nil {
+		return runReader(openBrowser)
+	}
+	return runReader(func(address string) bool {
+		launch(address)
+		return true
+	})
+}
+
+var errBrowser = errors.New("나란히 창을 열 수 없습니다. Microsoft Edge가 설치되어 있는지 또는 Windows 기본 웹 브라우저가 설정되어 있는지 확인해 주세요.")
+
+func runReader(launch func(string) bool) error {
 	root, err := os.UserConfigDir()
 	if err != nil {
-		panic(err)
+		return errors.New("사용자 설정 폴더를 찾을 수 없습니다. 사용자 계정으로 다시 로그인한 뒤 실행해 주세요.")
 	}
 	root = filepath.Join(root, "Naranhi")
 	if err = os.MkdirAll(root, 0700); err != nil {
-		panic(err)
+		return errors.New("나란히 설정 폴더를 만들 수 없습니다. 저장 공간과 폴더 권한을 확인해 주세요.")
 	}
 	l, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
-		panic(err)
+		return errors.New("이 PC에서 나란히 화면을 연결할 수 없습니다. 로컬 연결 설정을 확인한 뒤 다시 실행해 주세요.")
 	}
 	origin := "http://" + l.Addr().String()
 	secret := make([]byte, 32)
@@ -317,15 +319,42 @@ func serve(launch func(string)) {
 			w.WriteHeader(404)
 		}
 	})
-	url := origin + "/#" + token
-	launch(url)
-	go func() {
-		for range time.Tick(15 * time.Second) {
-			if time.Now().Unix()-beat.Load() > 180 {
+	// Shell handlers can wait for a response while opening the URL.
+	ended := make(chan error, 1)
+	go func() { ended <- server.Serve(l) }()
+	if !launch(origin + "/#" + token) {
+		server.Close()
+		<-ended
+		return errBrowser
+	}
+	ticker := time.NewTicker(15 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case err := <-ended:
+			if err == http.ErrServerClosed {
+				return nil
+			}
+			return errors.New("나란히 화면과의 연결이 끊겼습니다. 앱을 다시 실행해 주세요.")
+		case now := <-ticker.C:
+			if now.Unix()-beat.Load() > 180 {
 				server.Close()
-				return
 			}
 		}
-	}()
-	server.Serve(l)
+	}
+}
+
+// Keep the full local address, including its fragment, on both paths.
+func tryBrowsers(address string, start func(string, string) bool, fallback func(string) bool) bool {
+	for _, key := range []string{"ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"} {
+		base := os.Getenv(key)
+		if !filepath.IsAbs(base) {
+			continue
+		}
+		path := filepath.Join(base, "Microsoft", "Edge", "Application", "msedge.exe")
+		if start(path, "--app="+address) {
+			return true
+		}
+	}
+	return fallback(address)
 }
