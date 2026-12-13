@@ -6,17 +6,18 @@ document.querySelectorAll('.copycode').forEach(btn=>btn.onclick=async()=>{
 })
 
 const packagesByHash=new Map([
-  ['29453d7c4c9686fbf595bb13ef3bc8cd610a8fb9e52d536f71cbdac3fba5dd96','Naranhi-Mac.zip'],
-  ['6e91501922a017e41aada9d5debbe974dc1d470b9fbc86cf4bb2cc0a6640b9e5','Naranhi-Windows-x64.zip'],
-  ['f2856c6b27403a62a2c54e79b4f34682c9a211321c76d6c87206b4994c6dd370','Naranhi.exe'],
+  ['3d5454d4926db9cda17697654f488f75fe92303bd7b5b5896b67feb28f88747c','Naranhi-Unified-Mac.zip'],
+  ['1d9edcea13d24fbbee55d18218451e64bd0a83928d1439935fd15c1c2df76265','Naranhi-Unified-Windows-x64.zip'],
+  ['3dcd591755012e106b11bedb662cf0abc67a41e81108ae31ed6ec93b683a8b7e','NaranhiUnified.exe'],
 ])
 const picker=document.querySelector('#package'),result=document.querySelector('#comparison')
 let checkId=0
 picker.onchange=async()=>{
  const id=++checkId,file=picker.files[0]
  result.textContent=''
+ result.style.color=''
  if(!file)return
- if(file.size>32*1024*1024){result.textContent='배포 파일보다 큽니다. 실행하지 마세요.';return}
+ if(file.size>32*1024*1024){result.style.color='#aa3128';result.textContent='배포 파일보다 큽니다. 실행하지 마세요.';return}
  result.textContent='확인 중…'
  try{
   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
@@ -24,6 +25,6 @@ picker.onchange=async()=>{
   const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
   const name=packagesByHash.get(hex)
   result.style.color=name?'#12685b':'#aa3128'
-  result.textContent=name?name+' · 1.15 배포본과 일치합니다.':'1.15 배포본과 다릅니다. 실행하지 말고 공식 페이지에서 다시 받으세요.'
+  result.textContent=name?name+' · 2.0.0 배포본과 일치합니다.':'2.0.0 배포본과 다릅니다. 실행하지 말고 공식 페이지에서 다시 받으세요.'
  }catch{if(id===checkId)result.textContent='확인할 수 없습니다. 아래 SHA-256 확인 방법을 이용하세요.'}
 }

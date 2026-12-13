@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="이미 구독 중인 ChatGPT나 Claude로 PDF 논문을 번역하고, 원문과 번역을 나란히 읽으며 그림과 메모를 정리하세요.">
   <meta property="og:title" content="나란히 — 논문 읽기부터 정리까지">
-  <meta property="og:description" content="쓰고 있는 AI 구독으로 논문을 읽는 Mac 앱. 표와 그림은 제자리에, 발췌와 메모는 논문별로.">
+  <meta property="og:description" content="Mac과 Windows에서 논문을 번역하고, 메모와 발췌를 모으고, AI에게 근거가 있는 쪽을 물어보세요.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>나란히 · 논문 읽기와 정리를 한 창에서</title>
   <style>
@@ -194,10 +194,16 @@
     .choices .action{margin:0;min-width:270px}
     .windows{background:#203b48}
     .windows:hover{background:#112d3a}
-    .requirements a{text-decoration:underline;text-underline-offset:3px}
+    .requirements a,.chapter a,footer a:hover{text-decoration:underline;text-underline-offset:3px}
+    .chapter a,.requirements a{color:var(--pine)}
+    .chapter code,.chapter h3,.chapter p{overflow-wrap:anywhere}
+    .chapter .notice + p,.chapter p + .notice{margin-top:14px}
+    footer{gap:14px;flex-wrap:wrap;padding-block:18px}
+    footer .links{display:flex;gap:10px 22px;flex-wrap:wrap}
+    footer .back{white-space:nowrap}
     @media(max-width:620px){.choices{flex-direction:column;align-items:center;gap:10px}.choices .action{width:min(100%,292px);min-width:0}}
   </style>
-<script defer src="copy.js?v=115"></script></head>
+<script defer src="copy.js?v=200"></script></head>
 <body id="top">
   <header class="top frame">
     <div class="brand">
@@ -209,7 +215,7 @@
         </svg>
         나란히
       </span>
-      <small>1.15</small>
+      <small>2.0.0</small>
     </div>
     <nav aria-label="페이지 안내">
       <a href="#example">화면 예시</a>
@@ -223,18 +229,19 @@
       <h1 id="headline">원문과 번역을 <span class="accent">나란히<svg aria-hidden="true" viewBox="0 0 222 15" preserveAspectRatio="none"><path d="M2 9Q92 -4 219 4L215 10Q104 6 5 15Z" fill="#f6d774"/></svg></span></h1>
       <p class="intro">이미 구독 중인 ChatGPT나 Claude로 논문을 번역하세요.<br>원문 옆에서 번역을 읽고, 필요한 그림과 문장을 메모와 함께 모으세요.</p>
       <div class="choices">
-      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v1.15/Naranhi-Windows-x64.zip" aria-describedby="requirements">
+      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.0/Naranhi-Unified-Windows-x64.zip" aria-describedby="requirements">
         <svg width="19" height="19" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 0h8.5v8.5H0zm10.5 0H19v8.5h-8.5zM0 10.5h8.5V19H0zm10.5 0H19V19h-8.5z"/></svg>
         Windows용 다운로드
       </a>
-      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v1.15/Naranhi-Mac.zip" download="Naranhi-Mac.zip" aria-describedby="requirements">
+      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.0/Naranhi-Unified-Mac.zip" download="Naranhi-Unified-Mac.zip" aria-describedby="requirements">
         <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none">
           <path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
         </svg>
         Mac용 다운로드
       </a>
       </div>
-      <p class="requirements" id="requirements">Windows 10·11 x64 또는 Apple Silicon Mac · macOS 14 이상<br><a href="#verify">파일 확인과 설치 안내</a><br>1.15부터 앱을 열 때와 실행 중 하루 한 번 새 버전을 알려드립니다. 이전 버전은 한 번 직접 업데이트해 주세요.</p>
+      <p class="requirements" id="requirements">Windows 10·11 x64 또는 Apple Silicon Mac · macOS 13 이상<br>
+        <a href="#verify">파일 확인과 설치 안내</a>　·　<a href="#drive">이전 보관함 가져오기</a>　·　<a href="#updates">새 버전 알림</a></p>
     </section>
 
     <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -314,31 +321,33 @@
       <section class="chapter">
         <h2>논문 한 편을 읽는 동안</h2>
         <div><dl>
-          <div><dt>찾고</dt><dd>연구 주제로 학술 논문을 검색하세요. 공개 PDF를 열고 주제별 폴더에 모을 수 있습니다.</dd></div>
-          <div><dt>대조하고</dt><dd>쪽을 넘기면 번역문도 함께 바뀝니다. 원본 양식으로 원문과 번역의 위치를 비교하며 읽을 수 있습니다.</dd></div>
-          <div><dt>남기세요</dt><dd>핵심 문장을 발췌하고 그래프는 드래그해 PNG로 저장하세요. 메모는 논문마다 따로 남고, 발췌를 누르면 해당 위치로 돌아갑니다.</dd></div>
+          <div><dt>논문 검색</dt><dd>키워드, 제목, 저자, 학회·학술지로 검색하거나 DOI를 붙여 넣으세요. 발행 연도와 PDF 링크 유무로 결과를 좁힐 수 있습니다.</dd></div>
+          <div><dt>대조 읽기</dt><dd>‘원본 양식’으로 표와 그림을 대조하거나 ‘텍스트’로 본문을 읽으세요. 쪽을 넘겨도 번역은 1쪽부터 순서대로 계속됩니다. 번역 글꼴은 ‘설정 → 글씨체’에서 선택하세요.</dd></div>
+          <div><dt>메모와 표시</dt><dd>핵심 문장을 발췌하고 그래프는 드래그해 PNG로 저장하세요. 메모는 논문별로 남고 발췌를 누르면 해당 위치로 돌아갑니다.</dd></div>
+          <div><dt>채팅</dt><dd>여러 논문에 공통으로 등장하는 연구 방법을 물어보고 답변의 근거를 원문에서 확인하세요. 폴더와 태그 정리 제안은 검토한 뒤 적용할 수 있습니다.</dd></div>
+          <div><dt>연구실</dt><dd>참고문헌을 관리하세요. 저장한 발췌와 인용 정보를 곁에 두고 원고를 작성할 수 있습니다.</dd></div>
         </dl></div>
       </section>
       <section class="chapter" id="verify">
         <h2>다운로드 파일 확인</h2>
         <div class="steps"><div>
-          <h3><label for="package">나란히 1.15 파일 선택</label></h3>
-          <p>받은 ZIP 또는 압축을 푼 Naranhi.exe를 선택하세요. 파일을 전송하지 않고 이 브라우저에서 SHA-256을 비교합니다.</p>
+          <h3><label for="package">나란히 2.0.0 파일 선택</label></h3>
+          <p>받은 ZIP 또는 압축을 푼 NaranhiUnified.exe를 선택하세요. 파일을 전송하지 않고 이 브라우저에서 SHA-256을 비교합니다.</p>
           <input style="max-width:100%;margin:14px 0" type="file" id="package" accept=".zip,.exe">
           <output id="comparison" style="display:block;font-weight:700;overflow-wrap:anywhere" aria-live="polite"></output>
-          <p>일치해도 악성코드 검사나 게시자 서명을 대신하지 않습니다. <a href="https://github.com/leehongseok0223-design/naranhi/attestations/80324661">Windows 실행 파일의 GitHub 빌드 출처 확인</a></p>
+          <p>해시가 일치하면 <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.0">2.0.0 릴리스</a>와 같은 파일입니다. 악성코드 검사나 게시자 서명은 별도로 확인하세요.</p>
         </div></div>
       </section>
       <section class="chapter" id="install" aria-labelledby="install-heading">
         <h2 id="install-heading">Windows 설치</h2>
         <ol class="steps">
-          <li><h3>압축 풀기</h3><p>Windows 10·11 x64 PC에서 Naranhi-Windows-x64.zip을 내려받고 ‘모두 압축 풀기’를 선택하세요.</p></li>
-          <li><h3>Naranhi.exe 실행</h3><p>최신 Microsoft Edge가 필요합니다. 앱 창이 열리면 ‘설정 → 구독 AI 연결’에서 설치와 로그인 방법을 확인하세요. PDF 사본, 번역과 메모는 기본으로 내 PC에 저장됩니다. <a href="#drive">저장 위치 설정</a></p>
+          <li><h3>압축 풀기</h3><p>Windows 10·11 x64 PC에서 Naranhi-Unified-Windows-x64.zip을 내려받고 ‘모두 압축 풀기’를 선택하세요.</p></li>
+          <li><h3>NaranhiUnified.exe 실행</h3><p>Microsoft Edge WebView2 런타임이 필요합니다. 처음에는 가상 논문 3쪽과 번역이 함께 열립니다. 구독을 연결하기 전에도 예제를 읽을 수 있습니다.</p>
           <details open><summary>Windows 보안 경고가 뜰 때</summary>
           <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 ZIP의 SHA-256을 비교합니다.</p>
-          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Windows-x64.zip").Hash -eq '6e91501922a017e41aada9d5debbe974dc1d470b9fbc86cf4bb2cc0a6640b9e5'</pre>
+          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.zip").Hash -eq '1d9edcea13d24fbbee55d18218451e64bd0a83928d1439935fd15c1c2df76265'</pre>
           <p><b>True</b>는 배포 파일과 일치한다는 뜻입니다. 파일이 다르거나 악성 코드 경고가 뜨면 실행하지 마세요. 보안 기능은 켜 두세요. 조직에서 실행을 제한한 경우 관리자에게 문의하세요.</p></details></li>
-          <li><h3>지원 기능 확인</h3><p>원본 양식과 텍스트 보기 중 선택하세요. 앱에 내장된 한글·영문 OCR로 스캔 문서를 인식하고 원본 양식으로 처리한 쪽을 이미지 기반 PDF로 저장할 수 있습니다.</p></li>
+          <li><h3>내 논문 준비</h3><p>이전 버전을 사용했다면 <a href="#drive">기존 보관함을 가져오세요</a>. 새 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p></li>
         </ol>
       </section>
       <section class="chapter" id="mac">
@@ -346,50 +355,62 @@
         <ol class="steps">
           <li>
             <h3>Mac 사양 확인</h3>
-            <p>Apple 메뉴에서 ‘이 Mac에 관하여’를 열고 칩 종류와 macOS 버전을 확인하세요. Apple Silicon Mac에서 macOS 14 이상이 필요합니다.</p>
+            <p>Apple 메뉴에서 ‘이 Mac에 관하여’를 열고 칩 종류와 macOS 버전을 확인하세요. Apple Silicon Mac에서 macOS 13 이상이 필요합니다.</p>
           </li>
           <li>
             <h3>나란히 설치</h3>
-            <p>내려받은 ZIP 파일을 이중 클릭해 압축을 풀고 ‘나란히’를 응용 프로그램 폴더로 옮기세요.</p><p>이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. <a href="https://github.com/leehongseok0223-design/naranhi/releases/latest">릴리스의 SHA-256</a>과 내려받은 파일을 대조하세요. 출처를 신뢰하는 경우에만 <a href="https://support.apple.com/ko-kr/102445">Apple의 실행 안내</a>를 확인하세요.</p>
+            <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 NaranhiUnified.app을 응용 프로그램 폴더로 옮기세요.</p><p>이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.0">릴리스의 SHA-256</a>과 내려받은 파일을 대조하세요. 출처를 신뢰하는 경우에만 <a href="https://support.apple.com/ko-kr/102445">Apple의 실행 안내</a>를 확인하세요.</p>
             <details open><summary>Mac 보안 경고가 뜰 때</summary>
-            <p>터미널에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 1.15 ZIP의 SHA-256을 확인합니다. 보안 설정은 바뀌지 않습니다.</p>
-            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '29453d7c4c9686fbf595bb13ef3bc8cd610a8fb9e52d536f71cbdac3fba5dd96  Naranhi-Mac.zip' | shasum -a 256 -c -)</pre>
-            <p><b>OK</b>가 표시되면 배포 파일과 일치합니다. 일치 여부만으로 앱의 안전성이 보장되지는 않습니다. 출처를 신뢰하고 개발자 확인 경고가 뜬 경우에만 시스템 설정 → 개인정보 보호 및 보안 → 나란히의 ‘그래도 열기’를 선택하세요. 파일이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요.</p></details>
+            <p>터미널에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 2.0.0 ZIP의 SHA-256을 확인합니다. 보안 설정은 바뀌지 않습니다.</p>
+            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '3d5454d4926db9cda17697654f488f75fe92303bd7b5b5896b67feb28f88747c  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre>
+            <p><b>OK</b>가 표시되면 배포 파일과 일치합니다. 일치 여부만으로 앱의 안전성이 보장되지는 않습니다. 출처를 신뢰하고 개발자 확인 경고가 뜬 경우에만 시스템 설정 → 개인정보 보호 및 보안 → 해당 앱의 ‘그래도 열기’를 선택하세요. 파일이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요.</p></details>
           </li>
           <li>
             <h3>첫 논문 열기</h3>
-            <p>앱에서 <a href="#connect">AI 연결</a>을 마치고 PDF를 열거나 ‘논문 검색’에서 공개 PDF를 찾으세요. PDF를 열면 자동으로 번역합니다.</p>
+            <p>처음에는 가상 논문 3쪽과 번역이 함께 열립니다. 직접 가져온 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p>
           </li>
         </ol>
       </section>
-      <section class="chapter" id="drive" aria-labelledby="drive-heading">
-        <h2 id="drive-heading">내 드라이브 설정</h2>
-        <div>
-          <p>상단 톱니바퀴에서 <strong>설정 → 내 드라이브</strong>를 여세요. 보관함과 메모를 저장할 폴더를 선택하세요. 컴퓨터에 연결한 Google Drive나 OneDrive의 동기화 폴더도 사용할 수 있습니다.</p>
-          <p>새 폴더를 선택하면 현재 보관함을 복사합니다. 기존 보관함을 선택하면 해당 자료를 열고, 두 보관함을 합치거나 덮어쓰지 않습니다.</p>
-          <dl>
-            <div><dt>Mac</dt><dd><code>Naranhi-Mac</code> 폴더를 사용합니다. 기존 PDF는 원래 위치에서 열므로 원본도 따로 보관하세요.</dd></div>
-            <div><dt>Windows</dt><dd><code>Naranhi-Windows</code> 폴더에 보관함과 PDF 사본을 함께 저장합니다.</dd></div>
-          </dl>
-          <p class="notice">동기화 폴더의 자료는 드라이브 앱을 통해 클라우드에 올라갈 수 있습니다. 공유 범위를 확인하고 한 번에 한 기기에서만 편집하세요.</p>
-        </div>
-      </section>
       <section class="chapter" id="connect" aria-labelledby="connect-heading">
-        <h2 id="connect-heading">AI 연결</h2>
+        <h2 id="connect-heading">구독 AI 연결</h2>
         <div>
-          <p>‘설정 → 구독 AI 연결’에서 사용할 서비스를 선택하세요. 공식 도구가 없으면 ‘설치’를 누르고, 이미 설치되어 있으면 ‘로그인’을 눌러 본인 계정을 연결하세요.</p>
+          <p>상단 톱니바퀴를 눌러 <strong>설정 → 구독 및 번역</strong>에서 사용할 서비스를 선택하세요. 공식 도구가 없으면 ‘설치’를 눌러 주세요. 설치 후 ‘로그인’을 눌러 본인 계정을 연결하고 ‘다시 확인’으로 연결 상태를 확인하세요.</p>
           <dl>
             <div><dt>ChatGPT</dt><dd>Codex CLI에서 ChatGPT 계정으로 로그인합니다.</dd></div>
             <div><dt>Claude</dt><dd>Claude Code에서 Claude 계정으로 로그인합니다.</dd></div>
           </dl>
-          <p class="notice">일반 검색은 검색어를 학술 데이터베이스에 보냅니다. Mac에서 ‘AI 검색어 추천’을 누르면 검색어가 선택한 AI에도 전송됩니다.</p>
-          <p class="notice"><strong>PDF를 열면</strong> 번역 요청과 번역할 내용이 선택한 AI 서비스로 전송됩니다. 서비스별 요금제와 사용 한도가 적용됩니다. 번역의 수치와 결론은 원문과 대조하세요. 외부 전송이 가능한 자료인지 먼저 확인하세요.</p>
+          <p>같은 PDF의 원문과 언어·용어집 설정이 일치하면 ChatGPT와 Claude를 바꿔도 완료된 쪽의 번역을 다시 사용합니다.</p>
+          <p class="notice"><strong>PDF를 열기 전에 전송 범위를 확인하세요.</strong> 구독을 연결하고 ‘전체 자동 번역’을 켜면 새 PDF를 열 때부터 본문과 도표 문구, 기기에서 인식한 글자가 선택한 AI에 전송됩니다. 구독 사용량이 차감될 수 있습니다. 외부 전송이 허용된 문서에만 사용하세요.</p>
+          <p>검색어와 조건은 Crossref, OpenAlex 또는 DataCite에 전송됩니다. AI 검색어 추천과 채팅은 연결한 AI를 사용합니다. 새 외부 요청을 중지하려면 <strong>설정 → 개인정보 및 업데이트 → 개인정보 보호 모드</strong>를 켜세요. <a href="privacy.html">개인정보 처리 안내</a></p>
+        </div>
+      </section>
+      <section class="chapter" id="drive" aria-labelledby="drive-heading">
+        <h2 id="drive-heading">보관함 옮기기와 백업</h2>
+        <div>
+          <p>통합판은 1.x 앱과 별도 보관함을 사용합니다. 먼저 이전 앱을 닫고 원본 PDF와 기존 보관함을 백업하세요.</p>
+          <dl>
+            <div><dt>가져오기</dt><dd><strong>설정 → 보관함 및 백업 → 이전 나란히 가져오기</strong>에서 <code>Library-v1.json</code> 또는 <code>library.dat</code>가 있는 이전 폴더를 선택하세요. 이미 등록한 논문에서 번역이 빠졌다면 같은 폴더를 다시 가져오세요.</dd></div>
+            <div><dt>Apple 번역</dt><dd>이전 Mac 앱에서 영어를 한국어로 번역한 쪽은 호환되는 경우 읽기 화면에 표시됩니다. 원문은 자동 감지 또는 영어, 번역은 한국어로 설정하고 용어집은 비워 두세요.</dd></div>
+            <div><dt>저장 위치</dt><dd>‘설정 → 보관함 및 백업 → 저장 폴더 선택’에서 빈 폴더를 고르면 현재 보관함을 복사합니다. 기존 보관함을 고르면 해당 자료를 엽니다. 동기화 폴더는 드라이브 앱이 자료를 클라우드에 올릴 수 있습니다.</dd></div>
+            <div><dt>암호화 백업</dt><dd>서지·번역·메모·표시·원고를 암호화해 백업합니다. 원본 PDF와 구독 설정은 따로 보관하세요. 복원할 때는 새 폴더를 사용합니다.</dd></div>
+          </dl>
+          <p class="notice"><strong>원본과 이전 보관함을 그대로 두세요.</strong> 통합판은 원본 위치에 연결합니다. 이전 Windows 보관함의 <code>.dat</code> 파일을 옮기거나 이전 앱에서 논문을 삭제하면 PDF를 열지 못할 수 있습니다.</p>
+        </div>
+      </section>
+      <section class="chapter" id="updates" aria-labelledby="updates-heading">
+        <h2 id="updates-heading">새 버전 알림</h2>
+        <div>
+          <p>앱을 열 때와 실행 중 하루 한 번 GitHub를 확인합니다. 사용 중인 운영체제에 맞는 새 정식 버전이 있으면 앱 안에서 알려드립니다. 설치 시점은 직접 선택하세요.</p>
+          <dl>
+            <div><dt>지금 확인</dt><dd><strong>설정 → 개인정보 및 업데이트 → 새 버전 알림</strong>에서 ‘지금 확인’을 누르거나 알림을 끌 수 있습니다. 앱을 종료하거나 개인정보 보호 모드를 켜면 확인을 중단합니다.</dd></div>
+            <div><dt>이전 버전</dt><dd><a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v1.15">나란히 1.15 다운로드</a>　·　<a href="https://github.com/leehongseok0223-design/naranhi/releases">전체 릴리스 보기</a></dd></div>
+          </dl>
         </div>
       </section>
     </div>
   </main>
   <footer class="frame">
-    <span><a href="https://github.com/leehongseok0223-design/naranhi">나란히 · GitHub ↗</a></span>
+    <span class="links"><a href="https://github.com/leehongseok0223-design/naranhi">나란히 · GitHub ↗</a><a href="privacy.html">개인정보 처리 안내</a></span>
     <a class="back" href="#top">맨 위로 <span aria-hidden="true">↑</span></a>
   </footer>
 </body>

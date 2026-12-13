@@ -1,12 +1,54 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>개인정보 처리 안내 · 나란히</title><style>body{max-width:720px;margin:5vw auto;padding:24px;color:#172e36;line-height:1.85;font:17px/1.85 system-ui;word-break:keep-all}a,h2{color:#20685e}h1{line-height:1.4;font-size:28px}h2{font-size:21px;margin-top:2em}</style><main><a href="./">← 나란히</a>
-<h1>나란히 Windows 개인정보 처리 안내</h1>
-<p>나란히는 기본적으로 PDF 사본, 논문 목록, 폴더, 번역, 표시와 메모를 현재 Windows 사용자의 PC에 저장합니다. 상단 톱니바퀴의 <strong>설정 → 내 드라이브</strong>에서 폴더를 지정하면 해당 위치의 <code>Naranhi-Windows</code> 폴더에 보관함 자료를 저장합니다.</p>
-<p>동기화 폴더를 선택하면 드라이브 앱이 PDF 사본과 메모 등 보관함 자료를 클라우드에 올릴 수 있습니다. 나란히의 개인정보 보호 모드를 켜도 드라이브 앱의 동기화는 계속될 수 있습니다. 동기화와 공유 범위는 해당 드라이브에서 관리하세요.</p>
-<p>보관함에서 논문을 삭제하면 현재 보관함의 PDF 사본과 해당 기록이 삭제됩니다. 이전 저장 위치에 남아 있는 사본, 사용자가 따로 저장한 파일과 원본 PDF는 남습니다.</p>
-<h2>네트워크 사용</h2>
-<p>- AI 계정을 연결하고 PDF를 열면 선택한 도구가 추출된 본문(Windows에서 기기 내 스캔 인식으로 얻은 텍스트 포함)을 OpenAI 또는 Anthropic에 자동으로 보냅니다. 구독 사용량이 차감될 수 있습니다. 외부에 제공해도 되는 논문만 여세요. 로그인 정보는 각 서비스의 공식 도구가 관리합니다.</p>
-<p>- 논문 검색 시 검색어를 Crossref에 보냅니다. 외부 논문 링크를 열면 해당 사이트에 연결됩니다.</p>
-<p>- GitHub 직접 다운로드 버전은 업데이트를 위해 GitHub에 최신 버전 정보를 요청합니다. Store 버전의 업데이트는 Microsoft Store가 관리합니다.</p>
-<p>네트워크 서비스는 IP 주소 등 접속 정보를 처리할 수 있습니다. 서비스에 전송된 데이터의 보관 및 삭제는 각 제공자의 정책을 따릅니다. PC에서 문서를 삭제해도 외부 서비스에 보낸 기록은 별도로 관리됩니다.</p>
-<p><a href="https://openai.com/policies/privacy-policy/">OpenAI</a> · <a href="https://www.anthropic.com/legal/privacy">Anthropic</a> · <a href="https://www.crossref.org/privacy/">Crossref</a> · <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> · <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a></p>
-<p><a href="https://github.com/leehongseok0223-design/naranhi/issues">문의 및 문제 신고</a> 시 개인 정보, 논문, 계정 정보는 공개하지 마세요.</p><p>서지 조회 시 제목·DOI를 Crossref로, KCI 논문 식별번호를 한국학술지인용색인으로 전송합니다. RIS 파일은 기기에서 읽습니다. 논문 채팅은 질문, 최근 대화 일부와 선택한 논문의 본문 또는 번역 일부를 연결한 AI에 전송합니다.</p></main></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>개인정보 처리 안내 · 나란히</title>
+  <style>
+    body{max-width:740px;margin:5vw auto;padding:24px;color:#172e36;line-height:1.8;font:17px/1.8 system-ui;word-break:keep-all;overflow-wrap:anywhere}
+    a,h2{color:#20685e}h1{line-height:1.4;font-size:28px}h2{font-size:21px;margin-top:1.8em}
+    li{margin-bottom:.8em}ul{padding-left:1.4em}nav{display:flex;gap:1em;flex-wrap:wrap}
+    aside{background:#f0f7f5;padding:16px;border-left:3px solid #20685e}hr{border:0;border-top:1px solid #dbe4e0;margin-top:2em}
+  </style>
+</head>
+<body>
+<main>
+  <nav><a href="./">← 나란히</a><a href="#legacy">기존 Windows판과 Store 버전 안내</a></nav>
+  <h1>나란히 개인정보 처리 안내</h1>
+  <p>Mac과 Windows용 나란히 2.0.0 통합판에 적용되는 안내입니다.</p>
+  <aside><strong>논문을 열기 전에 확인하세요.</strong> 구독을 연결하고 전체 자동 번역을 켜면 새 PDF를 열 때부터 추출한 글자가 선택한 AI에 전송됩니다. 외부 전송이 허용된 자료에만 사용하세요. 기밀 자료를 읽으려면 먼저 <strong>설정 → 개인정보 및 업데이트 → 개인정보 보호 모드</strong>를 켜세요.</aside>
+
+  <h2>기기에 저장되는 자료</h2>
+  <p>보관함에는 원본 PDF 경로와 파일 해시, 논문 목록, 서지, 폴더, 태그, 읽기 기록, 번역, 메모, 표시와 원고가 저장됩니다. 직접 연 PDF는 원래 위치에서 읽습니다. 검색으로 내려받은 PDF와 따로 저장한 번역 파일은 별도 파일로 남습니다.</p>
+  <p>스캔과 그림의 문자는 기기에서 인식합니다. 인식한 글자와 위치는 보관할 수 있습니다. 인식용 전체 쪽 이미지는 보관하지 않습니다. 사용자가 영역 표시로 저장한 부분은 잘라낸 이미지로 보관합니다.</p>
+  <p><strong>설정 → 보관함 및 백업 → 저장 폴더 선택</strong>에서 위치를 변경할 수 있습니다. 동기화 폴더를 선택하면 드라이브 앱이 자료를 클라우드에 올릴 수 있습니다. 나란히의 개인정보 보호 모드를 켜도 드라이브 동기화는 계속될 수 있습니다. 공유 범위와 동기화는 해당 드라이브에서 관리하세요.</p>
+  <p><strong>암호화 백업</strong>은 보관함 데이터베이스를 암호화하며 원본 PDF와 구독 설정은 포함하지 않습니다. 사용 중인 데이터베이스는 암호화되지 않습니다. 암호를 잊으면 백업을 열 수 없습니다.</p>
+
+  <p>같은 PDF의 원문과 언어·용어집 설정이 일치하면 ChatGPT와 Claude를 바꿔도 기기에 있는 완료본을 사용합니다. 이전 Mac 보관함에서 가져온 영어 → 한국어 Apple 번역도 호환되는 쪽은 읽기 화면에 표시할 수 있습니다. 완료본을 재사용하는 쪽은 자동 번역을 위해 외부 서비스에 다시 보내지 않습니다.</p>
+
+  <h2>외부 서비스에 보내는 정보</h2>
+  <ul>
+    <li><strong>구독 연결과 번역</strong>은 사용자가 선택한 ChatGPT 또는 Claude의 공식 도구를 통해 진행합니다. 로그인 정보는 해당 도구가 관리합니다. 번역할 본문과 도표 문구, 기기에서 인식한 글자, 해당 내용에 포함된 용어집 항목을 OpenAI 또는 Anthropic에 보냅니다. 구독 사용량이 차감될 수 있습니다. <strong>설정 → 구독 및 번역</strong>에서 전체 자동 번역을 끌 수 있습니다.</li>
+    <li><strong>논문 채팅</strong>에는 질문, 선택한 글, 관련 원문과 최근 대화 일부가 포함될 수 있습니다. <strong>자료 정리</strong>는 요청과 서지, 폴더 이름과 태그 등 분류 정보를 선택한 AI에 보냅니다. 변경안은 적용하기 전에 확인할 수 있습니다. 제안을 생성하는 단계에서 이미 관련 정보가 전송됩니다.</li>
+    <li><strong>논문 검색</strong>은 검색어와 검색 조건 또는 문헌 식별자를 Crossref, OpenAlex 또는 DataCite에 보냅니다. RISS나 Google Scholar 버튼을 누르면 브라우저에서 해당 검색어를 엽니다. 확장 검색을 사용하면 OpenAlex 또는 Semantic Scholar로도 검색할 수 있습니다. AI 검색어 추천은 입력한 검색어를 선택한 AI로 보냅니다. 원문 링크를 열거나 PDF를 내려받을 때 해당 제공 사이트에 연결됩니다.</li>
+    <li><strong>새 버전 알림</strong>은 기본으로 켜져 있습니다. 앱을 열 때와 실행 중 하루 한 번, 또는 직접 확인할 때 GitHub의 공개 릴리스 목록을 요청합니다. 이 요청에 논문과 메모는 포함되지 않습니다. <strong>설정 → 개인정보 및 업데이트</strong>에서 알림을 끌 수 있습니다.</li>
+  </ul>
+  <p>개인정보 보호 모드에서는 새 구독 번역·채팅·외부 논문 검색·업데이트 확인이 중지됩니다. 이미 저장한 자료는 계속 읽을 수 있습니다.</p>
+
+  <h2>기록 삭제와 이전 보관함</h2>
+  <p>통합판에서 <strong>보관함에서 삭제</strong>를 선택하면 해당 보관함의 논문 기록, 번역, 메모와 표시가 삭제됩니다. 원본 PDF, 내보낸 파일, 따로 만든 백업과 이전 저장 위치의 자료는 남습니다. 필요한 경우 해당 위치에서 별도로 관리하세요.</p>
+  <p><strong>설정 → 보관함 및 백업 → 이전 나란히 가져오기</strong>로 자료를 옮겨도 이전 보관함은 그대로 남습니다. 이미 등록된 논문에서 번역이 빠졌다면 같은 폴더를 다시 가져오세요. 기존 Windows 보관함에서 가져온 논문은 해당 폴더의 <code>.dat</code> 파일에 연결됩니다. 이전 앱에서 자료를 삭제하거나 폴더를 이동하면 통합판에서 원문을 열지 못할 수 있습니다.</p>
+
+  <hr>
+  <h2 id="legacy">기존 Windows판과 Microsoft Store 버전</h2>
+  <p>기존 Windows판은 기본적으로 PDF 사본, 논문 목록, 폴더, 번역, 표시와 메모를 현재 Windows 사용자의 PC에 저장합니다. <strong>설정 → 내 드라이브</strong>에서 위치를 지정하면 해당 위치의 <code>Naranhi-Windows</code> 폴더를 사용합니다. 논문을 삭제하면 현재 보관함의 PDF 사본과 해당 기록이 삭제됩니다. 이전 저장 위치의 자료, 따로 저장한 파일과 원본 PDF는 남습니다.</p>
+  <p>AI를 연결하고 PDF를 열면 추출한 본문과 인식한 글자가 OpenAI 또는 Anthropic으로 자동 전송될 수 있습니다. 논문 채팅은 질문과 최근 대화 일부, 선택한 논문의 본문 또는 번역 일부를 연결한 AI에 전송합니다. 문헌 검색과 서지 조회 시 검색어, 제목과 DOI는 Crossref로, KCI 식별번호는 한국학술지인용색인으로 전송됩니다. RIS 파일은 기기에서 읽습니다.</p>
+  <p>기존 GitHub 다운로드 버전은 업데이트 확인 시 GitHub에 연결됩니다. Microsoft Store 버전의 업데이트는 Microsoft Store에서 관리합니다.</p>
+
+  <h2>외부 서비스와 문의</h2>
+  <p>외부 서비스는 IP 주소 등 접속 정보를 처리할 수 있습니다. 전송한 데이터의 보관 및 삭제에는 각 서비스의 정책이 적용됩니다. 기기에서 문서를 지워도 외부로 보낸 기록이 함께 삭제되지는 않습니다.</p>
+  <p><a href="https://openai.com/policies/privacy-policy/">OpenAI</a> · <a href="https://www.anthropic.com/legal/privacy">Anthropic</a> · <a href="https://www.crossref.org/privacy/">Crossref</a> · <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> · <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a></p>
+  <p><a href="https://github.com/leehongseok0223-design/naranhi/issues">문의 및 문제 신고</a> 시 개인 정보, 논문, 계정 정보를 공개하지 마세요.</p>
+</main>
+</body>
+</html>
