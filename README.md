@@ -4,7 +4,7 @@
 
 Mac과 Windows에서 같은 화면으로 논문을 검색하고, 원문과 번역을 대조하고, 발췌와 메모를 정리할 수 있습니다. 처음 열면 번역이 포함된 가상 논문 3쪽이 표시됩니다. 예제는 구독을 연결하기 전에도 읽을 수 있습니다.
 
-[**Windows x64 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Windows-x64.zip) · [**Apple Silicon Mac 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Mac.zip) · [화면 예시와 설치 안내](https://leehongseok0223-design.github.io/naranhi/) · [릴리스와 SHA-256](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.1)
+[**Windows x64 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Windows-x64.zip) · [**Apple Silicon Mac 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Mac.zip) · [30초 소개 영상](https://leehongseok0223-design.github.io/naranhi/#video) · [화면 예시와 설치 안내](https://leehongseok0223-design.github.io/naranhi/) · [릴리스와 SHA-256](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.1)
 
 ## 설치와 구독 연결
 
