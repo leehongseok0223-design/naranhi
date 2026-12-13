@@ -203,7 +203,7 @@
     footer .back{white-space:nowrap}
     @media(max-width:620px){.choices{flex-direction:column;align-items:center;gap:10px}.choices .action{width:min(100%,292px);min-width:0}}
   </style>
-<script defer src="copy.js?v=200"></script></head>
+<script defer src="copy.js?v=201b"></script></head>
 <body id="top">
   <header class="top frame">
     <div class="brand">
@@ -215,11 +215,11 @@
         </svg>
         나란히
       </span>
-      <small>2.0.0</small>
+      <small>2.0.1</small>
     </div>
     <nav aria-label="페이지 안내">
       <a href="#example">화면 예시</a>
-      <a href="#verify">설치 방법</a>
+      <a href="#install">설치 방법</a>
       <a href="#connect">AI 연결</a>
     </nav>
   </header>
@@ -229,11 +229,11 @@
       <h1 id="headline">원문과 번역을 <span class="accent">나란히<svg aria-hidden="true" viewBox="0 0 222 15" preserveAspectRatio="none"><path d="M2 9Q92 -4 219 4L215 10Q104 6 5 15Z" fill="#f6d774"/></svg></span></h1>
       <p class="intro">이미 구독 중인 ChatGPT나 Claude로 논문을 번역하세요.<br>원문 옆에서 번역을 읽고, 필요한 그림과 문장을 메모와 함께 모으세요.</p>
       <div class="choices">
-      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.0/Naranhi-Unified-Windows-x64.zip" aria-describedby="requirements">
+      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Windows-x64.zip" aria-describedby="requirements">
         <svg width="19" height="19" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 0h8.5v8.5H0zm10.5 0H19v8.5h-8.5zM0 10.5h8.5V19H0zm10.5 0H19V19h-8.5z"/></svg>
         Windows용 다운로드
       </a>
-      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.0/Naranhi-Unified-Mac.zip" download="Naranhi-Unified-Mac.zip" aria-describedby="requirements">
+      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Mac.zip" download="Naranhi-Unified-Mac.zip" aria-describedby="requirements">
         <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none">
           <path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
         </svg>
@@ -241,7 +241,7 @@
       </a>
       </div>
       <p class="requirements" id="requirements">Windows 10·11 x64 또는 Apple Silicon Mac · macOS 13 이상<br>
-        <a href="#verify">파일 확인과 설치 안내</a>　·　<a href="#drive">이전 보관함 가져오기</a>　·　<a href="#updates">새 버전 알림</a></p>
+        <a href="#install">설치 안내</a>　·　<a href="#drive">이전 보관함 가져오기</a>　·　<a href="#updates">새 버전 알림</a></p>
     </section>
 
     <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -322,21 +322,11 @@
         <h2>논문 한 편을 읽는 동안</h2>
         <div><dl>
           <div><dt>논문 검색</dt><dd>키워드, 제목, 저자, 학회·학술지로 검색하거나 DOI를 붙여 넣으세요. 발행 연도와 PDF 링크 유무로 결과를 좁힐 수 있습니다.</dd></div>
-          <div><dt>대조 읽기</dt><dd>‘원본 양식’으로 표와 그림을 대조하거나 ‘텍스트’로 본문을 읽으세요. 쪽을 넘겨도 번역은 1쪽부터 순서대로 계속됩니다. 번역 글꼴은 ‘설정 → 글씨체’에서 선택하세요.</dd></div>
+          <div><dt>대조 읽기</dt><dd>‘큰 화면’을 누르면 각 칸 너비에 맞춰 원문과 번역을 넓게 볼 수 있습니다. 복사 옆 버튼으로 메모만 펼쳐 보세요. 오른쪽에는 원문이 먼저 보이고, 한 쪽씩 번역이 도착하면 원래 자리에 표시됩니다.</dd></div>
           <div><dt>메모와 표시</dt><dd>핵심 문장을 발췌하고 그래프는 드래그해 PNG로 저장하세요. 메모는 논문별로 남고 발췌를 누르면 해당 위치로 돌아갑니다.</dd></div>
           <div><dt>채팅</dt><dd>여러 논문에 공통으로 등장하는 연구 방법을 물어보고 답변의 근거를 원문에서 확인하세요. 폴더와 태그 정리 제안은 검토한 뒤 적용할 수 있습니다.</dd></div>
           <div><dt>연구실</dt><dd>참고문헌을 관리하세요. 저장한 발췌와 인용 정보를 곁에 두고 원고를 작성할 수 있습니다.</dd></div>
         </dl></div>
-      </section>
-      <section class="chapter" id="verify">
-        <h2>다운로드 파일 확인</h2>
-        <div class="steps"><div>
-          <h3><label for="package">나란히 2.0.0 파일 선택</label></h3>
-          <p>받은 ZIP 또는 압축을 푼 NaranhiUnified.exe를 선택하세요. 파일을 전송하지 않고 이 브라우저에서 SHA-256을 비교합니다.</p>
-          <input style="max-width:100%;margin:14px 0" type="file" id="package" accept=".zip,.exe">
-          <output id="comparison" style="display:block;font-weight:700;overflow-wrap:anywhere" aria-live="polite"></output>
-          <p>해시가 일치하면 <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.0">2.0.0 릴리스</a>와 같은 파일입니다. 악성코드 검사나 게시자 서명은 별도로 확인하세요.</p>
-        </div></div>
       </section>
       <section class="chapter" id="install" aria-labelledby="install-heading">
         <h2 id="install-heading">Windows 설치</h2>
@@ -345,7 +335,7 @@
           <li><h3>NaranhiUnified.exe 실행</h3><p>Microsoft Edge WebView2 런타임이 필요합니다. 처음에는 가상 논문 3쪽과 번역이 함께 열립니다. 구독을 연결하기 전에도 예제를 읽을 수 있습니다.</p>
           <details open><summary>Windows 보안 경고가 뜰 때</summary>
           <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 ZIP의 SHA-256을 비교합니다.</p>
-          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.zip").Hash -eq '1d9edcea13d24fbbee55d18218451e64bd0a83928d1439935fd15c1c2df76265'</pre>
+          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.zip").Hash -eq 'a6fe1431f442a10768c1ce4404242be735b0176c118a9f989144547080e676c1'</pre>
           <p><b>True</b>는 배포 파일과 일치한다는 뜻입니다. 파일이 다르거나 악성 코드 경고가 뜨면 실행하지 마세요. 보안 기능은 켜 두세요. 조직에서 실행을 제한한 경우 관리자에게 문의하세요.</p></details></li>
           <li><h3>내 논문 준비</h3><p>이전 버전을 사용했다면 <a href="#drive">기존 보관함을 가져오세요</a>. 새 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p></li>
         </ol>
@@ -359,10 +349,10 @@
           </li>
           <li>
             <h3>나란히 설치</h3>
-            <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 NaranhiUnified.app을 응용 프로그램 폴더로 옮기세요.</p><p>이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.0">릴리스의 SHA-256</a>과 내려받은 파일을 대조하세요. 출처를 신뢰하는 경우에만 <a href="https://support.apple.com/ko-kr/102445">Apple의 실행 안내</a>를 확인하세요.</p>
+            <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 NaranhiUnified.app을 응용 프로그램 폴더로 옮기세요.</p><p>이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.1">릴리스의 SHA-256</a>과 내려받은 파일을 대조하세요. 출처를 신뢰하는 경우에만 <a href="https://support.apple.com/ko-kr/102445">Apple의 실행 안내</a>를 확인하세요.</p>
             <details open><summary>Mac 보안 경고가 뜰 때</summary>
-            <p>터미널에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 2.0.0 ZIP의 SHA-256을 확인합니다. 보안 설정은 바뀌지 않습니다.</p>
-            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '3d5454d4926db9cda17697654f488f75fe92303bd7b5b5896b67feb28f88747c  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre>
+            <p>터미널에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 2.0.1 ZIP의 SHA-256을 확인합니다. 보안 설정은 바뀌지 않습니다.</p>
+            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '3294cd3d7fac9679efa377e8c488d06a1f3b7295525825620ba8d5243c255822  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre>
             <p><b>OK</b>가 표시되면 배포 파일과 일치합니다. 일치 여부만으로 앱의 안전성이 보장되지는 않습니다. 출처를 신뢰하고 개발자 확인 경고가 뜬 경우에만 시스템 설정 → 개인정보 보호 및 보안 → 해당 앱의 ‘그래도 열기’를 선택하세요. 파일이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요.</p></details>
           </li>
           <li>

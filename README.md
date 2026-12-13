@@ -1,14 +1,14 @@
-# 나란히 2.0.0
+# 나란히 2.0.1
 
 **원문 옆에서 번역을 읽고, 읽은 자리에서 바로 정리하세요.**
 
 Mac과 Windows에서 같은 화면으로 논문을 검색하고, 원문과 번역을 대조하고, 발췌와 메모를 정리할 수 있습니다. 처음 열면 번역이 포함된 가상 논문 3쪽이 표시됩니다. 예제는 구독을 연결하기 전에도 읽을 수 있습니다.
 
-[**Windows x64 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.0/Naranhi-Unified-Windows-x64.zip) · [**Apple Silicon Mac 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.0/Naranhi-Unified-Mac.zip) · [화면 예시와 설치 안내](https://leehongseok0223-design.github.io/naranhi/) · [릴리스와 SHA-256](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.0)
+[**Windows x64 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Windows-x64.zip) · [**Apple Silicon Mac 다운로드**](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.1/Naranhi-Unified-Mac.zip) · [화면 예시와 설치 안내](https://leehongseok0223-design.github.io/naranhi/) · [릴리스와 SHA-256](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.1)
 
 ## 설치와 구독 연결
 
-1. **파일 확인**에서 ZIP을 선택해 [공식 배포 파일과 비교](https://leehongseok0223-design.github.io/naranhi/#verify)하세요. 해시가 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요.
+1. [Windows 설치 안내](https://leehongseok0223-design.github.io/naranhi/#install)와 [Mac 설치 안내](https://leehongseok0223-design.github.io/naranhi/#mac)에서 운영체제별 설치 방법과 파일 확인 명령을 볼 수 있습니다. 해시가 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요.
 2. **Windows 10·11 x64**에서는 ZIP을 모두 풀고 `NaranhiUnified.exe`를 실행하세요. Microsoft Edge WebView2 런타임이 필요합니다. Windows용 실행 파일에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
 3. **Apple Silicon Mac**에서는 ZIP을 풀어 `NaranhiUnified.app`을 응용 프로그램 폴더로 옮기세요. 이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. 출처를 확인하고 신뢰하는 경우에만 [Apple 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
 4. 번역이나 채팅을 사용하려면 상단 톱니바퀴를 눌러 **설정 → 구독 및 번역**에서 ChatGPT 또는 Claude를 선택하세요. 필요하면 **설치**와 **로그인**을 이용해 [Codex CLI](https://developers.openai.com/codex/auth/) 또는 [Claude Code](https://code.claude.com/docs/en/cli-reference)에 본인 계정을 연결하세요. 서비스 이용이 가능한 계정과 인터넷 연결이 필요합니다.
@@ -18,6 +18,8 @@ Mac과 Windows에서 같은 화면으로 논문을 검색하고, 원문과 번�
 ## 논문을 읽고 정리하기
 
 - **논문 검색**에서 DOI를 붙여 넣거나 키워드·제목·저자·학회 및 학술지 중 하나를 선택해 찾으세요. 검색어가 학술지 이름과 같을 때는 **키워드**를 고르면 여러 학술지를 함께 검색합니다. **본문 검색**으로 내 보관함을 검색하세요. 보관함 행을 선택하면 서지·메모·채팅·표시가 열리고 제목을 누르면 논문을 읽을 수 있습니다.
+- **큰 화면**을 누르면 보관함과 메모가 접히고 각 칸 너비에 맞게 두 쪽이 커집니다. 복사 옆의 **메모 사이드바** 버튼으로 메모만 펼칠 수 있습니다. 큰 화면을 끄려면 Esc를 누르세요.
+- 번역을 기다리는 동안 오른쪽에도 원문이 보입니다. 한 쪽의 번역이 도착하면 해당 쪽에 표시됩니다. 새 이론명에 원하는 번역이 있으면 **설정 → 구독 및 번역**의 용어집에 등록하세요.
 - **원본 양식**과 **텍스트** 보기를 선택하세요. 번역 글꼴은 **설정 → 글씨체**에서 선택하세요. 자동 번역은 현재 읽는 쪽과 관계없이 1쪽부터 진행합니다. 식별된 저자·학술지·참고문헌은 원문으로 남깁니다. 복잡한 표와 그림, 수식, 숫자는 원문과 대조하세요.
 - **이미 번역한 쪽**은 같은 PDF의 원문과 언어·용어집 설정이 일치하면 ChatGPT와 Claude를 바꿔도 다시 사용합니다. 두 서비스에 모두 번역이 있으면 선택한 서비스의 번역을 먼저 보여 줍니다.
 - 형광펜과 밑줄로 발췌를 표시하고 그림은 영역으로 저장하세요. **채팅**에서 논문에 대해 질문하고 답변의 인용문과 쪽을 확인하세요. **자료 정리**에서 제안한 서지·폴더·태그 변경은 검토 후 직접 적용합니다.
@@ -25,7 +27,7 @@ Mac과 Windows에서 같은 화면으로 논문을 검색하고, 원문과 번�
 
 ## 이전 나란히에서 옮기기
 
-2.0.0 통합판은 1.x 앱과 별도 보관함을 사용합니다. 이전 앱을 닫고 원본 PDF와 기존 보관함을 먼저 백업하세요.
+2.0.1 통합판은 1.x 앱과 별도 보관함을 사용합니다. 이전 앱을 닫고 원본 PDF와 기존 보관함을 먼저 백업하세요.
 
 1. 통합판에서 **설정 → 보관함 및 백업 → 이전 나란히 가져오기**를 누르고 `Library-v1.json` 또는 `library.dat`가 있는 이전 보관함 폴더를 선택하세요. Mac의 LZFSE 압축 자료는 Mac에서 먼저 가져오세요.
 2. 같은 PDF를 이미 등록해 번역이 빠졌다면 같은 폴더를 다시 가져오세요. 중복 논문을 만들지 않고 누락된 번역을 보충합니다.
