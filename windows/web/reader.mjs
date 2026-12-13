@@ -14,7 +14,14 @@ async function api(path,key='',body=null,signal,model=$('model').value,selection
  const r=await fetch('/'+path+'?key='+key+'&model='+model+'&lang='+$('lang').value,{method:'POST',headers:{'X-Naranhi':token,'X-Library':drive?.id||'','X-Selected-Folder':selection},body,signal})
  if(r.status===409)throw Error('보관함 위치가 바뀌었거나 연결이 끊겼습니다. 드라이브를 확인한 뒤 다시 열어 주세요.')
  if(path==='drive'&&r.status===422)throw Error('보관함을 확인할 수 없습니다. 동기화를 마친 기존 보관함이나 다른 폴더를 선택하세요.')
- if(!r.ok)throw Error(r.status===423?'개인정보 보호 모드에서 사용할 수 없습니다.':r.status===401?'상단 설정에서 구독 AI를 연결한 뒤 계속을 눌러 주세요.':r.status===502?'번역 오류 · 구독 한도와 연결을 확인하세요.':'저장하거나 불러오지 못했습니다. 파일과 디스크를 확인하세요.')
+ if(r.status===401){
+  connections.refresh()
+  const reason=r.headers.get('X-Naranhi-Connection')
+  const name=model==='codex'?'ChatGPT':'Claude'
+  if(reason==='unknown')throw Error(name+' 로그인 상태를 확인할 수 없습니다. 설정에서 연결을 확인한 뒤 계속을 눌러 주세요.')
+  throw Error('상단 설정에서 '+name+(reason==='missing'?' 도구를 설치하고 로그인':' 구독 계정으로 로그인')+'한 뒤 계속을 눌러 주세요.')
+ }
+ if(!r.ok)throw Error(r.status===423?'개인정보 보호 모드에서 사용할 수 없습니다.':r.status===502?'번역 오류 · 구독 한도와 연결을 확인하세요.':'저장하거나 불러오지 못했습니다. 파일과 디스크를 확인하세요.')
  return r
 }
 setInterval(()=>api('ping').catch(()=>warn('앱이 종료되었습니다. 나란히를 다시 실행하세요.')),15000)
@@ -37,9 +44,13 @@ function save(key,value){
 async function read(key,fallback){await writes;const r=await api('read',key);return r.status===204?fallback:r.json()}
 let isPrivate=await (await api('privacy')).json(),transferring=false
 drive=await (await api('drive')).json()
-let lib={papers:[],model:'codex',lang:'ko'}
+let lib={papers:[],model:'codex',lang:'ko'},allowAutoSelect=false
 if(drive.available){
- try{lib=await read('library',lib)}
+ try{
+  const saved=await read('library',null)
+  if(saved)lib=saved
+  else allowAutoSelect=true
+ }
  catch{drive.available=false}
 }
 $('model').value=lib.model;$('lang').value=lib.lang
@@ -88,6 +99,8 @@ async function load(file){
 }
 async function open(p,data,page=p.page){
  if(failed)return
+ // Never change the destination of a document during loading or translation.
+ allowAutoSelect=false
  const seq=++serial;warn()
  if(session?.paper===p){
   catalog.enterReader(p)
@@ -142,7 +155,7 @@ async function start(){
  const done=await read(prefix+'pages',{})
  if(signal.aborted)return
  s.cache=done
- if(isPrivate){s.work='개인정보 보호 모드';paused=true;show();return}
+ if(isPrivate){s.work='개인정보 보호 모드';paused=true;$('pause').textContent='계속';show();return}
  let verified=false
  while(!signal.aborted){
  const n=!s.cache[s.paper.page]?s.paper.page:Array.from({length:s.paper.count},(_,i)=>i+1).find(i=>!s.cache[i])
@@ -220,16 +233,32 @@ window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();loa
 $('prev').onclick=()=>turn(session?.paper.page-1);$('next').onclick=()=>turn(session?.paper.page+1);$('page').onchange=e=>turn(e.target.value)
 $('plus').onclick=()=>{zoom=Math.min(4,zoom+.25);$('paper').style.width=zoom*100+'%'}
 $('minus').onclick=()=>{zoom=Math.max(1,zoom-.25);$('paper').style.width=zoom*100+'%'}
-$('model').value=lib.model;$('lang').value=lib.lang
-$('model').onchange=$('lang').onchange=()=>{
+function changeSelection(){
  lib.model=$('model').value;lib.lang=$('lang').value;persist()
+ connections.selectionChanged()
  if(catalog.isHome()){
   // Changing the library filter must not send the previous document to another AI.
   if(session){stop();session.reload=true}
   catalog.render()
  }else start()
 }
-setupConnections({api,privateMode:()=>isPrivate})
+const connections=setupConnections({
+ api,privateMode:()=>isPrivate,available:drive.available,
+ choose(model,automatic){
+  if(!drive.available||isPrivate)return false
+  if(automatic&&(!allowAutoSelect||session||!catalog.isHome()))return false
+  allowAutoSelect=false
+  if(lib.model===model)return false
+  $('model').value=model
+  if(automatic){
+   lib.model=model
+   catalog.render()
+  }else changeSelection()
+  return true
+ }
+})
+$('model').onchange=()=>{allowAutoSelect=false;changeSelection()}
+$('lang').onchange=changeSelection
 $('pause').onclick=()=>paused?start():stop()
 $('left').onclick=()=>$('library').hidden=!$('library').hidden
 $('right').onclick=()=>$('notes').hidden=!$('notes').hidden
@@ -270,6 +299,7 @@ setInterval(checkRelease,86400000)
 
 const startNotice=$('start').querySelectorAll('p')[1],normalNotice=startNotice.textContent
 function applyPrivacy(){
+ connections.privacyChanged()
  catalog.notice()
  $('private').checked=isPrivate
  $('connect').classList.toggle('active',isPrivate)

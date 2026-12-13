@@ -29,7 +29,13 @@ Windows 10·11 x64 또는 Apple Silicon Mac · macOS 14 이상
 
 ### Windows
 
-ZIP을 모두 풀고 Naranhi.exe를 실행하세요. 최신 Microsoft Edge 창에서 열립니다. **설정 → 구독 AI 연결**에서 공식 도구 설치와 로그인을 안내합니다. Windows용은 서명되지 않았습니다. [파일 확인 안내](https://leehongseok0223-design.github.io/naranhi/#install)를 참고하세요.
+ZIP을 모두 풀고 Naranhi.exe를 실행하세요. 최신 Microsoft Edge 창에서 열립니다. Windows용은 서명되지 않았습니다. [파일 확인 안내](https://leehongseok0223-design.github.io/naranhi/#install)를 참고하세요.
+
+나란히를 시작하거나 다른 창에서 돌아오면 [Codex CLI](https://developers.openai.com/codex/auth/)와 [Claude Code](https://code.claude.com/docs/en/cli-reference)의 로그인 상태를 자동으로 확인합니다. 웹에서만 로그인한 경우 **설정 → 구독 AI 연결**에서 원하는 도구를 설치하고 구독 계정으로 로그인하세요. 로그인 상태 확인에는 논문을 보내지 않습니다.
+
+- 새 보관함에서 한 서비스만 연결되어 있으면 그 서비스를 선택합니다. 기존 보관함의 선택이나 열려 있는 논문의 번역 서비스는 자동으로 변경하지 않습니다.
+- 상단 서비스 이름 옆의 상태를 누르면 두 도구의 상태가 보입니다. 다른 서비스로 바꾸려면 **사용하기**를 누르세요. 연결 문제로 번역이 멈췄다면 연결 후 **계속**을 누르세요.
+- **개인정보 보호 모드**에서는 자동 확인과 로그인이 중지됩니다. **설정 → 내 드라이브**에서 변경할 수 있습니다.
 
 Windows에서는 텍스트 PDF를 쪽별로 번역하며, 원문 영역 PNG와 번역 텍스트를 저장할 수 있습니다. 스캔 인식과 원본 양식 번역은 Mac에서 지원합니다. Windows에서 보관함에 추가한 PDF 사본과 메모의 기본 저장 위치는 `%APPDATA%\Naranhi`입니다.
 

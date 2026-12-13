@@ -2,4 +2,4 @@
 
 package main
 
-func configuredToolDirs() []string { return nil }
+func configuredToolDirs() toolRoots { return toolRoots{} }

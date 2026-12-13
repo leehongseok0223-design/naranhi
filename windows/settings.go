@@ -19,11 +19,21 @@ func installedFile(path string) bool {
 		return false
 	}
 	st, err := os.Stat(path)
-	return err == nil && st.Mode().IsRegular()
+	if err != nil || st.IsDir() {
+		return false
+	}
+	// Windows app execution aliases appear as irregular files in Go. Only
+	// accept the expected WinGet alias at its registered WindowsApps path.
+	alias := filepath.Join(os.Getenv("LOCALAPPDATA"), "Microsoft", "WindowsApps", "winget.exe")
+	return st.Mode().IsRegular() || (st.Mode().Type() == os.ModeIrregular && strings.EqualFold(path, alias))
 }
 
 func findTool(name string, fallback ...string) string {
-	for _, dir := range toolDirs() {
+	return toolDirs().find(name, fallback...)
+}
+
+func (roots toolRoots) find(name string, fallback ...string) string {
+	for _, dir := range roots.path {
 		if path := filepath.Join(dir, name); installedFile(path) {
 			return path
 		}
@@ -37,10 +47,15 @@ func findTool(name string, fallback ...string) string {
 }
 
 func nodePath() string {
-	return findTool("node.exe",
+	return toolDirs().node()
+}
+
+func (roots toolRoots) node() string {
+	return roots.find("node.exe",
 		filepath.Join(os.Getenv("ProgramFiles"), "nodejs", "node.exe"),
 		filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "nodejs", "node.exe"),
-		filepath.Join(os.Getenv("NVM_SYMLINK"), "node.exe"))
+		filepath.Join(os.Getenv("NVM_SYMLINK"), "node.exe"),
+		filepath.Join(os.Getenv("NPM_CONFIG_PREFIX"), "node.exe"))
 }
 
 func npmScript(name string) string {
@@ -55,7 +70,8 @@ func npmScript(name string) string {
 	default:
 		return ""
 	}
-	for _, dir := range npmPrefixes() {
+	roots := toolDirs()
+	for _, dir := range roots.npmPrefixes(roots.node()) {
 		if path := filepath.Join(dir, "node_modules", script); installedFile(path) {
 			return path
 		}
@@ -67,10 +83,11 @@ func providerPath(name string) (string, []string) {
 	if name != "codex" && name != "claude" {
 		return "", nil
 	}
-	if path := findTool(name+".exe", nativeProviderPaths(name)...); path != "" {
+	roots := toolDirs()
+	if path := roots.find(name+".exe", nativeProviderPaths(name)...); path != "" {
 		return path, nil
 	}
-	return npmProvider(name)
+	return roots.npmProvider(name)
 }
 
 var terminalStyle = regexp.MustCompile(`\x1b\[[0-9;]*m`)

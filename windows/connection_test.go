@@ -2,11 +2,12 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -56,15 +57,56 @@ func TestProfileDirectoryIsolation(t *testing.T) {
 	}
 }
 
-func TestWindowsCheckAndTranslateAgree(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("fixture uses /bin/sh")
+// Copy this test executable into an isolated PATH so Windows exercises the
+// same process, argument and stream handling as other platforms.
+func TestMain(m *testing.M) {
+	switch filepath.Base(os.Args[0]) {
+	case "codex.exe":
+		if os.Getenv("CODEX_HOME") != os.Getenv("APPDATA") {
+			os.Exit(5)
+		}
+		if strings.Join(os.Args[1:], " ") == "login status" {
+			fmt.Fprint(os.Stdout, "Optional warning without newline")
+			fmt.Fprintln(os.Stderr, "Logged in using ChatGPT")
+		} else if len(os.Args) > 3 && os.Args[3] == "exec" {
+			fmt.Println("translated")
+		} else {
+			os.Exit(6)
+		}
+	case "claude.exe":
+		if os.Getenv("CLAUDE_CONFIG_DIR") != os.Getenv("APPDATA") {
+			os.Exit(5)
+		}
+		if len(os.Args) > 4 && strings.Join(os.Args[4:], " ") == "auth status --json" {
+			fmt.Fprintln(os.Stderr, "Optional warning")
+			fmt.Println(`{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"team","email":"must-not-leak"}`)
+		} else if len(os.Args) > 4 && os.Args[4] == "--print" {
+			fmt.Println("translated")
+		} else {
+			os.Exit(6)
+		}
+	default:
+		os.Exit(m.Run())
 	}
+}
+
+func TestWindowsCheckAndTranslateAgree(t *testing.T) {
 	root := isolatedTools(t)
 	t.Setenv("CLAUDE_CONFIG_DIR", root)
 	t.Setenv("CODEX_HOME", root)
-	writeTestTool(t, filepath.Join(root, "codex.exe"), "#!/bin/sh\n[ \"$CODEX_HOME\" = \"$APPDATA\" ] || exit 5\nif [ \"$1\" = login ]; then echo 'WARN: optional warning' >&2;echo 'Logged in using ChatGPT' >&2;else echo translated;fi\n")
-	writeTestTool(t, filepath.Join(root, "claude.exe"), "#!/bin/sh\n[ \"$CLAUDE_CONFIG_DIR\" = \"$APPDATA\" ] || exit 5\nif [ \"$4\" = auth ]; then echo 'Optional warning' >&2;echo '{\"loggedIn\":true,\"authMethod\":\"claude.ai\",\"apiProvider\":\"firstParty\",\"subscriptionType\":\"team\",\"email\":\"must-not-leak\"}';else echo translated;fi\n")
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	binary, err := os.ReadFile(exe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"codex", "claude"} {
+		if err := os.WriteFile(filepath.Join(root, name+".exe"), binary, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
 	tools := newToolPanel(func(*exec.Cmd) (func(), error) { t.Fatal("login must not run on check"); return nil, nil })
 	for _, name := range []string{"codex", "claude"} {
 		rec := httptest.NewRecorder()

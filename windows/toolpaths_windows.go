@@ -9,8 +9,8 @@ import (
 
 // Only read the two search paths. Existing processes keep the old environment
 // when an installer updates the user or machine PATH.
-func configuredToolDirs() []string {
-	var dirs []string
+func configuredToolDirs() toolRoots {
+	var dirs toolRoots
 	for _, source := range []struct {
 		root syscall.Handle
 		key  string
@@ -23,12 +23,11 @@ func configuredToolDirs() []string {
 		if syscall.RegOpenKeyEx(source.root, sub, 0, syscall.KEY_QUERY_VALUE, &key) != nil {
 			continue
 		}
-		dirs = append(dirs, filepath.SplitList(pathSetting(key, "Path"))...)
-		dirs = append(dirs, pathSetting(key, "NPM_CONFIG_PREFIX"))
+		for _, dir := range filepath.SplitList(pathSetting(key, "Path")) {
+			dirs.path = append(dirs.path, expandInstallRoot(dir))
+		}
+		dirs.prefixes = append(dirs.prefixes, expandInstallRoot(pathSetting(key, "NPM_CONFIG_PREFIX")))
 		syscall.RegCloseKey(key)
-	}
-	for i, s := range dirs {
-		dirs[i] = expandInstallRoot(s)
 	}
 	return dirs
 }

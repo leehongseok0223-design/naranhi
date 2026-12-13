@@ -36,10 +36,19 @@ func TestAccountStates(t *testing.T) {
 }
 func isolatedTools(t *testing.T) string {
 	t.Helper()
+	// Clearing the process PATH alone leaves the Windows runner's installed
+	// Node.js and WinGet visible via the persisted user and machine paths.
+	previous := savedToolDirs
+	savedToolDirs = func() toolRoots { return toolRoots{} }
+	t.Cleanup(func() { savedToolDirs = previous })
 	dir := t.TempDir()
 	for _, key := range []string{"PATH", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "ProgramFiles"} {
 		t.Setenv(key, dir)
 	}
+	for _, key := range []string{"CODEX_HOME", "CODEX_INSTALL_DIR", "CLAUDE_CONFIG_DIR", "NPM_CONFIG_PREFIX", "NVM_SYMLINK", "PROCESSOR_ARCHITEW6432"} {
+		t.Setenv(key, "")
+	}
+	t.Setenv("PROCESSOR_ARCHITECTURE", "AMD64")
 	return dir
 }
 func writeTestTool(t *testing.T, path, content string) {

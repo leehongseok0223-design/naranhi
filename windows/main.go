@@ -43,7 +43,7 @@ func toolEnvironment(name string) []string {
 	// Use the same profile as a user running the official CLI. Pass only its
 	// configuration directory, never credentials or the other service's profile.
 	profile := map[string]string{"codex": "CODEX_HOME", "claude": "CLAUDE_CONFIG_DIR"}[name]
-	if path := os.Getenv(profile); profile != "" && filepath.IsAbs(path) {
+	if path := os.Getenv(profile); profile != "" && localToolPath(path) {
 		env = append(env, profile+"="+path)
 	}
 	return env
@@ -75,7 +75,10 @@ func run(ctx context.Context, name, input string, args ...string) ([]byte, error
 	// Codex reports login on stderr. Claude writes JSON on stdout and may
 	// print unrelated startup diagnostics on stderr.
 	if input == "" && name == "codex" {
-		return cmd.CombinedOutput()
+		var diagnostics bytes.Buffer
+		cmd.Stderr = &diagnostics
+		out, err := cmd.Output()
+		return append(append(out, '\n'), diagnostics.Bytes()...), err
 	}
 	return cmd.Output()
 }

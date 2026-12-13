@@ -32,9 +32,16 @@ func uniqueDirs(dirs []string) []string {
 
 var savedToolDirs = configuredToolDirs
 
-func toolDirs() []string {
-	dirs := filepath.SplitList(os.Getenv("PATH"))
-	return uniqueDirs(append(dirs, savedToolDirs()...))
+// Take a single snapshot per lookup. An npm prefix is not itself a PATH
+// entry, so it cannot override an installed provider with an unrelated exe.
+type toolRoots struct {
+	path, prefixes []string
+}
+
+func toolDirs() toolRoots {
+	roots := savedToolDirs()
+	roots.path = uniqueDirs(append(filepath.SplitList(os.Getenv("PATH")), roots.path...))
+	return roots
 }
 
 func nativeProviderPaths(name string) []string {
@@ -79,21 +86,22 @@ func windowsTarget() (string, string) {
 
 // Use the fixed package layout instead of parsing wrappers or npm user config.
 // Neither npm's .cmd shim nor a shell is required to launch these packages.
-func npmPrefixes() []string {
+func (roots toolRoots) npmPrefixes(node string) []string {
 	dirs := []string{os.Getenv("NPM_CONFIG_PREFIX")}
-	dirs = append(dirs, toolDirs()...)
-	dirs = append(dirs, filepath.Join(os.Getenv("APPDATA"), "npm"), filepath.Dir(nodePath()))
+	dirs = append(dirs, roots.prefixes...)
+	dirs = append(dirs, roots.path...)
+	dirs = append(dirs, filepath.Join(os.Getenv("APPDATA"), "npm"), filepath.Dir(node))
 	return uniqueDirs(dirs)
 }
 
-func npmProvider(name string) (string, []string) {
+func (roots toolRoots) npmProvider(name string) (string, []string) {
 	arch, triple := windowsTarget()
 	scope, pkg, script := "@openai", "codex", filepath.Join("bin", "codex.js")
 	if name == "claude" {
 		scope, pkg, script = "@anthropic-ai", "claude-code", "cli.js"
 	}
-	var js string
-	for _, prefix := range npmPrefixes() {
+	node := roots.node()
+	for _, prefix := range roots.npmPrefixes(node) {
 		modules := filepath.Join(prefix, "node_modules", scope)
 		if st, err := os.Stat(modules); err != nil || !st.IsDir() {
 			continue
@@ -117,13 +125,8 @@ func npmProvider(name string) (string, []string) {
 				}
 			}
 		}
-		if path := filepath.Join(root, script); js == "" && installedFile(path) {
-			js = path
-		}
-	}
-	if js != "" {
-		if node := nodePath(); node != "" {
-			return node, []string{js}
+		if path := filepath.Join(root, script); node != "" && installedFile(path) {
+			return node, []string{path}
 		}
 	}
 	return "", nil
