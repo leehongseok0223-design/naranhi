@@ -8,15 +8,14 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
 )
 
-// Recheck standard install directories on every request. A running Windows app
-// doesn't inherit PATH changes made by a newly installed tool.
 func installedFile(path string) bool {
-	if !filepath.IsAbs(path) {
+	if !localToolPath(path) {
 		return false
 	}
 	st, err := os.Stat(path)
@@ -24,8 +23,10 @@ func installedFile(path string) bool {
 }
 
 func findTool(name string, fallback ...string) string {
-	if path, err := exec.LookPath(name); err == nil && filepath.IsAbs(path) {
-		return path
+	for _, dir := range toolDirs() {
+		if path := filepath.Join(dir, name); installedFile(path) {
+			return path
+		}
 	}
 	for _, path := range fallback {
 		if installedFile(path) {
@@ -36,74 +37,84 @@ func findTool(name string, fallback ...string) string {
 }
 
 func nodePath() string {
-	return findTool("node.exe", filepath.Join(os.Getenv("ProgramFiles"), "nodejs", "node.exe"))
+	return findTool("node.exe",
+		filepath.Join(os.Getenv("ProgramFiles"), "nodejs", "node.exe"),
+		filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "nodejs", "node.exe"),
+		filepath.Join(os.Getenv("NVM_SYMLINK"), "node.exe"))
 }
 
 func npmScript(name string) string {
-	dir := filepath.Join(os.Getenv("APPDATA"), "npm")
-	var parts []string
+	var script string
 	switch name {
-	case "codex":
-		parts = []string{"node_modules", "@openai", "codex", "bin", "codex.js"}
 	case "npm":
-		dir = filepath.Dir(nodePath())
-		parts = []string{"node_modules", "npm", "bin", "npm-cli.js"}
+		script = filepath.Join("npm", "bin", "npm-cli.js")
+	case "codex":
+		script = filepath.Join("@openai", "codex", "bin", "codex.js")
+	case "claude":
+		script = filepath.Join("@anthropic-ai", "claude-code", "cli.js")
 	default:
 		return ""
 	}
-	if script, err := exec.LookPath(name + ".cmd"); err == nil && filepath.IsAbs(script) {
-		path := filepath.Join(append([]string{filepath.Dir(script)}, parts...)...)
-		if installedFile(path) {
+	for _, dir := range npmPrefixes() {
+		if path := filepath.Join(dir, "node_modules", script); installedFile(path) {
 			return path
 		}
-	}
-	path := filepath.Join(append([]string{dir}, parts...)...)
-	if installedFile(path) {
-		return path
 	}
 	return ""
 }
 
 func providerPath(name string) (string, []string) {
-	local := os.Getenv("LOCALAPPDATA")
-	switch name {
-	case "codex":
-		if path := findTool("codex.exe", filepath.Join(local, "Programs", "OpenAI", "Codex", "bin", "codex.exe")); path != "" {
-			return path, nil
-		}
-		if node, script := nodePath(), npmScript("codex"); node != "" && script != "" {
-			return node, []string{script}
-		}
-	case "claude":
-		return findTool("claude.exe", filepath.Join(os.Getenv("USERPROFILE"), ".local", "bin", "claude.exe"),
-			filepath.Join(local, "Microsoft", "WinGet", "Links", "claude.exe"),
-			filepath.Join(os.Getenv("ProgramFiles"), "WinGet", "Links", "claude.exe")), nil
+	if name != "codex" && name != "claude" {
+		return "", nil
 	}
-	return "", nil
+	if path := findTool(name+".exe", nativeProviderPaths(name)...); path != "" {
+		return path, nil
+	}
+	return npmProvider(name)
 }
+
+var terminalStyle = regexp.MustCompile(`\x1b\[[0-9;]*m`)
 
 // Only a small state label leaves the server. Never pass CLI output, account
 // identifiers, tokens, or other credentials to the browser.
 func authState(name string, raw []byte, ok bool) string {
+	output := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(string(raw)), "\ufeff"))
 	switch name {
 	case "codex":
-		output := strings.TrimSpace(string(raw))
-		if ok && output == "Logged in using ChatGPT" {
-			return "connected"
+		// Warnings can precede or follow the status on Windows. Require a
+		// complete sign-in line and reject conflicting auth methods.
+		chat := false
+		for _, line := range strings.Split(terminalStyle.ReplaceAllString(output, ""), "\n") {
+			line = strings.TrimSpace(line)
+			switch {
+			case line == "Logged in using ChatGPT":
+				chat = true
+			case strings.EqualFold(line, "Not logged in"), strings.HasPrefix(line, "Logged in using "):
+				return "login"
+			}
 		}
-		if strings.Contains(strings.ToLower(output), "not logged in") || strings.HasPrefix(output, "Logged in using ") {
-			return "login"
+		if ok && chat {
+			return "connected"
 		}
 	case "claude":
 		var a struct {
 			LoggedIn                                                *bool
 			AuthMethod, APIProvider, SubscriptionType, APIKeySource string
 		}
-		if json.Unmarshal(raw, &a) != nil || a.LoggedIn == nil {
+		if json.Unmarshal([]byte(output), &a) != nil || a.LoggedIn == nil {
 			return "unknown"
 		}
-		if ok && *a.LoggedIn && a.AuthMethod == "claude.ai" && a.APIProvider == "firstParty" && (a.SubscriptionType == "pro" || a.SubscriptionType == "max" || a.SubscriptionType == "team" || a.SubscriptionType == "enterprise") && (a.APIKeySource == "" || a.APIKeySource == "none") {
+		if !*a.LoggedIn || a.AuthMethod != "claude.ai" || a.APIProvider != "firstParty" || (a.APIKeySource != "" && a.APIKeySource != "none") {
+			return "login"
+		}
+		if !ok {
+			return "unknown"
+		}
+		switch strings.ToLower(strings.TrimSpace(a.SubscriptionType)) {
+		case "pro", "max", "team", "enterprise":
 			return "connected"
+		case "":
+			return "unknown"
 		}
 		return "login"
 	}

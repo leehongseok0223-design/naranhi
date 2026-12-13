@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="/settings.css">
 <body class="home">
 <header><img src="/brand.png" width="32" height="32" alt=""><b>나란히</b><button id="home">← 보관함</button><button id="left">논문 목록</button><span class="grow" id="title">논문 보관함</span>
-<select id="model" aria-label="AI"><option value="codex">ChatGPT</option><option value="claude">Claude</option></select>
+<div class="service"><select id="model" aria-label="AI"><option value="codex">ChatGPT</option><option value="claude">Claude</option></select>
+<button id="modelState" aria-live="polite" aria-haspopup="dialog" aria-controls="help">확인 중</button></div>
 <select id="lang" aria-label="번역 언어"></select>
 <button id="connect" aria-label="설정 · 내 드라이브와 구독 AI 연결" aria-haspopup="dialog" aria-controls="help" title="설정 · 내 드라이브와 구독 AI 연결">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
@@ -114,10 +115,10 @@
 <dialog id="help" aria-labelledby="settingsTitle">
  <div class="row"><h2 class="grow" id="settingsTitle">설정</h2><form method="dialog"><button id="closeSettings" autofocus>닫기</button></form></div>
  <div class="row settingTabs" role="group" aria-label="설정 항목">
-  <button id="driveTab" aria-controls="drivePanel" aria-pressed="true">내 드라이브</button>
-  <button id="aiTab" aria-controls="aiPanel" aria-pressed="false">구독 AI 연결</button>
+  <button id="aiTab" aria-controls="aiPanel" aria-pressed="true">구독 AI 연결</button>
+  <button id="driveTab" aria-controls="drivePanel" aria-pressed="false">내 드라이브</button>
  </div>
- <div id="drivePanel">
+ <div id="drivePanel" hidden>
   <h3>보관함 저장 위치</h3>
   <p>내 PC 또는 Google Drive, OneDrive처럼 PC와 동기화되는 개인 폴더를 선택하세요.</p>
   <div id="locationCard">
@@ -136,8 +137,8 @@
   <p>AI 연결과 번역, 논문 검색, 업데이트 확인을 중지합니다. 드라이브 동기화는 해당 서비스에서 관리하세요.</p>
   <output id="driveStatus" role="status"></output>
  </div>
- <div id="aiPanel" hidden>
- <p>사용할 서비스의 공식 도구를 설치하고 구독 계정으로 로그인하세요. 설정을 확인하거나 로그인해도 번역은 시작되지 않습니다.</p>
+ <div id="aiPanel">
+ <p>공식 도구의 로그인 상태를 자동으로 확인합니다. 웹에서만 로그인했다면 아래에서 사용할 서비스 하나를 연결하세요.</p>
  <div id="toolLock" hidden>개인정보 보호 모드에서는 설치, 로그인, 연결 확인을 사용할 수 없습니다. <button id="toolPrivacy">보호 모드 설정</button></div>
  <div id="providers"></div>
  <template id="providerCard">
@@ -145,7 +146,7 @@
    <div class="row"><h3></h3><small class="grow"></small><span class="badge" role="status"></span></div>
    <p class="toolHint"></p>
    <div class="row">
-    <button data-action="install">설치</button><button data-action="login">로그인</button><button data-action="check">연결 확인</button>
+    <button data-action="install">설치</button><button data-action="login">로그인</button><button data-action="use" hidden>사용하기</button><button data-action="check">연결 확인</button>
    </div>
    <details><summary>터미널에서 직접 설정</summary><p></p><code></code></details>
   </article>

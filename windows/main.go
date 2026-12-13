@@ -40,6 +40,12 @@ func toolEnvironment(name string) []string {
 	if name == "claude" {
 		env = append(env, "CLAUDE_CODE_SAFE_MODE=1")
 	}
+	// Use the same profile as a user running the official CLI. Pass only its
+	// configuration directory, never credentials or the other service's profile.
+	profile := map[string]string{"codex": "CODEX_HOME", "claude": "CLAUDE_CONFIG_DIR"}[name]
+	if path := os.Getenv(profile); profile != "" && filepath.IsAbs(path) {
+		env = append(env, profile+"="+path)
+	}
 	return env
 }
 
@@ -66,13 +72,12 @@ func run(ctx context.Context, name, input string, args ...string) ([]byte, error
 	defer os.RemoveAll(work)
 	cmd.Dir = work
 	cmd.Stdin = strings.NewReader(input)
-	if input == "" {
+	// Codex reports login on stderr. Claude writes JSON on stdout and may
+	// print unrelated startup diagnostics on stderr.
+	if input == "" && name == "codex" {
 		return cmd.CombinedOutput()
 	}
 	return cmd.Output()
-}
-func ready(ctx context.Context, name string) bool {
-	return connectionState(ctx, name) == "connected"
 }
 func translate(ctx context.Context, name, lang, text string) (string, error) {
 	data, _ := json.Marshal(text)
@@ -280,7 +285,8 @@ func serve(launch func(string)) {
 			case <-ctx.Done():
 				return
 			}
-			if !ready(ctx, name) {
+			if state := connectionState(ctx, name); state != "connected" {
+				w.Header().Set("X-Naranhi-Connection", state)
 				w.WriteHeader(401)
 				return
 			}
