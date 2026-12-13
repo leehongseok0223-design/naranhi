@@ -252,13 +252,13 @@
       </a>
       </div>
       <p class="requirements" id="requirements">Windows 10·11 x64 또는 Apple Silicon Mac · macOS 13 이상<br>
-        <a href="#install">설치 안내</a>　·　<a href="#drive">이전 보관함 가져오기</a>　·　<a href="#updates">새 버전 알림</a></p>
+        <a href="#install">설치 안내</a>　·　<a href="#updates">새 버전 알림</a></p>
     </section>
 
     <section class="demo" id="video" aria-labelledby="video-title">
       <div class="demo-head">
         <h2 id="video-title">30초로 보는 나란히</h2>
-        <a href="media/naranhi-30s.mp4?v=2" download="naranhi-30s.mp4" aria-label="나란히 소개 영상 저장 (MP4)">
+        <a href="media/naranhi-30s.mp4?v=3" download="naranhi-30s.mp4" aria-label="나란히 소개 영상 저장 (MP4)">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none">
             <path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
           </svg>
@@ -267,9 +267,9 @@
       </div>
       <video width="1920" height="1080" controls playsinline preload="none" poster="media/naranhi-poster.jpg"
              aria-label="나란히에서 논문을 검색하고 번역과 메모를 정리하는 과정">
-        <source src="media/naranhi-30s.mp4?v=2" type="video/mp4">
-        <track src="media/naranhi-ko.vtt" kind="captions" srclang="ko" label="한국어">
-        <a href="media/naranhi-30s.mp4?v=2">나란히 소개 영상 보기 (MP4)</a>
+        <source src="media/naranhi-30s.mp4?v=3" type="video/mp4">
+        <track src="media/naranhi-ko.vtt?v=3" kind="captions" srclang="ko" label="한국어">
+        <a href="media/naranhi-30s.mp4?v=3">나란히 소개 영상 보기 (MP4)</a>
       </video>
     </section>
 
@@ -366,7 +366,7 @@
           <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 ZIP의 SHA-256을 비교합니다.</p>
           <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.zip").Hash -eq 'a6fe1431f442a10768c1ce4404242be735b0176c118a9f989144547080e676c1'</pre>
           <p><b>True</b>는 배포 파일과 일치한다는 뜻입니다. 파일이 다르거나 악성 코드 경고가 뜨면 실행하지 마세요. 보안 기능은 켜 두세요. 조직에서 실행을 제한한 경우 관리자에게 문의하세요.</p></details></li>
-          <li><h3>내 논문 준비</h3><p>이전 버전을 사용했다면 <a href="#drive">기존 보관함을 가져오세요</a>. 새 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p></li>
+          <li><h3>내 논문 준비</h3><p>새 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p></li>
         </ol>
       </section>
       <section class="chapter" id="mac">
@@ -401,19 +401,6 @@
           <p>같은 PDF의 원문과 언어·용어집 설정이 일치하면 ChatGPT와 Claude를 바꿔도 완료된 쪽의 번역을 다시 사용합니다.</p>
           <p class="notice"><strong>PDF를 열기 전에 전송 범위를 확인하세요.</strong> 구독을 연결하고 ‘전체 자동 번역’을 켜면 새 PDF를 열 때부터 본문과 도표 문구, 기기에서 인식한 글자가 선택한 AI에 전송됩니다. 구독 사용량이 차감될 수 있습니다. 외부 전송이 허용된 문서에만 사용하세요.</p>
           <p>검색어와 조건은 Crossref, OpenAlex 또는 DataCite에 전송됩니다. AI 검색어 추천과 채팅은 연결한 AI를 사용합니다. 새 외부 요청을 중지하려면 <strong>설정 → 개인정보 및 업데이트 → 개인정보 보호 모드</strong>를 켜세요. <a href="privacy.html">개인정보 처리 안내</a></p>
-        </div>
-      </section>
-      <section class="chapter" id="drive" aria-labelledby="drive-heading">
-        <h2 id="drive-heading">보관함 옮기기와 백업</h2>
-        <div>
-          <p>통합판은 1.x 앱과 별도 보관함을 사용합니다. 먼저 이전 앱을 닫고 원본 PDF와 기존 보관함을 백업하세요.</p>
-          <dl>
-            <div><dt>가져오기</dt><dd><strong>설정 → 보관함 및 백업 → 이전 나란히 가져오기</strong>에서 <code>Library-v1.json</code> 또는 <code>library.dat</code>가 있는 이전 폴더를 선택하세요. 이미 등록한 논문에서 번역이 빠졌다면 같은 폴더를 다시 가져오세요.</dd></div>
-            <div><dt>Apple 번역</dt><dd>이전 Mac 앱에서 영어를 한국어로 번역한 쪽은 호환되는 경우 읽기 화면에 표시됩니다. 원문은 자동 감지 또는 영어, 번역은 한국어로 설정하고 용어집은 비워 두세요.</dd></div>
-            <div><dt>저장 위치</dt><dd>‘설정 → 보관함 및 백업 → 저장 폴더 선택’에서 빈 폴더를 고르면 현재 보관함을 복사합니다. 기존 보관함을 고르면 해당 자료를 엽니다. 동기화 폴더는 드라이브 앱이 자료를 클라우드에 올릴 수 있습니다.</dd></div>
-            <div><dt>암호화 백업</dt><dd>서지·번역·메모·표시·원고를 암호화해 백업합니다. 원본 PDF와 구독 설정은 따로 보관하세요. 복원할 때는 새 폴더를 사용합니다.</dd></div>
-          </dl>
-          <p class="notice"><strong>원본과 이전 보관함을 그대로 두세요.</strong> 통합판은 원본 위치에 연결합니다. 이전 Windows 보관함의 <code>.dat</code> 파일을 옮기거나 이전 앱에서 논문을 삭제하면 PDF를 열지 못할 수 있습니다.</p>
         </div>
       </section>
       <section class="chapter" id="updates" aria-labelledby="updates-heading">
