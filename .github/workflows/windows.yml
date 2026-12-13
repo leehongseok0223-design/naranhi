@@ -24,6 +24,7 @@ jobs:
           go-version: '1.27.5'
           cache: false
       - run: go test -v ./...
+      - run: node --test
       - run: go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o Naranhi.exe .
       - name: Check executable on Windows
         run: |

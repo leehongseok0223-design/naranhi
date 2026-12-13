@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="/catalog.css">
 <link rel="stylesheet" href="/memo.css">
 <link rel="stylesheet" href="/settings.css">
+<link rel="stylesheet" href="/translation-pdf.css">
 <body class="home" data-empty-library="true">
 <header class="toolbar">
  <div class="identity"><img src="/brand.png" width="30" height="30" alt=""><b>나란히</b></div>
@@ -71,6 +72,7 @@
    <div id="detailsPane" role="tabpanel" aria-labelledby="infoTab">
    <dl id="facts"></dl>
    <div class="row"><button id="readPaper" class="strong grow">이어서 읽기</button><button id="movePaper">폴더 이동</button><button id="deletePaper">삭제</button></div>
+   <button id="libraryPDF" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"/></svg>번역 PDF 열기</button>
    <h3>연구 메모 <button id="editMemo">편집</button></h3><div id="memoPreview"></div>
    <h3>저장한 근거 <small id="evidenceCount"></small></h3><div id="evidence"></div>
    </div>
@@ -101,9 +103,17 @@
 </dialog>
 <main id="reader"><aside id="library"><h3>논문 보관함</h3><input id="filter" placeholder="제목 검색"><select id="forest" aria-label="논문 폴더"></select><div class="row"><button id="folder">폴더로 이동</button><button id="remove">삭제</button></div><div id="items"></div></aside>
 <div id="readingPages">
-<section id="sourcePane"><div class="head row">원문 <button id="minus" title="축소" aria-label="원문 축소">−</button><button id="plus" title="확대" aria-label="원문 확대">＋</button><button id="area">영역 저장</button></div>
+<section id="sourcePane"><div class="head row">원문 <button id="minus" title="원문과 번역 PDF 축소" aria-label="원문과 번역 PDF 축소">−</button><button id="plus" title="원문과 번역 PDF 확대" aria-label="원문과 번역 PDF 확대">＋</button><button id="area">영역 저장</button></div>
 <div id="source" class="scroller"><div id="start"><h1>원문과 번역을 나란히</h1><p>PDF를 열거나 이곳에 끌어놓으세요. 번역은 ChatGPT 또는 Claude 구독으로 진행합니다.</p><p id="startNotice">연결 후 PDF를 열면 추출한 본문이 선택한 AI로 자동 전송됩니다. 외부 전송이 가능한 문서만 열어 주세요.</p><button id="startOpen" class="strong">논문 열기</button></div><div id="paper"><canvas id="book" hidden></canvas><div id="overlay"></div></div></div></section>
-<section id="translationPane"><div class="head row"><span id="label" class="grow">번역</span><button id="excerpt">선택 저장</button><button id="copy">복사</button></div><div id="translation" class="scroller"></div></section>
+<section id="translationPane">
+ <div class="head row">
+  <span id="label" class="grow">번역</span>
+  <select id="translationMode" aria-label="번역 보기"><option value="pdf">PDF</option><option value="text">텍스트</option></select>
+  <button id="excerpt">선택 저장</button><button id="copy">복사</button>
+ </div>
+ <div id="translation" class="scroller"></div>
+ <div id="pdfPreview" class="scroller" hidden><div id="translatedPage"><canvas id="translatedBook"></canvas><div id="translationLayer"></div></div></div>
+</section>
 </div>
 <div id="splitHandle" role="separator" aria-label="논문과 메모 크기 조절" aria-controls="readingPages notes" aria-orientation="vertical" aria-valuenow="50" tabindex="0" title="드래그하거나 방향키로 조절하세요. 두 번 클릭하면 반반으로 돌아갑니다."></div>
 <aside id="notes">
@@ -124,7 +134,8 @@
 <dialog id="memoDialog" aria-labelledby="memoPaper">
  <h2 id="memoPaper"></h2><div id="largeMemoHost"></div>
 </dialog>
-<footer><button id="prev" aria-label="이전 쪽" title="이전 쪽">‹</button><input type="number" aria-label="현재 쪽" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next" aria-label="다음 쪽" title="다음 쪽">›</button><span id="status" class="grow"></span><button id="pause">일시 정지</button><button id="export">번역 저장</button></footer>
+<footer><button id="prev" aria-label="이전 쪽" title="이전 쪽">‹</button><input type="number" aria-label="현재 쪽" id="page" value="1" min="1"><span id="count">/ 0</span><button id="next" aria-label="다음 쪽" title="다음 쪽">›</button><div class="grow progress"><span id="status"></span><output id="pdfStatus" role="status"></output></div>
+<button id="pause">일시 정지</button><button id="exportText" title="번역 텍스트 저장" disabled>TXT 저장</button><button class="strong" id="export" disabled>번역 PDF 저장</button></footer>
 <dialog id="results" aria-labelledby="searchTitle"><div class="row"><h2 id="searchTitle" class="grow">학술 논문 검색</h2><form method="dialog"><button aria-label="닫기" class="compact"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></form></div><form id="query" class="row"><input id="keywords" aria-label="논문명 또는 주제" autofocus required maxlength="300" class="grow" placeholder="논문명 또는 주제"><button class="strong">검색</button></form><p>검색어가 Crossref에 전송됩니다. 논문 제목을 눌러 원문 사이트로 이동하세요.</p><div id="hits"></div></dialog>
 <dialog id="help" aria-labelledby="settingsTitle">
  <div class="row"><h2 class="grow" id="settingsTitle">설정</h2><form method="dialog"><button id="closeSettings" class="compact" title="닫기" aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></form></div>
@@ -144,7 +155,7 @@
     <button id="retryDrive" hidden>다시 연결</button>
    </div>
   </div>
-  <p>새 폴더에는 현재 PDF 사본, 번역, 메모와 표시를 Naranhi-Windows 폴더에 복사합니다. 기존 보관함은 그대로 남습니다.</p>
+  <p>새 폴더에는 원본 PDF 사본, 번역 PDF와 텍스트, 메모와 표시를 Naranhi-Windows 폴더에 복사합니다. 기존 보관함은 그대로 남습니다.</p>
   <p>동기화 폴더의 자료는 드라이브 서비스에도 저장됩니다. 한 번에 한 PC에서 사용하고 동기화를 마친 뒤 다른 PC에서 여세요.</p>
   <hr>
   <label><input id="private" type="checkbox"> 개인정보 보호 모드</label>

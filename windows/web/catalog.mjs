@@ -1,3 +1,4 @@
+import {pageCount} from './translation-pdf.mjs'
 import {setupReview,findDOI} from './research.mjs'
 const $=id=>document.getElementById(id)
 const element=(tag,text='')=>{
@@ -111,7 +112,18 @@ export function createCatalog({lib,read,editor,open,saveLibrary,remove,privateMo
   const lang=$('lang').selectedOptions[0].textContent
   const model=$('model').selectedOptions[0].textContent
   const active=current()?.paper===p?current():null
-  updateProgress=cache=>{progress.textContent=model+' · '+lang+' · '+Object.keys(cache).length+' / '+p.count+'쪽'}
+  const pdf=$('libraryPDF')
+  pdf.hidden=true
+  pdf.onclick=()=>{
+   $('translationMode').value='pdf'
+   open(p,undefined,p.page,true)
+  }
+  updateProgress=cache=>{
+   const done=pageCount(cache,p.count)
+   progress.textContent=model+' · '+lang+' · '+done+' / '+p.count+'쪽'
+   pdf.hidden=!done
+   pdf.title='추가 번역 요청 없이 보관함에 저장한 번역을 엽니다.'
+  }
   if(active&&!active.reload)updateProgress(active.cache)
   else read(p.id+'-'+lib.model+'_'+lib.lang+'_pages',{}).then(cache=>{
    if(version===revision)updateProgress(cache)

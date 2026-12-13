@@ -3,6 +3,8 @@ import {createCatalog,folders,pdfInfo} from './catalog.mjs'
 import {setupMemo} from './memo.mjs'
 import {setupConnections} from './settings.mjs'
 import {setupDrive} from './drive.mjs'
+import {readLayout,translationChunks,imageNotice} from './page-layout.mjs'
+import {setupTranslationPDF,pageCount} from './translation-pdf.mjs'
 import {setupDesktop} from './desktop.mjs'
 pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs'
 const $=s=>document.getElementById(s),token=location.hash.slice(1)
@@ -11,8 +13,9 @@ for(const [id,label] of Object.entries(languages))$('lang').add(new Option(label
 function warn(msg=''){$('warning').hidden=!msg;$('warning').textContent=msg}
 window.onunhandledrejection=e=>warn(e.reason?.message||'처리 중 오류가 발생했습니다.')
 let drive
-async function api(path,key='',body=null,signal,model=$('model').value,selection=''){
- const r=await fetch('/'+path+'?key='+key+'&model='+model+'&lang='+$('lang').value,{method:'POST',headers:{'X-Naranhi':token,'X-Library':drive?.id||'','X-Selected-Folder':selection},body,signal})
+async function api(path,key='',body=null,signal,model=$('model').value,selection='',{revision,lang=$('lang').value}={}){
+ const r=await fetch('/'+path+'?key='+key+'&model='+model+'&lang='+lang,{method:'POST',headers:{'X-Naranhi':token,'X-Library':drive?.id||'','X-Selected-Folder':selection,...(revision?{'X-PDF-Revision':revision}:{})},body,signal})
+ if(path.startsWith('pdf-')&&!r.ok&&r.status!==409)throw Error(r.status===413?'번역 PDF가 250MB를 넘습니다.':'번역 PDF를 보관함에서 읽거나 저장하지 못했습니다.')
  if(r.status===409)throw Error('보관함 위치가 바뀌었거나 연결이 끊겼습니다. 드라이브를 확인한 뒤 다시 열어 주세요.')
  if(path==='drive'&&r.status===422)throw Error('보관함을 확인할 수 없습니다. 동기화를 마친 기존 보관함이나 다른 폴더를 선택하세요.')
  if(r.status===401){
@@ -58,6 +61,7 @@ $('model').value=lib.model;$('lang').value=lib.lang
 let session,serial=0,zoom=1,drag,paint=0,paused=false,controller
 const persist=()=>save('library',lib)
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e}
+const pdf=setupTranslationPDF({api,pdfjs,warn})
 const editor=setupMemo({read,enqueue,current:()=>session})
 const catalog=createCatalog({lib,read,editor,open,remove:removePaper,privateMode:()=>isPrivate,current:()=>session,
  saveLibrary:async()=>{await persist();$('forest').value='';list()}})
@@ -89,7 +93,7 @@ function clipList(){
 function storeMemo(){
  editor.save(session.paper.id,session.notes)
 }
-window.onbeforeunload=e=>{if(editor.dirty()||failed||transferring){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(editor.dirty()||failed||transferring||pdf.busy()){e.preventDefault();e.returnValue=true}}
 async function load(file){
  if(!file||document.querySelector('dialog[open]'))return
  if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')return warn('PDF 파일을 선택하세요.')
@@ -99,7 +103,7 @@ async function load(file){
  const p=lib.papers.find(x=>x.id===id)||{id,title:file.name,page:1,folder:catalog.folder()}
  await open(p,data)
 }
-async function open(p,data,page=p.page){
+async function open(p,data,page=p.page,savedOnly=false){
  if(failed)return
  // Never change the destination of a document during loading or translation.
  allowAutoSelect=false
@@ -107,7 +111,8 @@ async function open(p,data,page=p.page){
  if(session?.paper===p){
   catalog.enterReader(p)
   if(page!==p.page)turn(page)
-  if(session.reload)start()
+  if(session.reload)start(savedOnly)
+  else if(savedOnly)pdf.refresh()
   return
  }
  const bytes=data||new Uint8Array(await (await api('read',p.id)).arrayBuffer())
@@ -124,19 +129,21 @@ async function open(p,data,page=p.page){
  if(seq!==serial){task.destroy();return}
  if(data)await api('write',p.id,data)
  if(seq!==serial){task.destroy();return}
- controller?.abort();session?.task.destroy()
+ controller?.abort();pdf.reset();session?.task.destroy()
  session={paper:p,task,doc,notes,cache:{},work:''}
  p.count=doc.numPages;p.info=info;lib.papers=[p,...lib.papers.filter(q=>q!==p)]
  $('start').hidden=true;$('paper').hidden=false
  catalog.enterReader(p);$('count').textContent='/ '+p.count;$('page').max=p.count
- $('forest').value='';$('filter').value='';zoom=1;clipList();turn(page);start()
+ $('forest').value='';$('filter').value='';zoom=1;resizePages();clipList();turn(page);start(savedOnly)
 }
 function show(){
  const s=session;if(!s)return
  catalog.progress(s)
- $('translation').textContent=s.cache[s.paper.page]||'번역 대기 중'
- $('label').textContent=languages[lib.lang]+' 번역'
- $('status').textContent=Object.keys(s.cache).length+' / '+s.paper.count+'쪽 처리 · '+s.work
+ const text=s.cache[s.paper.page]||'번역 대기 중'
+ if($('translation').textContent!==text)$('translation').textContent=text
+ pdf.refresh()
+ $('label').textContent=text===imageNotice?'이미지 원문':languages[lib.lang]+' 번역'
+ $('status').textContent=pageCount(s.cache,s.paper.count)+' / '+s.paper.count+'쪽 처리 · '+s.work
 }
 async function turn(num){
  const s=session;if(!s)return
@@ -155,36 +162,37 @@ async function turn(num){
  canvas.id='book';$('book').replaceWith(canvas);$('paper').style.width=zoom*100+'%';overlays()
 }
 function stop(){controller?.abort();paused=true;$('pause').textContent='계속';if(session){session.work='일시 정지';show()}}
-async function start(){
+async function start(savedOnly=false){
  const s=session;if(!s)return
  s.reload=false
  controller?.abort();const {signal}=controller=new AbortController()
  paused=false;$('pause').textContent='일시 정지';warn()
- const prefix=s.paper.id+'-'+lib.model+'_'+lib.lang+'_'
+ pdf.reset()
+ const {model,lang}=lib
+ const prefix=s.paper.id+'-'+model+'_'+lang+'_'
  s.cache={};s.work='저장한 번역 확인 중';show()
  try{
  const done=await read(prefix+'pages',{})
  if(signal.aborted)return
  s.cache=done
- if(isPrivate){s.work='개인정보 보호 모드';paused=true;$('pause').textContent='계속';show();return}
+ pdf.attach(s,model,lang)
+ if(isPrivate||savedOnly){s.work=isPrivate?'개인정보 보호 모드':'저장한 번역';paused=true;$('pause').textContent='계속';show();return}
  let verified=false
  while(!signal.aborted){
  const n=!s.cache[s.paper.page]?s.paper.page:Array.from({length:s.paper.count},(_,i)=>i+1).find(i=>!s.cache[i])
  if(!n){s.work='완료';show();return}
  s.work=n+'쪽 읽는 중';show()
- const pg=await s.doc.getPage(n),items=(await pg.getTextContent()).items
- const text=items.map(v=>(v.str||'')+(v.hasEOL?'\n':' ')).join('').trim()
+ const pg=await s.doc.getPage(n),layout=await readLayout(pg)
  if(signal.aborted)return
  let result=''
- if(!text)result='텍스트를 추출할 수 없는 이미지 페이지입니다.'
- else if(/^(references|bibliography|참고문헌)\s*$/im.test(text.slice(0,150)))result=text
+ if(!layout.source)result=imageNotice
+ else if(layout.keep)result=layout.source
  else {
- if(!verified){await api('status','',null,signal);verified=true}
+ if(!verified){await api('status','',null,signal,model);verified=true}
  s.work=n+'쪽 번역 중';show()
- const parts=Array.from(text)
- for(let i=0;i<parts.length;i+=6000){
- const r=await api('translate','',parts.slice(i,i+6000).join(''),signal)
- result+=(result?'\n':'')+await r.text()
+ for(const part of translationChunks(layout.paragraphs)){
+  const r=await api('translate','',part,signal,model,'',{lang})
+  result+=(result?'\n\n':'')+(await r.text()).trim()
  }
  }
  if(signal.aborted)return
@@ -217,9 +225,9 @@ o.onpointerup=e=>{
  $('area').click();clipList()
 }
 $('excerpt').onmousedown=e=>e.preventDefault()
-$('excerpt').onclick=()=>{const sel=getSelection();if(!session||!$('translation').contains(sel.anchorNode)||!sel.toString().trim())return warn('번역문에서 저장할 글을 선택하세요.')
+$('excerpt').onclick=()=>{const sel=getSelection();if(!session||!['translation','translationLayer'].some(id=>$(id).contains(sel.anchorNode)&&$(id).contains(sel.focusNode))||!sel.toString().trim())return warn('번역문에서 저장할 글을 선택하세요.')
  session.notes.clips.unshift({page:session.paper.page,text:sel.toString()});storeMemo();clipList();warn()}
-$('copy').onclick=()=>navigator.clipboard.writeText($('translation').textContent)
+$('copy').onclick=()=>navigator.clipboard.writeText(session?.cache[session.paper.page]||'')
 $('folder').onclick=()=>{if(session)catalog.organize('move',session.paper)}
 $('remove').onclick=()=>{if(session)catalog.organize('delete',session.paper)}
 async function removePaper(p){
@@ -228,7 +236,7 @@ async function removePaper(p){
  if(editor.dirty(p.id)){warn('메모 저장을 확인한 후 삭제하세요.');return}
  ++serial
  if(session?.paper===p){
-  stop();paint++;session.task.destroy();session=null
+  stop();pdf.reset();paint++;session.task.destroy();session=null
   editor.clear()
   $('translation').replaceChildren();$('clips').replaceChildren();$('overlay').replaceChildren()
   $('book').width=0;$('paper').hidden=true
@@ -242,8 +250,11 @@ $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''}
 $('open').onclick=$('startOpen').onclick=()=>$('file').click()
 setupDesktop({load})
 $('prev').onclick=()=>turn(session?.paper.page-1);$('next').onclick=()=>turn(session?.paper.page+1);$('page').onchange=e=>turn(e.target.value)
-$('plus').onclick=()=>{zoom=Math.min(4,zoom+.25);$('paper').style.width=zoom*100+'%'}
-$('minus').onclick=()=>{zoom=Math.max(1,zoom-.25);$('paper').style.width=zoom*100+'%'}
+function resizePages(){
+ for(const id of ['paper','translatedPage'])$(id).style.width=zoom*100+'%'
+}
+$('plus').onclick=()=>{zoom=Math.min(4,zoom+.25);resizePages()}
+$('minus').onclick=()=>{zoom=Math.max(1,zoom-.25);resizePages()}
 function changeSelection(){
  lib.model=$('model').value;lib.lang=$('lang').value;persist()
  connections.selectionChanged()
@@ -271,7 +282,6 @@ const connections=setupConnections({
 $('model').onchange=()=>{allowAutoSelect=false;changeSelection()}
 $('lang').onchange=changeSelection
 $('pause').onclick=()=>paused?start():stop()
-$('export').onclick=()=>{if(!session)return;const a=el('a','');a.href=URL.createObjectURL(new Blob([Object.entries(session.cache).map(([k,v])=>k+'쪽\n'+v).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download=session.paper.title+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('paper').hidden=true;list()
 $('search').onclick=()=>$('results').showModal()
 $('query').onsubmit=async e=>{
@@ -325,6 +335,7 @@ setupDrive({
  async prepare(){
   if(session)stop()
   await writes
+  await pdf.wait()
   if(editor.dirty()||failed)throw Error('저장하지 못한 변경 사항이 있습니다. 먼저 저장 상태를 확인하세요.')
  },
  busy:value=>{transferring=value},
