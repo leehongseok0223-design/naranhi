@@ -307,3 +307,15 @@ test('only the source-aligned figure caption gets a graph, never repeated mentio
   p.lines.push(line('Figure 1. Duplicate',680))
   assert.equal(figureSlots(p,t,blocks).size,0)
 })
+
+test('Wiley publisher strip and numbered running head stay out of caption and exports',()=>{
+  const title='A STUDY OF LEARNING',notice='10982736, 2005, 2, Downloaded from https://onlinelibrary.wiley.com/doi/10.1002/example by Wiley Online Library. Terms and Conditions'
+  const lines=[line('Figure 1. Results.',640),line(title,60),{...line('195',60),x:510,width:20},{...line(notice,12),vertical:true}]
+  const page={...sheet(lines),number:11,text:['Figure 1. Results.',title+'\t195',notice].join('\n')}
+  const text='그림 1. 연구 결과.\n학습 연구\t195\n다운로드 안내 및 약관'
+  for(const md of [false,true]){
+    assert.equal(exportReading(readingDocument(page,text,layout),md),'그림 1. 연구 결과.')
+    assert.equal(exportReading(readingDocument(page,page.text,layout),md),'Figure 1. Results.')
+  }
+  assert.ok(exportReading(readingDocument(sheet([line('See Wiley Online Library for details.',350)]),'Wiley Online Library를 참고하세요.',layout),true).includes('Wiley'))
+})

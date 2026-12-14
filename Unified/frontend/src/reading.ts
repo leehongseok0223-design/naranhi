@@ -274,6 +274,30 @@ function wrappedTables(page:Page,lines:string[],source:string[]){
 }
 
 export function readingDocument(page:Page,text:string,position:Position):DocumentText {
+  // PDF extraction may append the running head and publisher strip after
+  // the last caption. Remove aligned source/target pairs before table flow.
+  const original=page.text.split(/\r?\n/),translated=text.split(/\r?\n/)
+  const notice=/^\s*(?:\d{7}[\dx],\s*[\d, ]+)?downloaded from\s+https?:\/\/onlinelibrary\.wiley\.com\/.*(?:terms and conditions|Wiley Online Library)/i
+  if(!page.scanned && original.length===translated.length && original.some(l=>notice.test(l)||l.includes('\t'))){
+    const coords=columnPositions(page,original.map(cells),original)
+    const omit=new Set<number>(),removed=new Set<Line>()
+    original.forEach((line,i)=>{
+      const pair=cells(line),p=coords[i]
+      const head=pair.length===2 && pair.some(v=>/^\d{1,5}$/.test(v.trim())) &&
+        pair.some(v=>/^[A-Z][A-Z .,:&’'–-]{5,}$/.test(v.trim()))
+      const edge=p?.length===2 && (p[0].y<page.height*.1 || p[0].y>page.height*.91) &&
+        p[1].end-p[0].x>page.width*.55
+      if(!notice.test(line) && !(head && (edge || (i>0 && notice.test(original[i+1]??'')))))return
+      omit.add(i)
+      p?.forEach(c=>c.runs.forEach(r=>removed.add(r)))
+    })
+    if(omit.size && omit.size<original.length){
+      const keep=(_:unknown,i:number)=>!omit.has(i)
+      page={...page,text:original.filter(keep).join('\n'),lines:page.lines?.filter(l=>!removed.has(l))??[],
+        originalRows:page.originalRows?.filter(keep)}
+      text=translated.filter(keep).join('\n')
+    }
+  }
   text=keywordBreak(page.text,text)
   const lines=text.split(/\r?\n/)
   // Dissertation contents and lists of figures often use tabs or a long
