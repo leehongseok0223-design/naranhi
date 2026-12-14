@@ -294,3 +294,22 @@ func TestReaderPendingTranslation(t *testing.T) {
 	}
 	checkCache(t, a, second, "chatgpt", "새 결과")
 }
+
+func TestCatalogDemoResume(t *testing.T) {
+	testLibrary(t)
+	a := startReader(t)
+	if err := a.InitializeLibrary(); err != nil {
+		t.Fatal(err)
+	}
+	items, err := a.List()
+	if err != nil || len(items) != 1 || items[0].ID != demoID {
+		t.Fatalf("expected one catalog demo, got %v, %v", items, err)
+	}
+	view, err := a.Resume(items[0].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if view.Page.Number != 1 || view.Page.Image == "" || !strings.Contains(view.Page.Text, "Reading Time and Recall") {
+		t.Fatal("opening the catalog demo did not render page one")
+	}
+}
