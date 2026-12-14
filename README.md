@@ -1,44 +1,44 @@
-# 나란히 2.0.2
+# 나란히 2.0.3
 
 **나란히는 PDF 원문과 번역을 한 화면에 펼쳐 놓고 읽는 Windows·Mac용 논문 리더입니다.** 논문을 검색하고, 문장과 그림을 발췌하고, 여러 연구를 비교하며 원고를 쓸 수 있습니다. 첫 실행 때 열리는 예제는 로그인 없이 읽을 수 있습니다. 내 논문을 번역하거나 논문에 관해 질문할 때는 본인의 ChatGPT 또는 Claude 계정을 연결합니다.
 
-| 운영체제 | 통합판 v2.0.2 다운로드 | 압축을 푼 뒤 열 파일 |
+| 운영체제 | 통합판 v2.0.3 다운로드 | 실행할 파일 |
 | --- | --- | --- |
-| Windows 10·11 x64 | [Windows용 ZIP](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.2/Naranhi-Unified-Windows-x64.zip) | `NaranhiUnified.exe` |
-| Apple Silicon Mac · macOS 13 이상 | [Mac용 ZIP](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.2/Naranhi-Unified-Mac.zip) | `NaranhiUnified.app` |
+| Windows 10·11 x64 | [Windows 설치 EXE](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Windows-x64.exe) | `Naranhi-Unified-Windows-x64.exe` |
+| Apple Silicon Mac · macOS 13 이상 | [Mac용 ZIP](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Mac.zip) | `NaranhiUnified.app` |
 
-[홈페이지와 화면 예시](https://leehongseok0223-design.github.io/naranhi/) · [30초 소개 영상](https://leehongseok0223-design.github.io/naranhi/#video) · [v2.0.2 릴리스와 SHA-256](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.2) · [모든 버전](https://github.com/leehongseok0223-design/naranhi/releases)
+[홈페이지와 화면 예시](https://leehongseok0223-design.github.io/naranhi/) · [30초 소개 영상](https://leehongseok0223-design.github.io/naranhi/#video) · [v2.0.3 릴리스와 SHA-256](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.3) · [모든 버전](https://github.com/leehongseok0223-design/naranhi/releases)
 
 [![나란히 원문과 번역 화면 미리보기. 누르면 30초 소개 영상으로 이동합니다.](media/naranhi-share-v1.jpg)](https://leehongseok0223-design.github.io/naranhi/#video)
 
 [설치](#설치와-파일-확인) · [예제로 시작](#예제로-시작하기) · [내 PDF 번역](#내-pdf-번역하기) · [문헌 분석과 정리](#문헌-분석과-정리) · [개인정보](#외부에-보내는-정보) · [백업과 이전](#백업과-이전) · [문제 해결](#문제-해결)
 
-이미 2.0.x를 사용 중이라면 앱을 종료하고 압축을 푼 새 앱으로 교체하세요. 같은 보관함을 계속 사용합니다. 1.x에서 옮길 때는 [백업과 이전](#백업과-이전)을 먼저 확인하세요.
+이미 2.0.x를 사용 중이라면 앱을 종료하고 Windows에서는 설치 EXE를 실행하고 Mac에서는 ZIP을 풀어 앱을 교체하세요. 같은 보관함을 계속 사용합니다. 1.x에서 옮길 때는 [백업과 이전](#백업과-이전)을 먼저 확인하세요.
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **ZIP 파일**의 SHA-256을 위 릴리스의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 위 릴리스의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 v2.0.2 ZIP을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 v2.0.3 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.zip").Hash -eq '505b770d17c0d3805e09d1cc61d37972c80473bd5b341b23a69c02bab7b7623a'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'de46a65917b5bf8bc3ebc5365350c03cb174bedf9d5d249838bf08e1a44ed169'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' '65cce832dc21b934cfdf29a64fa7431d5c2ff76b32544364cc736d44bf668ed4  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' 'b166451f54d368f7d75b9ccb4ee1cefa76d02ae374e4317747e5eab638cfa44b  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
 
 </details>
 
-- **[Windows 설치](https://leehongseok0223-design.github.io/naranhi/#install)** · ZIP에서 **모두 압축 풀기**를 선택한 뒤 실행 파일을 여세요. Microsoft Edge WebView2 런타임이 필요합니다. 이 버전에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
+- **[Windows 설치](https://leehongseok0223-design.github.io/naranhi/#install)** · 설치 EXE를 실행하고 설치 폴더를 선택하세요. Microsoft Edge WebView2 런타임이 필요합니다. 이 버전에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
 - **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple 메뉴의 **이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요. ZIP을 풀어 앱을 응용 프로그램 폴더로 옮기세요. 이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. 출처를 확인하고 신뢰하는 경우에만 [Apple 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
 
 ## 예제로 시작하기
@@ -72,7 +72,7 @@
 
 ## 문헌 분석과 정리
 
-**2.0.2의 새 기능**은 문헌 분석, 초록 비교·분류, 채팅을 통한 폴더 정리입니다. 원본 양식에서 그림 영역 밖의 잘린 글자와 수식이 본문에 겹치는 현상도 줄였습니다.
+**2.0.3의 새 기능**은 문헌 분석, 초록 비교·분류, 채팅을 통한 폴더 정리입니다. 원본 양식에서 그림 영역 밖의 잘린 글자와 수식이 본문에 겹치는 현상도 줄였습니다.
 
 ### 논문 한 편에서 근거 찾기
 
@@ -121,7 +121,7 @@
 
 **새 버전 알림**은 기본으로 켜져 있습니다. 앱을 열 때와 실행 중 하루 한 번 GitHub에서 운영체제에 맞는 정식 릴리스를 확인합니다. 이 요청에 논문과 메모는 포함되지 않습니다. 앱을 종료하거나 개인정보 보호 모드를 켜면 확인을 중단합니다.
 
-직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요. 설치 시점은 직접 정합니다. [최신 정식 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/latest)에서 변경 사항과 운영체제별 파일을 확인할 수 있습니다. 이름에 `Unified`가 없는 같은 버전의 ZIP은 구버전 알림과 호환되도록 제공하는 동일한 파일입니다. 운영체제에 맞는 ZIP 하나만 받으세요.
+직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요. 설치 시점은 직접 정합니다. [최신 정식 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/latest)에서 변경 사항과 운영체제별 파일을 확인할 수 있습니다. 이름에 `Unified`가 없는 같은 버전의 ZIP은 구버전 알림과 호환되도록 제공하는 동일한 파일입니다. 운영체제에 맞는 파일 하나만 받으세요.
 
 ## 문제 해결
 
@@ -131,6 +131,8 @@
 | 글꼴을 바꿔도 비슷하거나 크기가 그대로입니다. | **설정 → 글씨체**에서 기기에 설치된 글꼴을 선택하세요. 없는 글꼴은 기본 글꼴로 대체됩니다. 글자 크기는 **텍스트** 보기에서 조절하며, **원본 양식**은 문단 길이에 맞춰 자동으로 조절합니다. |
 | 스캔 문서에서 글자가 겹치거나 표가 어긋납니다. | 원문은 **원본 양식**, 번역은 **텍스트**로 두고 대조하세요. 스캔 문자 인식과 복잡한 도표·수식에는 오류가 생길 수 있습니다. |
 | 보관함에서 원문을 열 수 없습니다. | 원본과 이전 보관함이 기존 위치에 있는지 확인하세요. 동기화 폴더를 사용한다면 파일이 기기에도 저장되어 있는지 확인하세요. |
+
+**설정 → 버그 신고**에서 앱 버전이 들어간 양식을 엽니다. GitHub에 로그인하고 직접 제출해야 공개됩니다. 문서 내용, 파일 경로, 로그는 자동 첨부되지 않습니다.
 
 [문의와 문제 신고](https://github.com/leehongseok0223-design/naranhi/issues)에는 운영체제, 앱 버전, 재현 순서와 예상 결과를 적어 주세요. 공개 이슈에 개인 정보, 계정 정보, 비공개 논문을 올리지 마세요.
 
@@ -146,9 +148,9 @@
 | [windows/](windows/) · [설치 마법사](windows/installer/README.md) | 기존 Windows 1.15 소스와 설치 파일 제작 방법 |
 | [store/](store/) · [워크플로](.github/workflows/) | 기존 Windows판 MSIX 패키징, 테스트·빌드 및 코드 분석 |
 
-GitHub Pages는 `main` 브랜치의 루트에서 홈페이지를 게시합니다. 앱 ZIP과 검증용 해시 파일은 GitHub Releases에서 제공합니다. 홈페이지나 README를 수정해도 앱 파일은 바뀌지 않습니다.
+GitHub Pages는 `main` 브랜치의 루트에서 홈페이지를 게시합니다. 설치 EXE와 ZIP, 검증용 해시 파일은 GitHub Releases에서 제공합니다. 홈페이지나 README를 수정해도 앱 파일은 바뀌지 않습니다.
 
-통합판은 상단의 운영체제별 ZIP으로 설치하세요. 이 공개 저장소의 `windows/`를 빌드하면 기존 Windows 1.15 앱이 만들어집니다. [기존 1.15 배포 파일](https://github.com/leehongseok0223-design/naranhi/releases/tag/v1.15)과 [1.15 사용 안내](https://github.com/leehongseok0223-design/naranhi/blob/a3ed2da53a99ff2f4d7c3788cdd9c391ba441cce/README.md)도 볼 수 있습니다.
+통합판은 상단의 운영체제별 파일로 설치하세요. 이 공개 저장소의 `windows/`를 빌드하면 기존 Windows 1.15 앱이 만들어집니다. [기존 1.15 배포 파일](https://github.com/leehongseok0223-design/naranhi/releases/tag/v1.15)과 [1.15 사용 안내](https://github.com/leehongseok0223-design/naranhi/blob/a3ed2da53a99ff2f4d7c3788cdd9c391ba441cce/README.md)도 볼 수 있습니다.
 
 [Windows reader 워크플로](.github/workflows/windows.yml)는 기존 Windows판 `Naranhi.exe`를 만듭니다. Windows x64에서 Go와 Node.js를 준비하고 저장소 루트에서 아래 명령을 실행하세요.
 

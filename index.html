@@ -241,7 +241,7 @@
         </svg>
         나란히
       </span>
-      <small>2.0.2</small>
+      <small>2.0.3</small>
     </div>
     <nav aria-label="페이지 안내">
       <a href="#video">소개 영상</a>
@@ -256,11 +256,11 @@
       <h1 id="headline">원문과 번역을 <span class="accent">나란히<svg aria-hidden="true" viewBox="0 0 222 15" preserveAspectRatio="none"><path d="M2 9Q92 -4 219 4L215 10Q104 6 5 15Z" fill="#f6d774"/></svg></span></h1>
       <p class="intro">이미 구독 중인 ChatGPT나 Claude로 논문을 번역하세요.<br>원문 옆에서 번역을 읽고, 필요한 그림과 문장을 메모와 함께 모으세요.</p>
       <div class="choices">
-      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.2/Naranhi-Unified-Windows-x64.zip" aria-describedby="requirements">
+      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements">
         <svg width="19" height="19" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 0h8.5v8.5H0zm10.5 0H19v8.5h-8.5zM0 10.5h8.5V19H0zm10.5 0H19V19h-8.5z"/></svg>
-        Windows용 다운로드
+        Windows 설치 EXE 다운로드
       </a>
-      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.2/Naranhi-Unified-Mac.zip" download="Naranhi-Unified-Mac.zip" aria-describedby="requirements">
+      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Mac.zip" download="Naranhi-Unified-Mac.zip" aria-describedby="requirements">
         <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none">
           <path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
         </svg>
@@ -379,11 +379,11 @@
       <section class="chapter" id="install" aria-labelledby="install-heading">
         <h2 id="install-heading">Windows 설치</h2>
         <ol class="steps">
-          <li><h3>압축 풀기</h3><p>Windows 10·11 x64 PC에서 Naranhi-Unified-Windows-x64.zip을 내려받고 ‘모두 압축 풀기’를 선택하세요.</p></li>
-          <li><h3>NaranhiUnified.exe 실행</h3><p>Microsoft Edge WebView2 런타임이 필요합니다. 처음에는 가상 논문 3쪽과 번역이 함께 열립니다. 구독을 연결하기 전에도 예제를 읽을 수 있습니다.</p>
+          <li><h3>설치 파일 실행</h3><p>Windows 10·11 x64 PC에서 Naranhi-Unified-Windows-x64.exe를 내려받아 실행하고 설치 폴더를 선택하세요.</p></li>
+          <li><h3>설치한 나란히 열기</h3><p>Microsoft Edge WebView2 런타임이 필요합니다. 처음에는 가상 논문 3쪽과 번역이 함께 열립니다. 구독을 연결하기 전에도 예제를 읽을 수 있습니다.</p>
           <details open><summary>Windows 보안 경고가 뜰 때</summary>
-          <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 ZIP의 SHA-256을 비교합니다.</p>
-          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.zip").Hash -eq '505b770d17c0d3805e09d1cc61d37972c80473bd5b341b23a69c02bab7b7623a'</pre>
+          <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 설치 EXE의 SHA-256을 비교합니다.</p>
+          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'de46a65917b5bf8bc3ebc5365350c03cb174bedf9d5d249838bf08e1a44ed169'</pre>
           <p><b>True</b>는 배포 파일과 일치한다는 뜻입니다. 파일이 다르거나 악성 코드 경고가 뜨면 실행하지 마세요. 보안 기능은 켜 두세요. 조직에서 실행을 제한한 경우 관리자에게 문의하세요.</p></details></li>
           <li><h3>내 논문 준비</h3><p>새 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p></li>
         </ol>
@@ -397,10 +397,10 @@
           </li>
           <li>
             <h3>나란히 설치</h3>
-            <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 NaranhiUnified.app을 응용 프로그램 폴더로 옮기세요.</p><p>이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.2">릴리스의 SHA-256</a>과 내려받은 파일을 대조하세요. 출처를 신뢰하는 경우에만 <a href="https://support.apple.com/ko-kr/102445">Apple의 실행 안내</a>를 확인하세요.</p>
+            <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 NaranhiUnified.app을 응용 프로그램 폴더로 옮기세요.</p><p>이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.3">릴리스의 SHA-256</a>과 내려받은 파일을 대조하세요. 출처를 신뢰하는 경우에만 <a href="https://support.apple.com/ko-kr/102445">Apple의 실행 안내</a>를 확인하세요.</p>
             <details open><summary>Mac 보안 경고가 뜰 때</summary>
-            <p>터미널에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 2.0.2 ZIP의 SHA-256을 확인합니다. 보안 설정은 바뀌지 않습니다.</p>
-            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '65cce832dc21b934cfdf29a64fa7431d5c2ff76b32544364cc736d44bf668ed4  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre>
+            <p>터미널에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 2.0.3 ZIP의 SHA-256을 확인합니다. 보안 설정은 바뀌지 않습니다.</p>
+            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' 'b166451f54d368f7d75b9ccb4ee1cefa76d02ae374e4317747e5eab638cfa44b  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre>
             <p><b>OK</b>가 표시되면 배포 파일과 일치합니다. 일치 여부만으로 앱의 안전성이 보장되지는 않습니다. 출처를 신뢰하고 개발자 확인 경고가 뜬 경우에만 시스템 설정 → 개인정보 보호 및 보안 → 해당 앱의 ‘그래도 열기’를 선택하세요. 파일이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요.</p></details>
           </li>
           <li>
