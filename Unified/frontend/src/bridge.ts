@@ -10,6 +10,7 @@ export interface Paper {
 export interface Line {
   clipped?: boolean
   vertical?: boolean
+  downward?: boolean
   x: number
   y: number
   width: number

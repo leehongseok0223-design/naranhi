@@ -24,14 +24,20 @@ const app=await build({
         text:'Students attended the lesson.\\nEach group shared its notes.',
         result:'학생들은 수업에 참여했다.\\n각 모둠은 기록을 공유했다.',
         lines:[line('Students attended the lesson.',80,138,220),line('Each group shared its notes.',80,y,220)]
-      }))
+      })),
+      ...[false,true].map(downward=>{
+        const cells=['Design phase','Supported activity','First group prompts','Second group prompts','Possible solutions','Evaluation criteria']
+        return {text:cells.join('\\n'),result:'설계 단계\\n지원 활동\\n첫 질문\\n둘째 질문\\n해결 방안\\n평가 기준',
+          lines:cells.map((s,i)=>({...line(s,50+Math.floor(i/2)*110,60+i%2*240,11),
+            height:158,vertical:true,downward}))}
+      })
     ].map((p,i)=>({...p,width:480,height:640,number:i+1,image,background:image}))
     function App(){
       const [n,show]=useState(1)
       const [formats,setFormats]=useState([false,false])
       const [preview,publish]=useState()
       window.publish=publish
-      const view={paper:{id:'fixture',page:n,pages:3},page:pages[n-1]}
+      const view={paper:{id:'fixture',page:n,pages:pages.length},page:pages[n-1]}
       const region=useRegion(view,'chatgpt',{source:'auto',target:'ko'},false,!formats[0],e=>window.errors.push(String(e)))
       return <MarkProvider view={view} translationKey="fixture">
         <div className="app">
@@ -234,6 +240,7 @@ try{
   await check(0)
   await readonly('complete')
   assert.deepEqual(await right.locator('.tr-block').allTextContents(),lines)
+
   const positions=await tab.locator('.pane .scroll').evaluateAll(ns=>ns.map(n=>n.scrollTop/(n.scrollHeight-n.clientHeight)))
   near(positions,[.5,.5],.01,'reading position after fit')
   await publish(lines[0])
@@ -247,7 +254,15 @@ try{
   assert.equal(await right.locator('[aria-label="이 쪽 텍스트 복사"]').count(),1)
   await right.getByText('원본 양식',{exact:true}).click()
   assert.deepEqual(await right.locator('.tr-block').allTextContents(),lines)
-  assert.deepEqual([...failures,...await tab.evaluate(()=>window.errors)],[])
+  for(const [n,turn] of [[4,90],[5,270]]){
+    await tab.click('#p'+n)
+    const cell=right.locator('[data-sideways="'+turn+'"] .tr-block').filter({hasText:'설계 단계'})
+    await cell.waitFor()
+    for(let a=0;a<turn;a+=90)await rotate(right)
+    const box=await cell.boundingBox()
+    assert.ok(box.width>box.height)
+    assert.equal(await right.locator('[data-sideways] .tr-block').count(),6)
+  }  assert.deepEqual([...failures,...await tab.evaluate(()=>window.errors)],[])
   console.log('PASS: both panes, turns, zoom, tables, marks, OCR, PNG pixels, overlap recovery, paragraph previews and page fit')
 }finally{
   await browser.close()

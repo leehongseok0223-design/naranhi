@@ -1,4 +1,6 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react'
+import {readingTurn,uprightGeometry,uprightPage} from './sideways'
+import {rotatedSheet} from './rotation'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Page } from './bridge'
 import Translation, {translatedInk} from './Translation'
@@ -12,7 +14,7 @@ import { isScannedCover } from './cover'
 declare const __EXAMPLE_HASH__: string
 
 export function TextPage({text,page}:{text:string,page:Page}) {
-  const doc=useMemo(()=>readingDocument(page,text,layout),[page,text])
+  const doc=useMemo(()=>readingDocument(uprightGeometry(page,readingTurn(page)),text,layout),[page,text])
   const summary=doc.title && doc.author && doc.info.length>=3 && doc.blocks.length &&
     doc.blocks.every(b=>b.kind==='body'||b.kind==='keywords')
   return <article className="reading doc-reading">
@@ -109,6 +111,25 @@ function Rows({items,page,sample,children}:{
   </div>
 }
 
+function Sideways({page,text,turn,onConflict}:{page:Page,text:string,turn:number,onConflict?:()=>void}){
+  const [ready,setReady]=useState<{source:Page,view:Page}|null>(null)
+  useEffect(()=>{
+    let current=true
+    uprightPage(page,turn).then(view=>{
+      if(current)setReady({source:page,view})
+    }).catch(()=>{if(current)onConflict?.()})
+    return ()=>{current=false}
+  },[page,turn])
+  if(ready?.source!==page)return <ScanText page={page} text={text}/>
+  // Transform back inside the original sheet so marks, rotation and linked
+  // scrolling all keep their original PDF coordinates.
+  const view=ready.view
+  return <div data-sideways={turn} style={{...rotatedSheet(360-turn,view.width,view.height).sheet,
+    position:'absolute',transformOrigin:'0 0',containerType:'inline-size'}}>
+    <Translation page={view} text={text} onConflict={onConflict}/>
+  </div>
+}
+
 export default function Document({page,text,id,korean=true,placement,onConflict}:{
   page:Page,text:string,id:string,korean?:boolean,placement?:Placement|null,onConflict?:()=>void
 }) {
@@ -117,6 +138,8 @@ export default function Document({page,text,id,korean=true,placement,onConflict}
   if(cover)return <img className="scan" data-cover="true" alt="원본 표지" draggable={false} src={page.image}/>
   // The PDF exporter renders Document directly, without the reader toolbar.
   if(needsCleanText(page))return <ScanText page={page} text={text}/>
+  const turn=readingTurn(page)
+  if(turn)return <Sideways page={page} text={text} turn={turn} onConflict={onConflict}/>
   if(!page.lines?.length && text.trim())return <ScanPage key={id+'/'+page.number+'/'+text} page={page} text={text} id={id} placement={placement}/>
   const normal=<Translation page={page} text={text} onConflict={onConflict}/>
   if(!items) return normal

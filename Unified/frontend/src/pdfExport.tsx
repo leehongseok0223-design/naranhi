@@ -7,6 +7,7 @@ import Document from './Document'
 import {scanLayout,ScanText} from './Scan'
 import {needsReflow} from './fit'
 import { isScannedCover } from './cover'
+import {readingTurn,uprightPage} from './sideways'
 
 // Print the same page tree used by the reader, without browser chrome,
 // remote fonts, hidden fallbacks, marks, or the original text underneath.
@@ -107,7 +108,8 @@ export async function translatedPDF(id:string, entries:[number,string][], korean
     const doc=createPDF(id==='demo'?'0'.repeat(64):id)
     for(const [i,[n,text]] of entries.entries()){
       progress(i+1)
-      const page=await reader.Preview(id,n)
+      const source=await reader.Preview(id,n)
+      const page=await uprightPage(source,readingTurn(source))
       host.style.width=Math.min(page.width*2,1900)+'px'
       host.style.aspectRatio=page.width+'/'+page.height
       const placement=page.lines?.length || isScannedCover(page,text)?undefined:await scanLayout(id,n,text)

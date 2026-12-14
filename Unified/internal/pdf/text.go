@@ -141,6 +141,7 @@ func (out *Page) collect(chars []*responses.GetPageTextStructuredChar, position 
 				sin, cos := math.Sincos(c.Angle)
 				x, y := position(cos, sin)
 				glyph.Vertical = math.Abs(y-oy) > math.Abs(x-ox)
+				glyph.Downward = glyph.Vertical && y > oy
 			}
 			glyph.style(c.FontInformation)
 			glyph.Color = colorAt(i)
@@ -148,12 +149,15 @@ func (out *Page) collect(chars []*responses.GetPageTextStructuredChar, position 
 			changed := missing != previousMissing || run.Color != glyph.Color || run.Bold != glyph.Bold || run.Italic != glyph.Italic || math.Abs(run.Size-glyph.Size) > .05*em
 			if end == 0 {
 				run = glyph
-			} else if breakLine || gutter || changed {
+			} else if breakLine || gutter || changed || run.Vertical != glyph.Vertical {
 				run.Text = text.String()[start:end]
 				out.Lines = append(out.Lines, run)
 				start = text.Len()
 				run = glyph
 			} else {
+				if glyph.Vertical && math.Abs(glyph.Y-prev.Y) > .15*em {
+					run.Downward = glyph.Y > prev.Y
+				}
 				right = max(right, run.X+run.Width)
 				bottom = max(bottom, run.Y+run.Height)
 				run.X = min(left, run.X)

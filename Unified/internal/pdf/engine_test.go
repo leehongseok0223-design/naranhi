@@ -457,6 +457,9 @@ BT /F3 6 Tf 1 0 0 1 104 58 Tm (row) Tj ET`)
 			if l.Vertical != want {
 				t.Errorf("rotation %d, expected vertical=%v: %+v", rotation, want, l)
 			}
+			if l.Text == "std" && want && l.Downward != (rotation == 180) {
+				t.Errorf("rotation %d, wrong vertical direction: %+v", rotation, l)
+			}
 		}
 	}
 }

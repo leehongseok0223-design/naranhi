@@ -44,6 +44,7 @@ type Page struct {
 // of the cropped, rotated page. A font change or a table gutter may split a row.
 type Line struct {
 	Vertical bool    `json:"vertical,omitempty"`
+	Downward bool    `json:"downward,omitempty"`
 	Clipped  bool    `json:"clipped,omitempty"`
 	Color    string  `json:"color"`
 	Text     string  `json:"text"`

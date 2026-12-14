@@ -82,7 +82,7 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
     const check=()=>{
       // Fit the text in each cell with a shared baseline and no clipping.
       // Measure all boxes before changing any of them to avoid layout thrash.
-      const sideways=pageAngle(el)%180!==0
+      const sideways=(pageAngle(el)%180!==0)!==!!el.closest('[data-sideways]')
       const scale=el.getBoundingClientRect()[sideways?'height':'width']/page.width
       const height=(p:HTMLElement)=>p.getBoundingClientRect()[sideways?'width':'height']
       if(!scale)return
