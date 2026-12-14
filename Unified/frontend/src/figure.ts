@@ -1,6 +1,6 @@
 import type { Page } from './bridge'
 
-const label=/^\s*(?:fig(?:ure)?\.?|그림)\s*(\d+[a-z]?)(?=\s*[.:：]|$)/i
+const label=/^\s*(?:fig(?:ure)?\.?|그림)\s*(\d+[a-z]?)(?=\s*[.:：](?!\d)|$)/i
 
 // Use the original raster only in a clear gap above a matching caption.
 export function figureArea(page:Page,caption:string){
@@ -21,4 +21,35 @@ export function figureArea(page:Page,caption:string){
   }
   const height=line.y-em*.35-y
   if(height>=em*6 && height>page.height*.065)return {x,y,width:end-x,height}
+}
+
+// Resolve a caption once per page, before rendering either reading pane.
+// Ambiguous captions must never result in a repeated or misplaced image.
+export function figureSlots(page:Page,text:string,blocks:{kind:string,text?:string}[]){
+  const slots=new Set<number>()
+  const candidates=new Map<string,number[]>()
+  blocks.forEach((block,i)=>{
+    const id=block.kind==='caption' && label.exec(block.text??'')?.[1]?.toLowerCase()
+    if(id)candidates.set(id,[...candidates.get(id)??[],i])
+  })
+  const source=page.text.split(/\r?\n/),target=text.split(/\r?\n/)
+  const compact=(s:string)=>s.replace(/\s/g,'')
+  const used:NonNullable<ReturnType<typeof figureArea>>[]=[]
+  for(const [id,indices] of candidates){
+    const matches=source.flatMap((s,i)=>label.exec(s)?.[1]?.toLowerCase()===id?[i]:[])
+    if(matches.length>1)continue
+    let selected=indices
+    if(matches.length===1 && source.length===target.length){
+      const expected=compact(target[matches[0]])
+      if(!expected)continue
+      selected=indices.filter(i=>compact(blocks[i].text!).startsWith(expected))
+    }
+    if(selected.length!==1)continue
+    const area=figureArea(page,blocks[selected[0]].text!)
+    if(!area || used.some(r=>Math.min(r.x+r.width,area.x+area.width)>Math.max(r.x,area.x) &&
+      Math.min(r.y+r.height,area.y+area.height)>Math.max(r.y,area.y)))continue
+    used.push(area)
+    slots.add(selected[0])
+  }
+  return slots
 }

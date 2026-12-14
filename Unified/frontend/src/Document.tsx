@@ -1,4 +1,4 @@
-import {figureArea} from './figure'
+import {figureArea,figureSlots} from './figure'
 import { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react'
 import {readingTurn,uprightGeometry,uprightPage} from './sideways'
 import {rotatedSheet} from './rotation'
@@ -52,6 +52,7 @@ function Figure({page,caption}:{page:Page,caption:string}){
 
 export function TextPage({text,page}:{text:string,page:Page}) {
   const doc=useMemo(()=>readingDocument(uprightGeometry(page,readingTurn(page)),text,layout),[page,text])
+  const figures=useMemo(()=>figureSlots(page,text,doc.blocks),[page,text,doc])
   const summary=doc.title && doc.author && doc.info.length>=3 && doc.blocks.length &&
     doc.blocks.every(b=>b.kind==='body'||b.kind==='keywords')
   return <article className="reading doc-reading">
@@ -73,7 +74,7 @@ export function TextPage({text,page}:{text:string,page:Page}) {
       if(b.kind==='contents')return <p className="doc-contents" key={i}>
         <span>{b.text}</span><i aria-hidden="true"/><span>{b.number}</span>
       </p>
-      if(b.kind==='caption' && figureArea(page,b.text))return <Figure key={i} page={page} caption={b.text}/>
+      if(b.kind==='caption' && figures.has(i))return <Figure key={i} page={page} caption={b.text}/>
       const list=/^\s*(?:\d+[.)]|[•▪])\s+/.test(b.text)
       return <p className={'doc-'+b.kind+(list?' doc-item':'')} key={i}>{b.text}</p>
     })}

@@ -274,7 +274,7 @@ test('Two columns after a mid-page bibliography resume in reading order',()=>{
   ])
 })
 
-import {figureArea} from '../src/figure.ts'
+import {figureArea,figureSlots} from '../src/figure.ts'
 test('figure uses clear space above its own caption only',()=>{
   const p={...sheet([line('Some text',100),line('Figure 1. Test',420)]),image:'data:'}
   const area=figureArea(p,'그림 1. 결과')
@@ -293,4 +293,17 @@ test('captioned table keeps continuation lines in cells and escapes pipes',()=>{
   const d=readingDocument(p,'표 1\n안내 문항\n단계\t활동\t질문\n문제\t안내\n생성\n무엇이\n필요한가?\n설계\t평가\tA|B',layout)
   assert.deepEqual(d.blocks[1].rows,[['단계','활동','질문'],['문제','안내 생성','무엇이 필요한가?'],['설계','평가','A|B']])
   assert.ok(exportReading(d,true).includes('| --- | --- | --- |\n| 문제 | 안내 생성 | 무엇이 필요한가? |\n| 설계 | 평가 | A\\|B |'))
+})
+
+test('only the source-aligned figure caption gets a graph, never repeated mentions',()=>{
+  const p={...sheet([line('Figure 1 shows results.',100),line('Figure 1. Results',420)]),image:'data:'}
+  const blocks=['그림 1. 본문 언급','그림 1에서 볼 수 있다.','그림 1. 결과'].map(text=>({kind:'caption',text}))
+  const t='그림 1. 본문 언급\n그림 1. 결과'
+  assert.deepEqual([...figureSlots(p,t,blocks)],[2])
+  assert.equal(figureSlots(p,t,[...blocks,blocks[2]]).size,0)
+  assert.equal(figureSlots(p,t+'\nmore',blocks).size,0)
+  assert.equal(figureSlots(p,t,[blocks[1]]).size,0)
+  assert.equal(figureSlots(p,t,[blocks[0]]).size,0)
+  p.lines.push(line('Figure 1. Duplicate',680))
+  assert.equal(figureSlots(p,t,blocks).size,0)
 })
