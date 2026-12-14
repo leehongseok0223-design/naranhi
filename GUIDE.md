@@ -4,15 +4,15 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.24) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.25) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.24 · Mac 2.0.11 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.25 · Mac 2.0.11 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'undefined'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '13a77a82c95c8649860e36c199c83e7dbf8386f6e539b2a00db67b679a5b0025'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
@@ -62,6 +62,12 @@
 통합판의 **텍스트** 보기에서는 원본 그림 영역을 구분할 수 있으면 그림 설명 바로 위에 표시합니다. 그림 안의 글자는 원문으로 유지됩니다. 텍스트 보기와 Markdown·TXT 저장에서는 식별된 Wiley 다운로드 안내와 쪽 번호가 붙은 머리말을 제외합니다. 기존 번역도 다시 열면 적용됩니다. 행과 열을 인식한 표는 **번역 저장 → Markdown**에서도 표로 저장됩니다. 그림이 빠지거나 셀 경계가 모호하면 원본 양식에서 대조하세요.
 
 왼쪽과 오른쪽에서 보기 방식을 따로 고를 수 있습니다. 표와 그림의 위치를 비교할 때는 양쪽을 **원본 양식**으로 두세요. 긴 문단을 편하게 읽으려면 원문은 그대로 두고 번역 쪽만 **텍스트**로 바꾸세요. **설정 → 글씨체**에서 번역 글꼴과 텍스트 보기의 글자 크기를 조절할 수 있습니다.
+
+**Windows 2.0.25에서 스캔 논문 읽기**
+
+영문 PDF에서 단어가 깨지고 대체 문자가 반복되면 내장 OCR로 다시 읽습니다. 인식된 영단어가 늘어난 경우에만 새 결과를 사용합니다. 이미 번역한 쪽에 잘못된 문장이 남아 있으면 원문을 확인한 뒤 해당 쪽을 다시 번역하세요. OCR은 기기 안에서 실행하며 번역은 선택한 서비스로 요청합니다.
+
+**원본 양식**에서 두 쪽의 번역을 함께 열면 여백에 따라 다음 단이나 쪽의 첫 문장을 이어 줍니다. 공간이 좁으면 일부 어절만 이동하거나 기존 위치를 유지합니다. 저장 PDF에도 적용됩니다. 스캔된 참고문헌 주와 참고문헌은 제목과 연도 단서가 충분하면 원래 인쇄된 모습으로 남습니다.
 
 스캔한 논문에서 단어가 잘리거나 문장이 표처럼 보이면 원문 쪽의 **영역 번역 및 문자 인식 → 이 쪽 전체 OCR**을 눌러 기기에서 글자를 다시 인식하세요. 두 단으로 된 논문은 **영역 드래그**로 한 단씩 선택해도 됩니다. 인식 결과를 원문과 대조하고, 외부 전송이 가능한 경우에만 **이 영역 번역**을 누르세요.
 
@@ -130,7 +136,7 @@
 
 직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.24 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.24/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.25 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.25/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. 설치 위치나 검증값을 확인할 수 없는 환경과 Mac에서는 배포 페이지에서 직접 설치합니다.
 
@@ -182,6 +188,8 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 ## Windows 학술 스킬
 
-설정 → 스킬에서 28개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문 또는 보관함 채팅에서 `/`나 `$`를 입력해 최대 세 개를 선택하세요. 예를 들어 `/peer-review 이 연구의 설계를 검토해 줘`라고 입력합니다.
+Windows에서 **설정 → 스킬**을 열고 `paper-`로 검색하세요. 새 지침은 다단 본문, 쪽 경계, 단별 여백, 여러 줄 제목, 그래프와 설명, 참고문헌 원문, 손상된 문자층의 7가지입니다. 기본값은 스스로 쓰기입니다. 스위치는 AI에 전달하는 지침을 제어합니다. 화면 배치와 문자 인식은 앱에서 별도로 동작합니다.
 
-[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.24/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
+설정 → 스킬에서 35개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문 또는 보관함 채팅에서 `/`나 `$`를 입력해 최대 세 개를 선택하세요. 예를 들어 `/peer-review 이 연구의 설계를 검토해 줘`라고 입력합니다.
+
+[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.25/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
