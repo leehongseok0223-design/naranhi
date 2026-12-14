@@ -28,4 +28,4 @@ SignPath Foundation에 무료 서명을 신청했습니다. 현재 배포 중인
 - Committer, reviewer and signing approver: [leehongseok0223-design](https://github.com/leehongseok0223-design). External changes require review. Signing requires manual approval.
 - [Privacy policy](https://leehongseok0223-design.github.io/naranhi/privacy.html)
 
-기본 빌드는 서명을 요청하지 않습니다. 승인 후 GitHub Actions에서 main의 수동 빌드에 sign을 선택합니다. SignPath에 app과 setup 구성을 각각 만들고 제품명과 버전을 제한합니다. GitHub 비밀값 SIGNPATH_API_TOKEN과 변수 SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT, SIGNPATH_POLICY, SIGNPATH_CERT_SHA256(인증서 SHA-256, 구분자 제외)이 필요합니다. 앱을 서명한 뒤 설치 파일을 만들고 다시 서명합니다. 타임스탬프나 서명 검증에 실패하면 중단합니다.
+기본 빌드는 서명을 요청하지 않습니다. 승인 후 [서명용 워크플로 예시](installer/signpath.yml.template)의 고정된 SignPath 작업을 검토하고 저장소 허용 정책에 맞춰 별도로 활성화해야 합니다. 활성화한 다음 GitHub Actions에서 main의 수동 빌드에 sign을 선택합니다. SignPath에 app과 setup 구성을 각각 만들고 제품명과 버전을 제한합니다. GitHub 비밀값 SIGNPATH_API_TOKEN과 변수 SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT, SIGNPATH_POLICY, SIGNPATH_CERT_SHA256(인증서 SHA-256, 구분자 제외)이 필요합니다. 앱을 서명한 뒤 설치 파일을 만들고 다시 서명합니다. 타임스탬프나 서명 검증에 실패하면 중단합니다.
