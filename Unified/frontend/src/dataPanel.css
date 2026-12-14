@@ -1,0 +1,15 @@
+.storage-panel .row { flex-wrap:wrap; gap:7px }
+.storage-panel svg { color:var(--pine) }
+.storage-panel fieldset { border:0; padding:0; margin:0; min-width:0 }
+.storage-panel section { border-top:1px solid var(--line); padding:14px 0 0; margin-top:14px; font-size:13.5px }
+.storage-panel p { overflow-wrap:anywhere; color:var(--pine); font-size:12.5px; margin:5px 0 }
+.storage-panel section small { color:var(--sub); display:block; line-height:1.65; margin:8px 0; font-size:12.5px }
+.storage-panel section strong { color:var(--pine) }
+.storage-panel section button { font-size:12.5px; padding:0 10px; height:30px }
+.storage-panel section button[aria-pressed=true] {background:var(--tint);color:var(--pine)}
+.storage-panel input[type=checkbox] { width:17px; height:17px; accent-color:var(--pine) }
+.storage-panel form { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+.storage-panel form input { flex:1; min-width:130px; max-width:48% }
+.storage-panel form small { width:100% }
+.storage-panel pre,.storage-status { overflow-wrap:anywhere; white-space:pre-wrap; padding:10px; background:var(--wash); font-size:13px; border-radius:8px }
+.storage-status { position:sticky; bottom:0 }

@@ -1,0 +1,97 @@
+#reader-notes { container-type:inline-size }
+#reader-notes .note-tabs button { padding:0 5px; gap:5px }
+@container (max-width:255px) {
+  #reader-notes .note-tabs button svg { display:none }
+  #reader-notes .aside-head { gap:3px; font-size:13px }
+  .ins-label button[aria-expanded=true] { font-size:0; gap:0 }
+}
+.insights {
+  flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4px 2px 18px;
+  font-size:13px; line-height:1.65; word-break:keep-all; overflow-wrap:anywhere;
+  user-select:text; -webkit-user-select:text;
+}
+.insights [role=alert] { color:#ac3b30; font-size:12px; margin:8px 0 }
+.insights h3 { font-size:13.5px; line-height:1.5; margin:0 }
+.insights small { display:block; font-size:12px; color:var(--sub); line-height:1.5; margin:5px 0 }
+.insights button { height:29px; gap:4px; padding:0 6px; color:var(--pine); font-size:12px }
+.insights svg { width:15px; height:15px }
+.insights button:focus-visible, .insights input:focus-visible { outline-offset:-2px }
+.ins-label,.ins-actions,.ins-busy,.ins-saved,.ins-quote b,.study-info { display:flex; align-items:center; gap:6px }
+.ins-focus { padding:8px 11px 10px; color:#254941; background:var(--wash); border-radius:9px }
+.ins-connect { margin-top:12px }
+.ins-label { font-size:12px; color:var(--pine); font-weight:650; min-height:22px }
+.ins-label button { height:23px; padding:0 1px; font-weight:500 }
+.ins-label button[aria-expanded=true] svg { transform:rotate(180deg) }
+.ins-focus p { margin:4px 0 0; max-height:6.6em; overflow:auto; font-weight:550; white-space:pre-line }
+.ins-empty { text-align:center; color:var(--sub); margin:26px auto 20px; font-size:12px }
+.ins-empty>svg { width:28px; height:28px; color:var(--pine); margin-bottom:7px }
+.ins-empty h3 { color:#223e3d; margin:0 auto 6px }
+.ins-explanation { padding:0 2px 8px }
+.insights .chat-answer { line-height:1.75 }
+.insights .chat-answer strong { color:#183d37 }
+.insights .ins-quote {
+  display:block; width:100%; height:auto; margin:8px 0; padding:7px 10px; white-space:normal; text-align:left;
+  background:var(--wash); color:#405c60; font-size:12px; line-height:1.6; font-weight:400; overflow-wrap:anywhere;
+}
+.ins-quote b { color:var(--pine); margin-bottom:3px }
+.ins-quote b svg:last-child { margin-left:auto }
+.ins-actions { flex-wrap:wrap; gap:4px; margin-top:7px }
+.ins-actions button { background:var(--wash); padding:0 7px }
+.ins-actions button:disabled { opacity:.8 }
+.ins-saved { color:var(--pine); font-size:11.5px; padding:3px }
+.ins-busy { margin:8px 0; color:var(--pine); font-size:12px }
+.ins-busy svg:last-child { width:13px; height:13px }
+.insights .ins-hint { display:flex; gap:5px; align-items:center; margin:0 0 5px; font-size:11.5px }
+.ins-scope { display:flex; gap:12px; border-bottom:1px solid var(--line); margin-top:4px }
+.ins-scope button { min-width:0; padding:0 1px; height:33px; border-radius:0; color:var(--sub); border-bottom:2px solid transparent }
+.ins-scope button[aria-pressed=true] { border-color:var(--pine); color:var(--pine); font-weight:700 }
+.ins-scope span { font-size:11px; font-variant-numeric:tabular-nums }
+.ins-search { padding:9px 0 4px }
+.ins-search .row { gap:5px }
+.ins-search input { flex:1; min-width:0; height:34px; padding:0 9px; border:1px solid var(--line); border-radius:7px }
+.ins-search button.primary { height:34px; padding:0 9px; color:white }
+.ins-filter { position:sticky; top:0; display:flex; gap:2px; padding:3px; border-radius:8px; background:var(--wash); margin:10px 0 2px; box-shadow:0 0 0 5px white }
+.ins-filter button { flex:1; color:#43595d; padding:0 2px; height:25px; font-size:11.5px }
+.ins-filter button[aria-pressed=true] { background:white; color:var(--pine); font-weight:700; box-shadow:0 1px 4px #0001 }
+.ins-comparison { padding:11px; background:var(--wash); border-radius:9px; margin:8px 0 }
+.ins-comparison h3,.study-summary b { color:var(--pine) }
+.ins-comparison button { background:white }
+.study { padding:14px 1px }
+.study+.study { border-top:1px solid var(--line) }
+.study-info { justify-content:space-between; color:var(--sub); font-size:11px; margin-bottom:5px }
+.study-info b { color:var(--pine); font-size:11.5px }
+.study-summary { margin-top:9px }
+.study-summary b { font-size:12px }
+.study-summary .chat-answer,.study-summary .chat-answer p { margin:2px 0 5px }
+.study details { color:#405c60; font-size:12.5px }
+.study summary { color:var(--pine); font-weight:600; cursor:pointer; padding:3px 0 }
+.study blockquote { margin:5px 0 8px; padding:3px 0 3px 9px; border-left:2px solid #78b6ab }
+@container (min-width:540px) {
+  .insights { font-size:15px; width:min(100%,710px); margin:0 auto; padding-top:13px }
+  .insights h3 { font-size:16px }
+}
+.ins-bibliography { display:flex; align-items:center; gap:6px; padding:8px 0; position:sticky; top:0; background:white; z-index:1 }
+.ins-bibliography input { flex:1; width:0; min-width:0; height:32px; padding:0 8px; border:1px solid var(--line); border-radius:7px }
+.insights .ins-lookup { background:var(--wash); font-weight:600; height:32px; white-space:nowrap }
+.ins-coverage { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:5px; padding-bottom:6px }
+.ins-coverage button { color:var(--pine); background:var(--wash); font-size:12px; padding:4px 7px }
+.study h3 b { color:var(--pine) }
+@container (max-width:310px) {
+  .ins-bibliography { flex-wrap:wrap }
+  .ins-bibliography input { flex-basis:100% }
+  .insights .ins-lookup { width:100%; justify-content:center }
+  .ins-scope { gap:9px }
+  .ins-scope button svg { display:none }
+}
+.ins-topic { border-top:1px solid var(--line); padding:12px 0 5px }
+
+.ins-group { padding:0 0 8px; border-bottom:1px solid var(--line) }
+.ins-group label { font-weight:650 }
+.ins-group:has(select) { display:flex; flex-direction:column-reverse }
+.ins-group:has(select) select { margin-top:0 }
+.insights .ins-group:has(select) small { margin:5px 0 0 }
+.ins-group input,.ins-group select { display:block; width:100%; min-width:0; padding:0 8px; height:32px; border-radius:7px; border:1px solid var(--line); margin-top:6px; background:white; color:inherit; font-size:12px }
+.ins-evidence { padding:3px 8px; background:var(--wash); border-radius:7px; margin:6px 0 }
+.ins-group button[aria-pressed=true],.ins-group button[type=submit] { background:var(--pine); color:white }
+.ins-group button[aria-pressed] { white-space:normal; height:auto; min-height:29px; text-align:left; padding:5px 8px }
+.ins-group .ins-presets button { width:100%; justify-content:flex-start; line-height:1.5 }

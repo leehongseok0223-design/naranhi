@@ -1,0 +1,23 @@
+{
+  "name": "naranhi-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "html-to-image": "^1.11.13",
+    "lucide-react": "1.91.0",
+    "markdown-to-jsx": "9.11.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

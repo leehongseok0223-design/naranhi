@@ -1,0 +1,14 @@
+/frontend/node_modules/
+/frontend/dist/
+/frontend/wailsjs/
+/frontend/package.json.md5
+/frontend/public/sample.pdf
+/build/bin/
+/build/windows/icon.ico
+*.syso
+*.exe
+*.db*
+*.test
+.DS_Store
+/NaranhiUnified
+/unified

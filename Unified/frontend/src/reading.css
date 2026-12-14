@@ -1,0 +1,39 @@
+.sheet .doc-reading {
+  font:var(--reader-weight,400) var(--text-size,18px)/1.82 var(--reader-serif);
+  letter-spacing:normal; white-space:normal; overflow-wrap:anywhere;
+  max-width:54em; margin:auto; padding:clamp(18px,6cqw,3.7em);
+  color:var(--reader-ink,#252a2e); user-select:text; -webkit-user-select:text;
+}
+.doc-reading h1 {
+  font:700 1.7em/1.37 var(--reader-serif); color:#152e38;
+  letter-spacing:-.025em; text-wrap:balance; margin:0 0 .45em;
+}
+.doc-reading :is(h2,h3,h4) {
+  font:700 1.2em/1.5 var(--reader-serif); color:#163e3a;
+  margin:1.6em 0 .55em; letter-spacing:-.015em;
+}
+.doc-reading h3 { font-size:1.1em; margin-top:1.35em }
+.doc-reading h4 { font-size:1em; margin-top:1.15em }
+.doc-reading :is(h2,h3,h4):first-child { margin-top:0 }
+.doc-reading p { margin:0 0 1em; text-align:left; text-wrap:pretty; line-break:strict; word-break:keep-all; overflow-wrap:anywhere; orphans:2; widows:2 }
+.sheet .doc-reading .doc-item { padding-left:1.65em; text-indent:-1.65em; margin-bottom:.6em }
+.doc-reading .doc-author { font-size:.94em; line-height:1.55; color:#324b52; margin:0 0 .9em }
+.doc-reading .doc-info {
+  margin:0 0 1.65em; padding:0 0 .8em; border-bottom:1px solid #cfded9;
+  font:400 .8em/1.65 var(--reader-serif); color:#466264;
+}
+.doc-reading .doc-info summary {
+  position:relative; z-index:1; color:var(--pine); font-weight:600;
+  cursor:pointer; width:fit-content; user-select:none; -webkit-user-select:none;
+}
+.doc-reading .doc-info p { margin:.3em 0 0 }
+.doc-reading .doc-keywords { font-size:.91em; color:#305954; white-space:pre-line }
+.doc-reading .doc-caption { font-size:.91em; font-weight:700; margin-top:1.4em }
+.doc-reading .text-table { overflow-x:auto; font-variant-numeric:tabular-nums }
+.doc-reading .text-table td { overflow-wrap:normal }
+.doc-reading .doc-contents { display:flex; align-items:baseline; gap:.5em; margin:0 0 .55em; line-height:1.55 }
+.doc-contents i { flex:1 0 1em; border-bottom:1px dotted #9aacb1 }
+.doc-contents span:last-child { flex:none; font-variant-numeric:tabular-nums; color:#315853 }
+@container (max-width:440px) {
+  .doc-reading h1 { font-size:1.38em }
+}

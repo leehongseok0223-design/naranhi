@@ -1,0 +1,38 @@
+.region-layer { position:absolute; inset:0; z-index:20; cursor:crosshair; user-select:none; -webkit-user-select:none;
+  touch-action:none; overflow:hidden; outline:2px solid #34796cb0; outline-offset:-2px }
+.region-layer>div { position:absolute; border:1px solid #256352; background:#62c4a526; box-shadow:0 0 0 100vmax #0e322839; pointer-events:none }
+.region-layer>span { position:sticky; display:block; width:max-content; max-width:94%; margin:12px auto; top:12px;
+  background:#215f53; color:white; border-radius:9px; padding:8px 14px; pointer-events:none; font:550 12px/1.5 sans-serif }
+dialog.region-dialog { width:min(880px,94vw); max-height:92vh; padding:0; color:#20363e }
+dialog.region-dialog[open]{display:flex; flex-direction:column}
+.region-dialog button {min-width:0}
+.region-dialog .region-title { display:flex; gap:10px; align-items:center; color:var(--pine); padding:15px 21px; border-bottom:1px solid var(--line) }
+.region-dialog h2 { font-size:17px; margin:0; flex:1 }
+.region-title>span { color:var(--sub); font-size:13px }
+.region-content { padding:20px 23px; overflow:auto; background:#fff }
+.region-dialog p { margin:9px 0 0; font-size:12.5px; line-height:1.6; color:#596e74; word-break:keep-all }
+.region-controls { display:flex; align-items:center; gap:9px; flex-wrap:wrap }
+.region-controls button:not(.primary) { background:var(--tint); color:var(--pine) }
+.region-crop { position:relative; overflow:hidden; margin:16px auto; outline:1px solid var(--line) }
+.region-crop img { position:absolute; display:block; max-width:none; max-height:none }
+.region-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.region-columns>div { border:1px solid var(--line); border-radius:10px; min-width:0; display:flex; flex-direction:column }
+.region-label { display:flex; align-items:center; height:40px; padding:0 9px 0 15px; border-bottom:1px solid var(--line); color:var(--pine); justify-content:space-between; font-size:13px }
+.region-text { padding:13px 15px; font:var(--reader-weight,400) 15px/1.72 var(--reader-serif); user-select:text; -webkit-user-select:text;
+  min-height:130px; max-height:34vh; white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto }
+.region-empty { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:15px 24px; gap:10px; flex:1 }
+.region-status { display:flex; gap:7px; align-items:center; padding:11px 13px; margin-top:12px; border-radius:8px; color:#305e55; background:var(--wash); font-size:13px }
+.region-history { border-top:1px solid var(--line); padding-top:14px; margin-top:17px; max-height:200px; overflow:auto }
+.region-history b { font-size:13px; display:block; margin-bottom:7px }
+.region-history button { justify-content:flex-start; width:100%; text-align:left; font-weight:450 }
+.region-history button[aria-pressed=true] { background:var(--wash) }
+.region-history button span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.region-history small { min-width:32px; color:var(--pine); font-weight:700 }
+.region-crop { container-type:inline-size }
+.region-dialog .region-figure-action { display:flex; align-items:center; justify-content:space-between; gap:13px;
+  background:var(--wash); border-radius:10px; margin:12px 0; padding:13px }
+.region-dialog .region-figure-action p { margin:0 }
+.region-figure-labels { position:absolute; inset:0; overflow:hidden; pointer-events:none; user-select:none; -webkit-user-select:none }
+.sheet>.region-figure-labels { visibility:hidden }
+.region-figure-labels>span { position:absolute; display:grid; place-items:center; white-space:nowrap;
+  overflow:hidden; background:white; color:#202729; font-family:var(--reader-serif); line-height:1; font-weight:500 }

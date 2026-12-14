@@ -1,0 +1,27 @@
+.ct-inspector .lc {flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:14px}
+.lc-tabs {display:flex;gap:3px;border-radius:9px;background:var(--wash);padding:3px}
+.lc-tabs button {flex:1;color:var(--dim);height:29px}
+.lc-tabs button[aria-pressed=true] {background:white;color:var(--deep);box-shadow:0 1px 4px #20454021}
+.lc-name {font-size:12px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lc-feed {flex:1;overflow:auto;user-select:text;-webkit-user-select:text;line-height:1.6;overflow-wrap:anywhere}
+.lc-feed p {white-space:pre-wrap}
+.lc-feed article {margin:6px 0 20px}
+.lc-feed article b {display:block;background:#e8f3ef;padding:9px 12px;border-radius:11px}
+.lc-feed article button,.lc-ideas button {display:block;white-space:normal;text-align:left;height:auto;border:1px solid var(--line);border-radius:9px;width:100%;padding:8px 10px;line-height:1.55;margin:7px 0;color:var(--deep);overflow-wrap:anywhere}
+.lc-feed button span {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+.lc-ideas {padding:clamp(4px,4vh,45px) 0 8px}
+.lc-ideas>svg,.lc-ideas>b,.lc-ideas>small {display:block;margin:0 0 8px}
+.lc-ideas>svg {color:var(--pine);width:27px;height:27px}
+.lc .lc-compose {position:relative}
+.lc .lc-compose textarea {padding-right:44px;resize:none}
+.lc-compose button {position:absolute;bottom:7px;right:7px;width:30px;height:30px;padding:0}
+.lc-changes {overflow:auto}
+.lc-changes section {padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.lc-changes section p {color:var(--deep);margin:4px 0}
+.catalog .ct-tab-list {padding-inline:6px;overflow-x:auto}
+.catalog .ct-tab-list button {font-size:12px;min-width:max-content}
+.lc-filed .ct-row {margin:14px 0 9px;color:var(--deep)}
+.lc-feed .lc-filed button {display:flex;align-items:center;gap:7px}
+.lc-filed button small {margin-left:auto;white-space:nowrap}
+.lc-filed svg {flex:none}
+.lc>small strong {color:var(--deep);line-height:1.45}

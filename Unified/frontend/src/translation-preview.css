@@ -1,0 +1,38 @@
+.pane>.tools { white-space:nowrap }
+.pane>.tools>small { min-width:0; overflow:hidden; text-overflow:ellipsis }
+@container (max-width:830px) {
+  .pane>.tools .source-action span { display:none }
+  .pane>.tools .source-action { padding-inline:5px }
+}
+@container (min-width:581px) and (max-width:710px) {
+  .pane>.tools { padding-inline:9px; gap:5px }
+  .pane>.tools .link:not(.large-view) span { display:none }
+}
+@container (max-width:675px) {
+  .pane>.tools .zoom .icon:last-child,
+  .pane>.tools .zoom~.large-view span { display:none }
+}
+@container (max-width:520px) {
+  .pane>.tools .zoom .scale { display:none }
+  .pane>.tools .zoom button { min-width:23px; padding-inline:3px }
+}
+
+/* The preview has no stable coordinates or saved translation to annotate yet. */
+.sheet[data-preview], .sheet[data-preview] * {
+  -webkit-user-select:none;
+  user-select:none;
+}
+.tr-preview p { white-space:pre-wrap; margin-bottom:.7em; overflow-wrap:anywhere; word-break:keep-all }
+.tr-preview::after {
+  content:"";
+  display:block;
+  width:2em;
+  border-bottom:2px dotted var(--pine);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tr-preview p { animation:paragraph-arrival .18s ease-out }
+  @keyframes paragraph-arrival {
+    from { opacity:.35; transform:translateY(.15em) }
+    to { opacity:1; transform:none }
+  }
+}

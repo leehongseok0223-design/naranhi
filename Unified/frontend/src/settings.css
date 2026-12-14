@@ -1,0 +1,87 @@
+.translation-settings-trigger { max-width:155px; padding:0 7px; gap:6px; color:var(--pine) }
+
+dialog.translation-settings { padding:0; width:min(832px,94vw); height:min(710px,92vh); max-width:none; max-height:92vh; border:1px solid #d7e1de;
+  box-shadow:0 20px 75px #152e2a35; color:#20373a; background:white; user-select:none; -webkit-user-select:none }
+dialog.translation-settings[open] { display:flex; flex-direction:column }
+.translation-settings button { min-width:0 }
+.translation-settings :is(.ts-title,.ts-footer,.ts-row,.ts-provider,.ts-languages) { display:flex; align-items:center; gap:10px }
+.translation-settings .ts-title { padding:14px 19px 14px 24px; border-bottom:1px solid var(--line); color:var(--pine) }
+.translation-settings h2 { margin:0; flex:1; font-size:17px; letter-spacing:-.45px }
+.translation-settings .ts-body { padding:15px 24px 18px; overflow:auto }
+.translation-settings .ts-row { justify-content:space-between }
+.translation-settings .ts-row button { padding:0 8px; height:28px; color:var(--pine); font-size:12px }
+.translation-settings p { margin:7px 0 0; color:#596f74; line-height:1.6; font-size:12px; word-break:keep-all }
+.translation-settings .ts-providers { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:9px }
+.translation-settings .ts-provider { border:1px solid var(--line); border-radius:11px; padding:6px; gap:0 }
+.translation-settings .ts-provider.chosen { border-color:#549489; background:#f0f7f5 }
+.translation-settings .ts-choice { flex:1; justify-content:flex-start; gap:10px; height:56px; padding:0 6px; text-align:left; white-space:normal }
+.translation-settings .ts-choice small { display:block; color:var(--sub); font-weight:450; margin-top:3px; font-size:11px }
+.translation-settings .ts-radio { display:flex; align-items:center; justify-content:center; border:1px solid #b7c9c6; width:18px; height:18px; border-radius:50%; background:white }
+.translation-settings .chosen .ts-radio { background:var(--pine); color:white; border-color:transparent }
+.translation-settings .ts-radio svg { width:13px; height:13px }
+.translation-settings .ts-connect { font-size:12px; padding:0 7px; background:var(--tint); color:var(--pine); gap:4px }
+.translation-settings :is(.ts-connect,.ts-row) svg { width:14px; height:14px }
+.translation-settings .ts-languages { padding-top:16px; margin-top:16px; border-top:1px solid var(--line) }
+.translation-settings label { flex:1; font-size:13px; font-weight:650 }
+.translation-settings .ts-languages>svg { margin-top:24px; color:var(--sub) }
+.translation-settings select,.translation-settings textarea,.ts-discipline input { display:block; width:100%; border:1px solid var(--line); padding:8px 10px; margin-top:7px;
+  color:inherit; border-radius:7px; background:#fafcfb; font-family:inherit; font-weight:400; line-height:1.6; font-size:13px }
+.translation-settings textarea { resize:vertical; min-height:65px; max-height:200px; user-select:text; -webkit-user-select:text }
+.translation-settings .ts-glossary { width:100%; justify-content:flex-start; margin:12px 0 0; color:var(--pine); padding:0 5px }
+.translation-settings .ts-glossary span { font-size:12px; font-weight:450 }
+.translation-settings .ts-glossary span:last-child { margin-left:auto }
+.ts-discipline { border-top:1px solid var(--line); margin-top:15px; padding-top:14px }
+.ts-discipline h3 { font-size:14px; margin:0 0 10px }
+.ts-discipline .ts-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.ts-discipline>label { display:block; margin-top:12px }
+.ts-discipline :is(input,select) { height:38px }
+.ts-discipline input { user-select:text; -webkit-user-select:text }
+.ts-discipline small { float:right; font-size:12px; font-weight:400; color:var(--sub) }
+.ts-discipline input[aria-invalid=true] { border-color:#a34426 }
+@media (max-width:710px) {
+  .ts-discipline .ts-fields { grid-template-columns:minmax(0,1fr); gap:10px }
+}
+.translation-settings .ts-book-references { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line); padding-top:14px; margin-top:12px }
+.ts-book-references input { margin:0; width:16px; height:16px; accent-color:var(--pine) }
+.translation-settings .ts-book-references + p { margin:5px 0 0 24px }
+.translation-settings .ts-warning { color:#a34426; margin-top:10px }
+.translation-settings .ts-footer { justify-content:flex-end; padding:12px 22px; border-top:1px solid var(--line) }
+
+
+.ts-layout { display:grid; grid-template-columns:198px minmax(0,1fr); min-height:0; flex:1 }
+.ts-layout nav { background:var(--wash); border-right:1px solid var(--line); padding:16px 10px; overflow:auto }
+.ts-layout nav button { justify-content:flex-start; gap:9px; width:100%; margin-bottom:4px; padding:0 10px; height:39px }
+.ts-layout nav button[aria-pressed=true] { color:var(--pine); background:var(--tint); font-weight:700 }
+.ts-layout nav svg { width:16px; flex:none }
+.ts-layout .storage-panel section:first-child { border-top:none; margin:0; padding:6px 0 0 }
+.ts-layout .storage-panel section + section { margin-top:22px }
+.ts-layout .storage-panel .row + .row,.ts-layout .storage-panel small + .row { margin-top:22px }
+.ts-layout .storage-panel input:not([type=checkbox]),.reading-preferences input:not([type=range]) {
+  color:inherit; background:var(--wash); padding:9px; border:1px solid var(--line); border-radius:7px; width:100%; margin-top:9px }
+.ts-footer small { margin-right:auto; color:var(--sub) }
+.reading-preferences label { display:block; margin-top:22px }
+.reading-preferences output { float:right; color:var(--pine) }
+.reading-preferences input[type=range] { display:block; width:100%; margin:14px 0 20px; accent-color:var(--pine) }
+.reader-tone { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; font-size:13px }
+.reader-tone>div { display:flex; gap:2px; padding:3px; background:var(--wash); border-radius:9px }
+.reader-tone button { min-width:66px; height:30px; background:transparent; color:var(--sub); font-size:13px }
+.reader-tone button[aria-pressed=true] { background:var(--pine); color:white; font-weight:650 }
+.reader-sample { background:white; border:1px solid var(--line); color:var(--reader-ink); font-weight:var(--reader-weight);
+  padding:16px; line-height:1.7; font-family:var(--reader-serif); border-radius:10px }
+.reader-sample b { font-weight:700; color:#163e3a }
+@media (max-width:790px) {
+  .ts-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) }
+  .ts-layout nav { display:flex; padding:6px; border-right:none; border-bottom:1px solid var(--line) }
+  .ts-layout nav button { width:auto; margin:0; padding:0 6px; justify-content:center; flex:auto; gap:5px }
+  .translation-settings .ts-body { padding-inline:16px }
+}
+@media (max-width:630px) {
+  .ts-layout nav svg { display:none }
+  .translation-settings .ts-choice { gap:5px; padding-inline:3px }
+  .translation-settings .ts-choice small { word-break:keep-all }
+  .translation-settings .ts-radio { flex:none }
+}
+.bug-report fieldset,.bug-report label { display:grid; gap:6px; min-width:0; border:0; padding:0 }
+.bug-report fieldset { gap:14px }
+.bug-report textarea,.bug-report input,.bug-report select { min-width:0; padding:8px; color:inherit; background:transparent; border:1px solid #8888; border-radius:6px; font:inherit }
+.bug-report button { justify-self:start }

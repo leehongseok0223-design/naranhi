@@ -1,0 +1,25 @@
+.chat-answer {
+  margin: 10px 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chat-answer :is(p, ul, ol, blockquote, pre, table) { margin: .65em 0 }
+.chat-answer :is(h1,h2,h3,h4,h5,h6) {
+  margin: 1em 0 .35em;
+  font-size: 1.07em;
+  line-height: 1.45;
+  font-weight: 750;
+}
+.chat-answer strong { font-weight: 750 }
+.chat-answer em { font-style: italic }
+.chat-answer :is(ul,ol) { padding-inline-start: 1.55em }
+.chat-answer li + li { margin-top: .38em }
+.chat-answer li::marker { color: var(--pine); font-weight: 650 }
+.chat-answer blockquote { border-left: 3px solid #89bcb1; padding-left: .8em }
+.chat-answer :is(code,pre) { background: var(--wash); border-radius: 4px; white-space: pre-wrap }
+.chat-answer pre { padding: .65em }
+.chat-answer hr { border: 0; border-top: 1px solid var(--line) }
+.chat-answer table { width: 100%; border-collapse: collapse; font-size: .95em }
+.chat-answer :is(th,td) { padding: .3em .45em; border: 1px solid var(--line); text-align: left }
+.chat-answer th { background: var(--wash) }

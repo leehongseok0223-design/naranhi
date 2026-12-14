@@ -1,0 +1,373 @@
+import type { Line, Page } from './bridge'
+import type { Box } from './layout'
+import { keywordBreak, keywordLine, sectionHeading as heading } from './layout.ts'
+
+type Section = {kind:'heading'|'body'|'caption'|'keywords',text:string} | {kind:'table',rows:string[][]} |
+  {kind:'contents',text:string,number:string}
+type DocumentText = {title:string,author:string,info:string[],blocks:Section[]}
+const compact=(s:string)=>s.replace(/[\s\u0000-\u001f]/g,'')
+const caption=/^(?:fig(?:ure)?\.?|table|표|그림)\s*\d+/i
+const tableLabel=/^(?:table|표)\s*\d+/i
+
+export function cells(row:string) {
+  if (row.includes('\t')) return row.split('\t')
+  if (/^\s*\|.*\|\s*$/.test(row)) return row.trim().slice(1,-1).split('|').map(x=>x.trim())
+  return row.trim().split(/ {3,}/)
+}
+
+// Justified prose can have a tab at every word. Check for actual column
+// alignment in the PDF, including cells split into several styled runs.
+function columnPositions(page:Page,rows:string[][],source=page.text.split(/\r?\n/)) {
+  if(!page.lines?.length || page.lines.length>1500)return []
+  if(source.length!==rows.length)return []
+  let cursor=0
+  return source.map((line,i)=>{
+    const cols=cells(line)
+    const positions=cols.map(cell=>{
+      const start=cursor, value=compact(cell)
+      let length=0
+      while(cursor<page.lines.length && length<value.length)length+=compact(page.lines[cursor++].text).length
+      const runs=page.lines.slice(start,cursor)
+      if(!runs.length || compact(runs.map(r=>r.text).join(''))!==value)return
+      const {y,size}=runs.reduce((a,b)=>a.width>b.width?a:b)
+      return {x:Math.min(...runs.map(r=>r.x)),y,size,end:Math.max(...runs.map(r=>r.x+r.width)),runs}
+    })
+    if(cols.length!==rows[i].length)return
+    const first=positions[0]
+    if(first && positions.every((c,j):c is NonNullable<typeof c>=>!!c && Math.abs(c.y-first.y)<first.size*.7 &&
+      (!j || c.x>positions[j-1]!.end)))return positions
+  })
+}
+
+type ReadingRow={source:string,value:string,runs:Line[],preserve:boolean}
+type ColumnLine=ReadingRow & {x:number,end:number,y:number,size:number}
+
+// PDFium may emit L1, R1, L2, R2 as separate lines or a pair of
+// tab-separated cells. Move whole source/translation/run sets together.
+// A missing provider break or an ambiguous cell leaves the page alone.
+function orderedColumns(page:Page,lines:string[]) {
+  if(page.scanned || !page.lines?.length || page.lines.length>1500 || !page.width)return
+  const source=page.text.split(/\r?\n/)
+  const target=lines.map(cells)
+  const positions=columnPositions(page,target,source)
+  if(!positions.length)return
+  const result:ReadingRow[]=[]
+  const left:ColumnLine[]=[],right:ColumnLine[]=[]
+  const w=page.width
+  let start=0,changed=false,interleaved=false,references=false,inTable=false
+  const column=(rows:ColumnLine[])=>rows.filter(r=>r.end-r.x>=w*.27 &&
+    /\p{L}{2}.*\s+\p{L}{2}|[\p{Script=Han}\p{Script=Hangul}]{6}/u.test(r.source)).length>=2 &&
+    rows.every((r,i)=>!i || (r.y-rows[i-1].y>r.size*.55 && r.y-rows[i-1].y<r.size*3))
+  const flush=()=>{
+    if(interleaved && column(left) && column(right) && left.at(-1)!.y>right[0].y && right.at(-1)!.y>left[0].y &&
+       Math.min(...right.map(r=>r.x))-Math.max(...left.map(r=>r.end))>left[0].size*.5){
+      result.splice(start,result.length-start,...left,...right)
+      changed=true
+    }
+    left.length=right.length=0
+    interleaved=false
+    start=result.length
+  }
+  for(const [i,line] of source.entries()){
+    const measured=positions[i],parts=cells(line),preserve=!!page.originalRows?.[i]
+    if(!measured && (line.trim() || lines[i].trim()))return
+    if(measured && target[i].some(c=>!c.trim()))return
+    const row={source:line,value:lines[i],preserve,runs:measured?.flatMap(c=>c.runs)??[]}
+    // The reader marks the exact reference rows, even across several
+    // chapters. Keep the heading heuristic for pages without row metadata.
+    if(page.originalRows?.length!==source.length && parts.some(s=>/^(?:\d+\.?\s+)?(?:references|bibliography|참고\s*문헌)$/i.test(s.trim())))references=true
+    const previous=positions[i-1]
+    if(previous && measured && measured[0].y-previous[0].y>=measured[0].size*3){
+      flush()
+      if(previous.length>1)inTable=false
+    }
+    if(parts.length===1)inTable=tableLabel.test(line.trim())
+    const pair=measured?.map((c,j)=>({...c,source:parts[j],value:target[i][j],preserve}))
+    const eligible=pair && !references && !inTable && !preserve && pair.length<=2 &&
+      !/^\s*\|/.test(line) && !/^\s*\|/.test(lines[i]) &&
+      pair.every(c=>/\p{L}/u.test(c.source) && !caption.test(c.source.trim()) &&
+        c.runs.every(r=>!r.vertical && !r.clipped && Math.abs(r.y-c.y)<c.size*.7) &&
+        (c.x<w*.24 && c.end<=w*.51 || c.x>=w*.49 && c.x<w*.65 && c.end<=w)) &&
+      (pair.length===1 || pair[0].x<w*.24 && pair[1].x>=w*.49)
+    if(!eligible){
+      flush()
+      result.push(row)
+      start=result.length
+      continue
+    }
+    result.push(row)
+    for(const c of pair){
+      if(c.x<w*.24){
+        if(right.length)interleaved=true
+        left.push(c)
+      }else right.push(c)
+    }
+  }
+  flush()
+  if(changed && result.reduce((sum,r)=>sum+r.runs.length,0)===page.lines.length)return result
+}
+
+function findTables(page:Page,lines:string[]) {
+  const rows=lines.map(cells)
+  const tables=new Map<number,string[][]>()
+  const pair=(i:number)=>rows[i].length>1 && rows[i].length<=16 && rows[i+1]?.length===rows[i].length
+  if(!rows.some((_,i)=>pair(i)))return tables
+  const positions=page.scanned?[]:columnPositions(page,rows)
+  const aligned=(i:number)=>{
+    const row=positions[i],next=positions[i+1]
+    if(!row || !next)return false
+    // Both halves of a two-column article can share the same baseline.
+    if(row.length===2 && [...row,...next].every(c=>c && c.end-c.x>page.width*.27))return false
+    return row.every((a,j)=>{
+      const b=next[j]
+      if(!a || !b || b.y<=a.y)return false
+      const em=Math.max(a.size,b.size)
+      return Math.min(Math.abs(a.x-b.x),Math.abs(a.end-b.end),Math.abs(a.x+a.end-b.x-b.end)/2)<em*.75
+    })
+  }
+  const pipe=(i:number)=>/^\s*\|.*\|\s*$/.test(lines[i])
+  const number=(s:string)=>/^[<>≤≥≈]?\s*[+−-]?[\d.,]*\d%?\*{0,3}$/.test(s.trim())
+  const data=(i:number)=>{
+    const row=rows[i],count=row.filter(number).length
+    if(page.scanned)return count>0 && row.slice(1).every(number) && !row.some(c=>/[,;]$/.test(c))
+    if(!count || count>1 || row.length<=3)return count>0
+    const j=row.findIndex(number)
+    return number(rows[i-1][j]) || (pair(i) && number(rows[i+1][j]))
+  }
+  for(let i=0;i<rows.length;i++){
+    const start=i
+    // A translated or scanned page may lack matching geometry. Accept
+    // explicit tables and data rows, never just two equal word counts.
+    const labelled=start>0 && tableLabel.test(lines[start-1].trim())
+    while(pair(i) && (aligned(i) || pipe(i)&&pipe(i+1) || data(i+1) || labelled))i++
+    if(i>start)tables.set(start,rows.slice(start,i+1))
+  }
+  return tables
+}
+
+const words=(s:string)=>s.replace(/[ \t]*\t[ \t]*| {3,}/g,' ')
+
+function prose(blocks:Section[],text:string,bold=false) {
+  const s=text.trim()
+  if(!s)return
+  if(keywordLine.test(s))blocks.push({kind:'keywords',text:s})
+  else if(caption.test(s))blocks.push({kind:'caption',text:s})
+  else if(heading.test(s)||/^(?:(?:table of )?contents|list of (?:figures|tables)|acknowledg[e]?ments|bibliography|chapter\s+(?:\d+|[ivxlcdm]+)|목차|차례|그림 목차|표 목차|제\s*\d+\s*장)$/i.test(s)||(bold && s.length<=145))blocks.push({kind:'heading',text:s})
+  else {
+    // Some PDFs encode an entire column as one paragraph. Only wrap
+    // at complete sentences, never inside a decimal or an inline citation.
+    const limit=/[가-힣]/.test(s)?340:600
+    let start=0
+    if(s.length>limit*1.6){
+      for(const m of s.matchAll(/(?:다\.|[!?。]|[a-z]{3,}\.)[”’"]?\s+(?=[A-Z가-힣“‘])/gu)){
+        const end=m.index!+m[0].length
+        if(end-start>limit && s.length-end>limit*.43){
+          blocks.push({kind:'body',text:s.slice(start,end).trimEnd()})
+          start=end
+        }
+      }
+    }
+    blocks.push({kind:'body',text:s.slice(start)})
+  }
+}
+
+// Keep line-delimited cells and provider paragraphs when a page has no
+// trustworthy correspondence to the original PDF's physical line breaks.
+function flow(lines:string[],doc:DocumentText,tables=new Map<number,string[][]>()) {
+  let paragraph=''
+  const flush=()=>{prose(doc.blocks,paragraph);paragraph=''}
+  for(let i=0;i<lines.length;){
+    const line=words(lines[i]).trim()
+    const table=tables.get(i)
+    if(table){
+      flush()
+      const rows=table.filter(row=>!row.every(c=>/^:?-{2,}:?$/.test(c.trim())))
+      i+=table.length
+      if(rows.length)doc.blocks.push({kind:'table',rows})
+      continue
+    }
+    i++
+    if(/^(?:key\s*words?|index\s*terms|주제어|핵심어|키워드)\s*[:：]?$/i.test(line)){
+      flush()
+      const terms=[line]
+      while(i<lines.length){
+        const term=words(lines[i]).trim()
+        if(!term || term.length>75 || heading.test(term) || tables.has(i) ||
+          /[.!?。]$/.test(term) || /^(?:[•▪]|\d+[.)]\s|(?:fig(?:ure)?\.?|table|표|그림)\s*\d+)/i.test(term))break
+        terms.push(term)
+        i++
+      }
+      doc.blocks.push({kind:'keywords',text:terms.join('\n')})
+      continue
+    }
+    if(!line || heading.test(line) || caption.test(line) || keywordLine.test(line)){
+      flush()
+      prose(doc.blocks,line)
+      continue
+    }
+    if(/^[•▪]|^\d+[.)]\s/.test(line))flush()
+    paragraph+=paragraph && !paragraph.endsWith('-')?' '+line:line
+    if(/[.!?。]["’”)]?$/.test(line))flush()
+  }
+  flush()
+  return doc
+}
+
+type Position=(p:Page,t:string)=>Box[]
+const asPage=(page:Page,rows:ReadingRow[]):Page=>({...page,text:rows.map(r=>r.source).join('\n'),
+  lines:rows.flatMap(r=>r.runs),originalRows:rows.map(r=>r.preserve)})
+
+export function readingDocument(page:Page,text:string,position:Position):DocumentText {
+  text=keywordBreak(page.text,text)
+  const lines=text.split(/\r?\n/)
+  // Dissertation contents and lists of figures often use tabs or a long
+  // series of individual dot glyphs. Keep the page number with its entry.
+  const entry=/^(.+?)\s*(?:[.…·]\s*){4,}(\d{1,5}|[ivxlcdm]{1,10})\s*$/i
+  const source=page.text.split(/\r?\n/)
+  const entries=lines.map((line,i)=>{
+    const m=entry.exec(line)
+    if(m)return {text:words(m[1]).trim(),number:m[2]}
+    const origin=source.length===lines.length && entry.exec(source[i])
+    const target=origin && /^(.+?)\s+(\d{1,5}|[ivxlcdm]{1,10})\s*$/i.exec(line)
+    if(target && target[2]===origin[2])return {text:words(target[1]).trim(),number:target[2]}
+  })
+  const count=entries.filter(Boolean).length
+  if(count>=2 && count*3>=lines.length){
+    const doc:DocumentText={title:'',author:'',info:[],blocks:[]}
+    for(const [i,match] of entries.entries()){
+      if(match)doc.blocks.push({kind:'contents',...match})
+      else prose(doc.blocks,words(lines[i]))
+    }
+    return doc
+  }
+  const rows=orderedColumns(page,lines)
+  const ordered=rows?asPage(page,rows):page
+  const values=rows?rows.map(r=>r.value):lines
+  const tables=findTables(ordered,values)
+  if(!tables.size && !page.scanned && page.lines?.length && page.lines.length<=1500)
+    return positioned(ordered,rows?values.join('\n'):text,position)
+  const doc:DocumentText={title:'',author:'',info:[],blocks:[]}
+  if(!rows)return flow(lines,doc,tables)
+  // A table separates column bands. Keep the surrounding hierarchy
+  // without feeding its rows into paragraph alignment.
+  let start=0
+  const append=(end:number)=>{
+    if(end<=start)return
+    const part=asPage(page,rows.slice(start,end))
+    const section=positioned(part,values.slice(start,end).join('\n'),position,start===0)
+    if(!start){doc.title=section.title;doc.author=section.author}
+    doc.info.push(...section.info)
+    doc.blocks.push(...section.blocks)
+  }
+  for(const [i,table] of tables){
+    append(i)
+    doc.blocks.push({kind:'table',rows:table})
+    start=i+table.length
+  }
+  append(rows.length)
+  return doc
+}
+
+function positioned(page:Page,text:string,position:Position,firstPart=true):DocumentText {
+  const doc:DocumentText={title:'',author:'',info:[],blocks:[]}
+  const lines=text.split(/\r?\n/)
+  // Without normalization, layout would turn each tab-delimited word into a
+  // separate paragraph. Leave the PDF layout and cached text untouched.
+  const boxes=position({...page,text:words(page.text)},words(text))
+  const entries=boxes.map(b=>({b,value:(text===page.text?b.text:b.translation).trim()})).filter(e=>e.value)
+  // Never silently lose a symbol, citation or unaligned provider paragraph.
+  if(!entries.length || compact(entries.map(e=>e.value).join(''))!==compact(text))return flow(lines,doc)
+
+  const body=entries.filter(e=>e.b.rows.length>1&&!e.b.rows[0].preserve&&!e.b.rows[0].bold)
+    .sort((a,b)=>b.b.rows.length-a.b.rows.length)[0]?.b.size
+    ?? entries.map(e=>e.b.size).sort((a,b)=>a-b)[Math.floor(entries.length/2)]
+  const title=firstPart && page.number===1?entries.findIndex(({b})=>
+    !b.rows[0].preserve && b.y<page.height*.55 && b.size>=body*1.4 && b.size>=14):-1
+  // A publisher can draw the introduction, masthead and boxed abstract
+  // in that order. Use the *source* headings and their vertical position,
+  // carrying the matched translation with each box.
+  const intro=entries.findIndex(({b})=>introHeading.test(b.text.trim()))
+  const abstract=entries.findIndex(({b})=>abstractHeading.test(b.text.trim()))
+  const titleEntry=entries[title]
+  const masthead=new Set<typeof entries[number]>()
+  if(intro>=0){
+    const top=entries[intro].b.y
+    const boxed=abstract>intro && entries[abstract].b.y+entries[abstract].b.height<top
+    if(boxed){
+      for(const e of entries.slice(intro+1,abstract)){
+        if(e!==titleEntry && e.b.y+e.b.height<Math.min(page.height*.14,entries[abstract].b.y))masthead.add(e)
+      }
+    }
+    const prefix=entries.filter(({b},i)=>i>intro && b.y+b.height<top &&
+      (boxed?i>=abstract && b.y>=entries[abstract].b.y-b.size*.5:b.y>page.height*.06))
+    if(boxed || prefix.some(({b})=>/^key ?words?\s*:/i.test(b.text))){
+      const rest=entries.slice(intro).filter(e=>!prefix.includes(e))
+      entries.splice(intro,entries.length-intro,...prefix,...rest)
+    }
+  }
+  let byline=false
+  const explicitBreaks=/\n\s*\n/.test(text)
+  for(const [i,{b,value}] of entries.entries()){
+    const first=b.rows[0]
+    if(entries[i]===titleEntry){doc.title=value;byline=true;continue}
+    if(masthead.has(entries[i])){doc.info.push(value);continue}
+    if(titleEntry && byline && b.size>=titleEntry.b.size*.9 &&
+       Math.abs(b.x-titleEntry.b.x)<b.size && b.y>titleEntry.b.y &&
+       b.y<=titleEntry.b.y+titleEntry.b.height+b.size*1.4){
+      doc.title+=' '+value
+      continue
+    }
+    const marginal=(b.y<page.height*.065 || b.y>page.height*.93) && b.size<body*.93
+    if(marginal || (i<title && (first.preserve || b.size<body*.85))){
+      doc.info.push(value)
+      continue
+    }
+    if(byline && first.preserve){
+      if(!doc.author && b.size>=body*.8)doc.author=value
+      else doc.info.push(value)
+      continue
+    }
+    byline=false
+    if(b.keyword || keywordLine.test(b.text.trim()) || /^(?:key ?words?|index\s*terms|주제어|핵심어|키워드)\s+/i.test(b.text.trim())){
+      const previous=doc.blocks.at(-1)
+      if(previous?.kind==='keywords')previous.text+='\n'+value
+      else doc.blocks.push({kind:'keywords',text:value})
+      continue
+    }
+    const section=first.bold && !first.tab && b.size>=body*.96 && b.rows.length<=3
+    const previous=doc.blocks.at(-1)
+    const prior=entries[i-1]?.b
+    const index=doc.blocks.length
+    prose(doc.blocks,value,section)
+    const current=doc.blocks[index]
+    // A change of PDF column can split a single Korean sentence.
+    // Join only body runs, keeping their original coordinates for PDF view.
+    if(previous?.kind==='body' && current?.kind==='body' && prior &&
+      !first.preserve && !prior.rows[0].preserve && !first.tab && !prior.rows[0].tab &&
+      Math.abs(prior.size-b.size)<body*.12 && previous.text.length>=12 &&
+      /[가-힣]/.test(current.text) && /[가-힣][가-힣,]$/.test(previous.text) &&
+      !/^(?:[•▪●◆*#-]|\[?\d+[.)\]]\s|\([가-힣\d]+\)|[가-힣][.)]\s)/.test(value) &&
+      !explicitBreaks){
+      previous.text+=' '+current.text
+      doc.blocks.splice(index,1)
+    }
+  }
+  // If a page only has marginalia, keep it directly readable.
+  if(!doc.title && !doc.blocks.length)return flow(lines,{...doc,info:[]})
+  return doc
+}
+
+export function exportReading(doc:DocumentText,markdown:boolean){
+  const parts=[doc.title && (markdown?'# ':'')+doc.title,doc.author,...doc.info]
+  for(const block of doc.blocks){
+    if(block.kind==='table'){
+      const rows=block.rows.map(row=>row.join('\t')).join('\n')
+      parts.push(markdown?'~~~\n'+rows+'\n~~~':rows)
+    }else if(block.kind==='contents')parts.push(block.text+'\t'+block.number)
+    else parts.push((markdown && block.kind==='heading'?'### ':'')+block.text)
+  }
+  return parts.filter(Boolean).join('\n\n')
+}
+
+const introHeading=/^(?:1[.)]?\s*)?(?:introduction|서론|들어가며)\s*[:：]?$/i
+const abstractHeading=/^(?:abstract|초록|국문초록|요약|résumé|resumen|resumo)(?:\s*[:：.]?\s*$|\s*[:：]\s+)/i

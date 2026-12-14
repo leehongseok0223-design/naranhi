@@ -1,0 +1,22 @@
+/* Prefer the same installed faces as the original Mac reader, including
+   PostScript-only names. Font files are never copied into the library. */
+@font-face {
+  font-family:"Naranhi Human";
+  src:local("H2mjsM"),local("H2MJRE"),local("H2MyungJo"),local("HumanMyungjo"),
+      local("HumanMyeongjo"),local("HumanMyoungjo"),local("휴먼명조"),local("휴먼명조체");
+}
+@font-face { font-family:"Naranhi Nanum"; src:local("NanumMyeongjo"),local("나눔명조") }
+@font-face { font-family:"Naranhi Nanum"; font-weight:700; src:local("NanumMyeongjoBold"),local("NanumMyeongjoExtraBold") }
+:root { --reader-serif:var(--reader-default); --reader-default:"Noto Serif KR","AppleMyungjo","Naranhi Nanum","NanumMyeongjo","Naranhi Human","휴먼명조","HumanMyungjo","Malgun Gothic",Batang,serif }
+.tr-page { position:absolute; inset:0; overflow:hidden;
+  font-family:var(--reader-serif) }
+.tr-block { position:absolute; margin:0; padding:0; transform-origin:0 0;
+  overflow-wrap:anywhere; word-break:normal; line-break:strict; letter-spacing:-.01em;
+  font-family:var(--reader-serif);
+  color:var(--reader-ink,#252a2e); font-weight:var(--reader-weight,400) }
+p.tr-block:not([data-count="1"]) { text-wrap:pretty }
+:is(h2,h3,h4).tr-block { letter-spacing:-.028em; word-break:keep-all; text-wrap:balance }
+.tr-mask { position:absolute; background:white; box-shadow:0 0 0 .12cqw white }
+[data-export] .scan-text h2 { display:none }
+.original-fragments { pointer-events:none }
+.original-fragments span { pointer-events:auto; overflow:hidden }

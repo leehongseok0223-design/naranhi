@@ -1,0 +1,76 @@
+.mark-tools, .mark-modes, .mark-colors, .mark-heading, .mark-meta {
+  display:flex; align-items:center;
+}
+.mark-tools {
+  gap:4px; flex:none; justify-content:center; height:43px; overflow-x:auto;
+  padding:0 10px; background:#fcfdfd; border-bottom:1px solid var(--line);
+}
+.mark-tools>* { flex:none }
+.mark-tools button, .mark-heading button {
+  height:28px; font-size:12.5px; padding:0 9px; gap:6px;
+}
+.mark-tools button[aria-pressed=true]:not(.mark-colors button),
+.mark-heading button[aria-pressed=true] { color:white; background:var(--pine) }
+.mark-modes { border-radius:9px; padding:2px; background:#eaf0ee }
+.mark-colors { gap:3px; margin:0 7px }
+.mark-colors button { width:23px; height:23px; padding:0; border-radius:50%; border:1.5px solid transparent }
+.mark-colors button[aria-pressed=true] { border-color:currentColor }
+.mark-colors span { width:16px; height:16px; border-radius:50% }
+.mark-status {
+  position:fixed; z-index:10; bottom:58px; left:50%; transform:translateX(-50%);
+  padding:8px 15px; background:#213d3a; color:#fff; font-size:13px; border-radius:10px;
+  box-shadow:0 5px 20px #20383726; pointer-events:none;
+}
+.marks-layer {
+  position:absolute; inset:0; pointer-events:none; user-select:none; -webkit-user-select:none;
+}
+.marks-layer[data-tool="hand"], .marks-layer[data-tool="area"] { pointer-events:auto; touch-action:none }
+.marks-layer[data-tool="hand"] { cursor:grab }
+.marks-layer[data-tool="hand"]:active { cursor:grabbing }
+.marks-layer[data-tool="area"] { cursor:crosshair }
+.sheet:has(.translation-empty) .marks-layer { pointer-events:none }
+.marks-layer i { pointer-events:none; position:absolute; mix-blend-mode:multiply }
+.stroke-highlight { background:currentColor; opacity:.44 }
+.stroke-underline::after,.stroke-strike::after {
+  position:absolute; inset:96% 0 auto 0; content:""; height:clamp(1.5px,.24cqw,4px); background:currentColor;
+}
+.stroke-strike::after { top:50% }
+.stroke-area { border:2px solid currentColor; border-radius:2px }
+.stroke-area::after { content:""; position:absolute; inset:0; opacity:.14; background:currentColor }
+.mark-list {
+  display:flex; flex-direction:column; min-height:56px; max-height:46%; margin-top:8px;
+  padding:8px 0; border-top:1px solid var(--line); color:var(--sub);
+}
+.mark-heading { gap:3px; flex:none; margin-bottom:5px }
+.mark-heading b { font-size:13px; color:#23383f }
+.mark-heading button { font-size:11.5px; height:24px; padding:0 8px }
+.mark-list p { font-size:12px; padding:8px 1px; text-align:center }
+.mark-entries { overflow-y:auto; min-height:0 }
+.mark-card { border-radius:9px; border:1px solid var(--line); padding:5px 7px; background:#fff }
+.mark-card+.mark-card { margin-top:6px }
+.mark-card.active { border-color:#80b4a9; background:var(--wash) }
+.mark-meta { gap:2px; font-size:11px; font-weight:600; white-space:nowrap }
+.mark-meta span { width:9px; height:9px; border-radius:50%; margin-right:3px }
+.mark-meta button { width:22px; height:24px; padding:0; flex:none }
+.mark-meta button:last-child:hover { color:#bd4038; background:#fceeed }
+.mark-meta button svg { height:14px; width:14px }
+.mark-jump { display:block; text-align:left; width:100%; height:auto; padding:3px; white-space:normal; color:#243b40; font-weight:400 }
+.mark-jump span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; overflow-wrap:anywhere }
+.mark-jump img { display:block; width:100%; max-height:115px; object-fit:contain; object-position:left center }
+.notes:has(.mark-list) textarea { min-height:72px }
+.selection-menu {
+  position:fixed; z-index:7; transform:translateX(-50%); display:flex; align-items:center; gap:2px;
+  background:white; padding:4px; border:1px solid var(--line); border-radius:11px;
+  box-shadow:0 4px 18px #17363324,0 1px 4px #1736330f;
+}
+.selection-menu button { position:relative; height:30px; padding:0 8px; gap:5px; font-size:12.5px }
+.selection-menu button i { position:absolute; bottom:2px; width:15px; height:3px; border-radius:5px }
+.selection-menu button.explore { background:var(--pine); color:white; margin-left:3px; padding:0 11px }
+.selection-menu button.explore:hover { background:#16594e }
+@media(max-width:1010px){
+  .mark-tools { gap:1px }
+  .mark-tools button { padding:0 6px }
+  .mark-tools .mark-colors button { padding:0 }
+  .mark-colors { margin:0 2px; gap:1px }
+}
+@media(max-width:850px) { .mark-tools { justify-content:flex-start } }

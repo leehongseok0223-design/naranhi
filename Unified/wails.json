@@ -1,0 +1,15 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "NaranhiUnified",
+  "outputfilename": "NaranhiUnified",
+  "frontend:install": "npm ci --no-audit --no-fund",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "info": {
+    "companyName": "Naranhi",
+    "productName": "나란히 통합판",
+    "productVersion": "2.0.7",
+    "comments": "나란히 PDF 리더"
+  }
+}
