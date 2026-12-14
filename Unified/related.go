@@ -138,31 +138,33 @@ func relatedAbstract(input string) string {
 }
 
 func (r relatedRecord) related(relation string) RelatedWork {
-	w := RelatedWork{Work: r.work(), Relation: relation}
+	return RelatedWork{Work: r.work(), Relation: relation, Abstract: truncate(r.preview(), 2999)}
+}
+
+func (r relatedRecord) preview() string {
 	// Never allocate based on untrusted positions, or present an incomplete
 	// or ambiguous reconstruction as an abstract.
 	count, remaining := 0, 64<<10
 	for word, positions := range r.Index {
 		count += len(positions)
 		if count > 8192 || len(positions) > remaining/(len(word)+1) {
-			return w
+			return ""
 		}
 		remaining -= len(positions) * (len(word) + 1)
 	}
 	if count == 0 {
-		return w
+		return ""
 	}
 	words := make([]string, count)
 	for word, positions := range r.Index {
 		for _, n := range positions {
 			if n < 0 || n >= count || words[n] != "" || word == "" {
-				return w
+				return ""
 			}
 			words[n] = word
 		}
 	}
-	w.Abstract = relatedAbstract(strings.Join(words, " "))
-	return w
+	return searchAbstract(strings.Join(words, " "))
 }
 
 func relatedAlex(values url.Values, fetch workFetch) ([]relatedRecord, error) {

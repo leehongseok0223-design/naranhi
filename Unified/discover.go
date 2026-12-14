@@ -32,6 +32,7 @@ import (
 )
 
 type Work struct {
+	Preview  string           `json:"preview,omitempty"`
 	Metadata library.Metadata `json:"meta"`
 	PDF      string           `json:"pdf"`
 	URL      string           `json:"url"`
@@ -49,10 +50,11 @@ type Criteria struct {
 	Extended bool   `json:"extended"`
 }
 type record struct {
-	Title   []string
-	Journal []string `json:"container-title"`
-	Author  []struct{ Family, Given, Name string }
-	Issued  struct {
+	Abstract string
+	Title    []string
+	Journal  []string `json:"container-title"`
+	Author   []struct{ Family, Given, Name string }
+	Issued   struct {
 		Parts [][]int `json:"date-parts"`
 	}
 	Volume, Issue, Page, DOI, URL string
@@ -262,6 +264,14 @@ func (a *App) fetchWithContext(parent context.Context, raw string, limit int64) 
 	return b, nil
 }
 
+func searchAbstract(raw string) string {
+	text := firstString([]string{raw})
+	if len(text) > 64<<10 {
+		return truncate(text, 16000) + "…"
+	}
+	return text
+}
+
 func (r record) work() Work {
 	m := library.Metadata{Title: firstString(r.Title), Journal: firstString(r.Journal), DOI: doi(r.DOI), Issue: r.Issue, Volume: r.Volume, Pages: r.Page}
 	if strings.TrimSpace(m.Pages) == "" {
@@ -281,7 +291,7 @@ func (r record) work() Work {
 		}
 	}
 	m.Authors = strings.Join(names, "\n")
-	w := Work{Metadata: m, Source: "Crossref"}
+	w := Work{Metadata: m, Source: "Crossref", Preview: searchAbstract(r.Abstract)}
 	if m.DOI != "" {
 		w.URL = "https://doi.org/" + m.DOI
 	} else if publicURL(r.URL) {
@@ -330,6 +340,7 @@ func lookupDataCite(value string, fetch workFetch) (Work, error) {
 			Attributes struct {
 				DOI             string
 				Titles          []struct{ Title string }
+				Descriptions    []struct{ Description, DescriptionType string }
 				Creators        []struct{ Name string }
 				PublicationYear int
 				Container       struct{ Title, Volume, Issue, FirstPage, LastPage string }
@@ -360,7 +371,14 @@ func lookupDataCite(value string, fetch workFetch) (Work, error) {
 		}
 	}
 	meta.Authors = strings.Join(names, "\n")
-	return Work{Source: "DataCite", Metadata: meta, URL: "https://doi.org/" + value}, nil
+	w := Work{Source: "DataCite", Metadata: meta, URL: "https://doi.org/" + value}
+	for _, d := range fields.Descriptions {
+		if strings.EqualFold(d.DescriptionType, "Abstract") {
+			w.Preview = searchAbstract(d.Description)
+			break
+		}
+	}
+	return w, nil
 }
 
 func lookupWork(needle string, fetch workFetch) (Work, error) {
@@ -485,7 +503,7 @@ func searchWorks(c Criteria, fetch workFetch, extended func(string) []Work) ([]W
 }
 
 func searchCrossref(c Criteria, ids []string, fetch workFetch) ([]Work, error) {
-	values := url.Values{"rows": {"35"}, "select": {"title,author,issued,container-title,volume,issue,page,DOI,URL,link"}}
+	values := url.Values{"rows": {"35"}, "select": {"title,author,issued,container-title,volume,issue,page,DOI,URL,link,abstract"}}
 	for key, value := range map[string]string{"query.bibliographic": strings.TrimSpace(c.Query + " " + c.Title), "query.author": c.Author, "query.container-title": c.Journal} {
 		if value != "" {
 			values.Set(key, value)
@@ -546,6 +564,12 @@ func filterWorks(input []Work, requirePDF bool) []Work {
 		}
 		if idx, ok := seen[key]; ok {
 			prior := &result[idx]
+			if prior.Preview == "" {
+				prior.Preview = w.Preview
+			}
+			if prior.URL == "" {
+				prior.URL = w.URL
+			}
 			if prior.PDF == "" && w.PDF != "" {
 				prior.PDF = w.PDF
 				if prior.Source != w.Source {
@@ -756,15 +780,15 @@ func parseExtended(data []byte) []Work {
 			Source string `json:"source_used"`
 		}
 		Data []struct {
-			Title, DOI, Venue string
-			Year              int
-			Authors           []struct{ Name string }
-			Arxiv             string   `json:"arxiv_id"`
-			Identifier        string   `json:"doi_url"`
-			Landing           string   `json:"openalex_url"`
-			PDF               string   `json:"pdf_url"`
-			Copies            []string `json:"oa_locations"`
-			Open              *bool    `json:"is_oa"`
+			Title, DOI, Venue, Abstract string
+			Year                        int
+			Authors                     []struct{ Name string }
+			Arxiv                       string   `json:"arxiv_id"`
+			Identifier                  string   `json:"doi_url"`
+			Landing                     string   `json:"openalex_url"`
+			PDF                         string   `json:"pdf_url"`
+			Copies                      []string `json:"oa_locations"`
+			Open                        *bool    `json:"is_oa"`
 		}
 	}
 	if json.Unmarshal(data, &r) != nil || !r.OK {
@@ -786,7 +810,7 @@ func parseExtended(data []byte) []Work {
 			}
 		}
 		m.Authors = strings.Join(authors, "\n")
-		w := Work{Metadata: m, Source: "paper-search-pro"}
+		w := Work{Metadata: m, Source: "paper-search-pro", Preview: searchAbstract(item.Abstract)}
 		if r.Meta.Source == "openalex" {
 			w.Source += " · OpenAlex"
 		} else if r.Meta.Source == "semantic_scholar" {
@@ -850,32 +874,6 @@ var errNotPDF = errors.New("직접 열 수 있는 PDF가 아닙니다. 출판사
 
 func validDownload(data []byte) bool {
 	return len(data) >= 12 && len(data) <= maxPDF && bytes.HasPrefix(data, []byte("%PDF-")) && bytes.Contains(data[max(0, len(data)-4096):], []byte("%%EOF"))
-}
-
-func (a *App) DownloadWork(w Work) (*View, error) {
-	data, err := a.fetch(w.PDF, maxPDF)
-	if err != nil {
-		return nil, err
-	}
-	if !validDownload(data) {
-		return nil, errNotPDF
-	}
-	id := digest(data)
-	if _, err := a.paper(id); err == nil {
-		return a.Resume(id)
-	}
-	path, err := storeDownloadedPDF(id, data)
-	if err != nil {
-		return nil, err
-	}
-	v, err := a.openWithMetadata(data, id, path, truncate(w.Metadata.Title, 512), false, &w.Metadata)
-	if err != nil && v == nil {
-		os.Remove(path)
-		if errors.Is(err, errDuplicateDownload) {
-			return a.Resume(id)
-		}
-	}
-	return v, err
 }
 
 // The caller owns the new file and must remove it if registration fails.

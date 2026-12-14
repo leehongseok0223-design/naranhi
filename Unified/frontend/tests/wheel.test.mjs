@@ -43,3 +43,13 @@ test('only consecutive deltas at an available edge accumulate',()=>{
   assert.equal(wheel.shouldTurn(-9,true,375),false)
   assert.equal(wheel.shouldTurn(-7,true,390),true)
 })
+
+test('tiny trackpad burst followed by a slow paint does not skip a fitted page',()=>{
+  const wheel=new WheelPaging()
+  const burst=Array.from({length:20},(_,i)=>wheel.shouldTurn(1,true,i))
+  assert.equal(burst.filter(Boolean).length,1)
+  assert.equal(wheel.shouldTurn(40,true,220),false)
+  assert.equal(wheel.shouldTurn(12,true,240),false)
+  assert.equal(wheel.shouldTurn(5,true,260),false)
+  assert.equal(wheel.shouldTurn(-100,true,280),true)
+})

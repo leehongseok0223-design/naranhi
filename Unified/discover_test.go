@@ -188,15 +188,7 @@ func TestLiveWorkSearch(t *testing.T) {
 		t.Fatalf("DataCite exact query: %v (%d)", err, len(rows))
 	}
 	t.Log("DataCite exact DOI matched")
-	t.Run("public PDF", func(t *testing.T) {
-		testLibrary(t)
-		isolated := startReader(t)
-		view, err := isolated.DownloadWork(rows[0])
-		if err != nil || view == nil || view.Paper.Pages < 1 {
-			t.Fatalf("public PDF open: %v", err)
-		}
-		t.Logf("arXiv PDF open in isolated catalog: %d pages", view.Paper.Pages)
-	})
+
 	if tool := installedSearch(); tool != nil {
 		works := a.extendedSearch("learning analytics")
 		t.Logf("Verified paper-search-pro returned %d results", len(works))
@@ -205,5 +197,26 @@ func TestLiveWorkSearch(t *testing.T) {
 		}
 	} else {
 		t.Log("paper-search-pro unavailable, using Crossref")
+	}
+}
+
+func TestSearchAbstractPreview(t *testing.T) {
+	r := record{Title: []string{"Title"}, DOI: "10.1234/abc", Abstract: "<jats:p>First &amp; last</jats:p>"}
+	if got := r.work().Preview; got != "First & last" {
+		t.Fatal(got)
+	}
+	a, err := lookupAlexDOI(r.DOI, func(raw string, _ int64) ([]byte, error) {
+		if !strings.Contains(raw, "abstract_inverted_index") {
+			t.Fatal(raw)
+		}
+		return []byte(`{"doi":"10.1234/abc","title":"Title","abstract_inverted_index":{"Second":[1],"First":[0]}}`), nil
+	})
+	if err != nil || a.Preview != "First Second" {
+		t.Fatal(a, err)
+	}
+	r.Abstract = ""
+	merged := filterWorks([]Work{r.work(), a}, false)
+	if len(merged) != 1 || merged[0].Preview != a.Preview || merged[0].URL != "https://doi.org/10.1234/abc" {
+		t.Fatal(merged)
 	}
 }

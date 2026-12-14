@@ -1,28 +1,27 @@
 import {useEffect, useRef, useState} from 'react'
 import {BookOpen, ExternalLink, Search, X, FileSearch, SlidersHorizontal, Copy, LoaderCircle} from 'lucide-react'
-import {reader,type Metadata,type View} from './bridge'
+import {reader,type Metadata} from './bridge'
 import './discover.css'
 
-export type Work={meta:Metadata,pdf:string,url:string,source:string}
-type Criteria={query:string,keyword:boolean,title:string,journal:string,author:string,from:string,to:string,open:boolean,extended:boolean}
+export type Work={meta:Metadata,preview?:string,pdf:string,url:string,source:string}
+type Criteria={query:string,keyword:boolean,title:string,journal:string,author:string,from:string,to:string,withAbstract:boolean,extended:boolean}
 const fields={title:'제목',author:'저자',journal:'학술지',from:'시작 연도',to:'종료 연도'}
 const scopes={auto:'통합 검색',keyword:'키워드',title:'제목',author:'저자',journal:'학회·학술지'}
 type Scope=keyof typeof scopes
 const hints={auto:'주제, 제목, 저자, 학회·학술지 또는 DOI',keyword:'모든 학술지에서 찾을 주제나 검색어',title:'논문 제목의 일부 또는 전체',author:'저자 이름',journal:'학회명, 학술지명 또는 ISSN'}
 const basic={title:'',author:'',journal:'',from:'',to:''}
-const initial={...basic,query:'',keyword:false,open:false,extended:false}
+const initial={...basic,query:'',keyword:false,withAbstract:false,extended:false}
 const keywords=(c:Criteria)=>[c.query,c.title,c.author,c.journal].map(s=>s.trim()).filter(Boolean).join(' ')
 declare module './bridge' {
   interface Reader {
-    SearchWorks(c:Criteria):Promise<Work[]>
+    SearchWorks(c:Omit<Criteria,"withAbstract">&{open?:boolean}):Promise<Work[]>
     HasPaperSearch():Promise<boolean>
     Visit(url:string):Promise<void>
-    DownloadWork(work:Work):Promise<View>
   }
 }
 
-export default function Discover({close,privacy,navigate}:{
-  close:()=>void,privacy:boolean,navigate:(open:()=>Promise<View>,fail:(e:unknown)=>void)=>Promise<void>
+export default function Discover({close,privacy}:{
+  close:()=>void,privacy:boolean
 }){
   const ref=useRef<HTMLDialogElement>(null)
   const [filter,setFilter]=useState<Criteria>(initial)
@@ -46,22 +45,17 @@ export default function Discover({close,privacy,navigate}:{
     criteria[scope]=filter.query
     criteria.query=''
   }
-  async function download(w:Work){
-    if(busy||privacy)return
-    setBusy(true);setMessage('PDF를 내려받고 있습니다…')
-    try{
-      await navigate(()=>reader.DownloadWork(w),e=>setMessage(String(e)))
-    }finally{setBusy(false)}
-  }
   async function run(input:Criteria){
     if(busy||privacy||!keywords(input))return
     setBusy(true);setWorks([]);setLast(null);setCopied(undefined)
     setMessage('학술 자료를 찾고 있습니다…')
     try{
-        const data=await reader.SearchWorks(input)??[]
+        const {withAbstract,...query}=input
+        const results=await reader.SearchWorks(query)??[]
+        const data=withAbstract?results.filter(w=>w.preview):results
         setLast(input);setWorks(data)
         setMessage(data.length?'검색 결과 '+data.length+'편':
-          input.open?'직접 열 수 있는 PDF가 없습니다.':'조건에 맞는 논문이 없습니다.')
+          input.withAbstract?'검색 결과에 초록이 없습니다.':'조건에 맞는 논문이 없습니다.')
     }catch(e){setLast(input);setMessage(String(e))}
     finally{setBusy(false)}
   }
@@ -86,8 +80,8 @@ export default function Discover({close,privacy,navigate}:{
   }
   function visit(url:string){reader.Visit(url).catch(e=>setMessage(String(e)))}
   const q=last?encodeURIComponent(keywords(last)):''
-  const sorted=order==='relevance'?works:[...works].sort((a,b)=>order==='pdf'?
-    Number(!!b.pdf)-Number(!!a.pdf):Number(b.meta.year||0)-Number(a.meta.year||0))
+  const sorted=order==='relevance'?works:[...works].sort((a,b)=>order==='abstract'?
+    Number(!!b.preview)-Number(!!a.preview):Number(b.meta.year||0)-Number(a.meta.year||0))
   return <dialog className="reader-dialog discover" ref={ref} onCancel={close} aria-label="논문 검색">
     <div className="row"><BookOpen/><h2>논문 검색</h2><div className="grow"/><button className="icon" aria-label="논문 검색 닫기" onClick={close}><X/></button></div>
     {privacy ? <p>보호 모드에서 학술 검색은 꺼져 있습니다.</p> :
@@ -106,8 +100,8 @@ export default function Discover({close,privacy,navigate}:{
             <input key={key} disabled={busy} aria-label={fields[key]} placeholder={fields[key]} value={filter[key]}
               onChange={e=>setFilter({...filter,[key]:e.target.value})}/>)}</div>}
           <div className="row search-options">
-            <label><input type="checkbox" disabled={busy} checked={filter.open}
-              onChange={e=>setFilter({...filter,open:e.target.checked})}/> PDF 링크가 있는 논문만</label>
+            <label><input type="checkbox" disabled={busy} checked={filter.withAbstract}
+              onChange={e=>setFilter({...filter,withAbstract:e.target.checked})}/> 초록이 있는 논문만</label>
             {available&&!more&&free&&<label><input type="checkbox" disabled={busy} checked={filter.extended}
               onChange={e=>setFilter({...filter,extended:e.target.checked})}/> paper-search-pro 확장 검색</label>}
             <div className="grow"/>
@@ -120,26 +114,27 @@ export default function Discover({close,privacy,navigate}:{
           {last&&<><button title="브라우저에서 검색" onClick={()=>visit('https://www.riss.kr/search/Search.do?query='+q)}>RISS<ExternalLink/></button>
             <button title="브라우저에서 검색" onClick={()=>visit('https://scholar.google.com/scholar?q='+q)}>Google Scholar<ExternalLink/></button></>}
           {works.length>1&&<select aria-label="결과 정렬" value={order} onChange={e=>setOrder(e.target.value)}>
-            <option value="relevance">관련성순</option><option value="recent">최신순</option><option value="pdf">PDF 우선</option>
+            <option value="relevance">관련성순</option><option value="recent">최신순</option><option value="abstract">초록 우선</option>
           </select>}
         </div>
         {!busy&&!works.length&&<div className="search-intro">
           <FileSearch size={36}/><strong>{last?'다른 조건으로 찾아보세요.':'어떤 연구를 찾으시나요?'}</strong>
-          {last&&(last.open||last.title||last.journal||last.author||last.from||last.to)&&
+          {last&&(last.withAbstract||last.title||last.journal||last.author||last.from||last.to)&&
             <button className="primary" onClick={()=>retryWithoutFilters(last.query.trim()||last.title.trim()||last.author.trim()||last.journal.trim(),last.keyword)}>조건을 풀고 다시 검색</button>}
         </div>}
         {works.length>0&&<div className="result-list" key={JSON.stringify(last)}>
-          {sorted.map((w,i)=><section key={i} className="work-result">
+          {sorted.map((w,i)=><section key={w.meta.doi||w.url||w.meta.title+i} className="work-result">
             <div className="work-detail">
               <strong>{w.meta.title}</strong>
               <p>{[w.meta.authors?.split('\n').slice(0,4).join(' · '),w.meta.year,w.meta.journal].filter(Boolean).join(' · ')}</p>
               <small>{[w.source,w.meta.doi&&'DOI '+w.meta.doi].filter(Boolean).join('  ·  ')}</small>
+              {w.preview?<details className="work-abstract">
+                <summary>초록</summary><p>{w.preview}</p>
+              </details>:<small className="no-abstract">초록 미제공</small>}
             </div>
             <div className="work-actions">
               <button onClick={()=>copy(w)}><Copy/>{copied===w?'복사됨':'서지 복사'}</button>
-              {w.url&&<button onClick={()=>visit(w.url)}><ExternalLink/>원문 링크</button>}
-              {w.pdf&&<button className="on" disabled={busy} onClick={()=>void download(w)}>
-                <BookOpen/>PDF 내려받아 열기</button>}
+              {w.url&&<button className="on" title="브라우저에서 원문 보기 및 다운로드" onClick={()=>visit(w.url)}><ExternalLink/>원문 링크</button>}
             </div>
           </section>)}
         </div>}

@@ -270,7 +270,7 @@ export function MarkProvider({view,children,jump,translationKey}:Props){
   </Context.Provider>
 }
 
-export function MarkTools({sidebar}:{sidebar?:ReactNode}){
+export function MarkTools({sidebar,find}:{sidebar?:ReactNode,find?:ReactNode}){
   const {view,ready,tool,color,setColor,choose,hasSelection,copy,undo}=useMarks()
   if(!view) return null
   function option(k:Tool){
@@ -288,6 +288,7 @@ export function MarkTools({sidebar}:{sidebar?:ReactNode}){
     <div className="rule"/>
     <button disabled={!hasSelection} onClick={()=>copy()} title="선택한 텍스트 복사" aria-label="선택 복사"><Copy/><span>선택 복사</span></button>
     <button disabled={!undo} onClick={undo} title="마지막 표시 변경 취소" aria-label="실행 취소"><Undo2/><span>실행 취소</span></button>
+    {find}
   </div>
 }
 

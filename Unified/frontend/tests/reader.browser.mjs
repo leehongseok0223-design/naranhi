@@ -105,6 +105,19 @@ try{
  const click=async(name,scope=page)=>button(name,scope).click()
  const catalog=page.locator('.catalog')
  const shots=async name=>{if(out)await page.screenshot({path:join(out,name+'.png')})}
+ const tools=page.locator('#reader-tools')
+ assert.equal(await tools.locator('[aria-label="실행 취소"] + [aria-label="본문 찾기"]').count(),1)
+ const height=await page.locator('main').first().evaluate(el=>el.clientHeight)
+ await page.getByLabel('도구 모음 접기',{exact:true}).click()
+ assert.ok(await tools.isHidden())
+ assert.ok(await page.locator('main').first().evaluate(el=>el.clientHeight)>height)
+ assert.ok(await page.locator('header .reader-nav').isVisible())
+ await page.getByLabel('도구 모음 펼치기',{exact:true}).click()
+ for(const width of [900,1120,1280,1520]){
+   await page.setViewportSize({width,height:925})
+   assert.ok(await page.locator('header').first().evaluate(el=>el.scrollWidth<=el.clientWidth),'header overflow '+width)
+ }
+ await shots('reader-toolbar')
  const showFonts=async()=>{
    await page.getByRole('button',{name:'설정',exact:true}).click()
    await click('글씨체')
@@ -409,34 +422,38 @@ try{
  await click('기본값 복원')
  await hideFonts()
  await click('보관함')
- await click('논문 검색',catalog)
+ await catalog.locator('.ct-switch').getByRole('button',{name:'검색',exact:true}).click()
  const discovery=page.locator('.discover')
  const inputSearch=discovery.locator('input').first()
  await page.evaluate(()=>{
    const api=window.go.main.App
    const initial=api.SearchWorks
    api.Visit=async url=>{window.destination=url}
-   api.DownloadWork=async()=>{throw new Error('출판사에서 접근 권한을 확인해 주세요.')}
    api.SearchWorks=async c=>{
      window.criteria=c
      if(c.query==='learning')return initial(c)
-     if(c.open)return []
+     if(c.author==='김')return []
      return [{meta:{title:'국내 학술지 논문',year:'2021',authors:'저자',journal:'교육연구'},source:'Crossref'},
-       {meta:{title:'기후변화와 지역 사회',year:'2024',authors:'저자'},source:'OpenAlex',pdf:'https://example.org/paper.pdf'}]
+       {meta:{title:'기후변화와 지역 사회',year:'2024',authors:'저자'},source:'OpenAlex',url:'https://doi.org/10.1111/example',preview:'연구 초록 예시입니다.'}]
    }
  })
  await inputSearch.fill('기후변화')
  await discovery.getByRole('checkbox').first().check()
  await inputSearch.press('Enter')
- await discovery.getByText('직접 열 수 있는 PDF가 없습니다.').waitFor()
- await click('조건을 풀고 다시 검색',discovery)
+ await discovery.getByText('검색 결과 1편').waitFor()
+ await discovery.getByLabel('초록이 있는 논문만').uncheck()
+ await inputSearch.press('Enter')
  await discovery.getByText('검색 결과 2편').waitFor()
  await discovery.getByLabel('결과 정렬').selectOption('recent')
  assert.equal(await discovery.locator('.work-result strong').first().textContent(),'기후변화와 지역 사회')
  await click('RISS',discovery)
  assert.equal(new URL(await page.evaluate(()=>window.destination)).searchParams.get('query'),'기후변화')
- await click('PDF 내려받아 열기',discovery)
- await discovery.getByRole('status').filter({hasText:'접근 권한'}).waitFor()
+ assert.equal(await discovery.getByText('PDF 내려받아 열기').count(),0)
+ await discovery.getByText('초록',{exact:true}).click()
+ await discovery.getByText('연구 초록 예시입니다.').waitFor()
+ await shots('reader-abstract')
+ await click('원문 링크',discovery)
+ assert.equal(await page.evaluate(()=>window.destination),'https://doi.org/10.1111/example')
  assert.equal(await discovery.locator('.work-result').count(),2)
  const scope=discovery.getByLabel('검색 범위',{exact:true})
  for(const key of ['author','journal','title','keyword']){
@@ -451,7 +468,6 @@ try{
  await click('상세 검색',discovery)
  await discovery.getByLabel('저자',{exact:true}).fill('김')
  await discovery.getByLabel('학술지',{exact:true}).fill('환경')
- await discovery.getByRole('checkbox').first().check()
  await discovery.getByLabel('학술지',{exact:true}).press('Enter')
  await page.waitForFunction(()=>window.criteria.author==='김' && window.criteria.journal==='환경')
  await click('조건을 풀고 다시 검색',discovery)

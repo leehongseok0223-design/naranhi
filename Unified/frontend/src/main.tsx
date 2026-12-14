@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  PanelLeft, ChevronLeft, ChevronRight, Check, Library, Sparkles, GalleryVertical, BookOpen,
+  ChevronUp, ChevronDown, PanelLeft, ChevronLeft, ChevronRight, Check, Library, Sparkles, GalleryVertical, BookOpen,
   FileText, Search, FolderOpen, Languages, NotebookPen, Trash2, X, LoaderCircle,
-  Columns2, FilePlus2, AlignLeft, StickyNote, CircleAlert, Maximize2, Minimize2, NotepadText, Columns2 as Split, CheckCheck, BookOpenCheck, MessagesSquare, ScanSearch, ListTree
+  Columns2, FilePlus2, AlignLeft, StickyNote, CircleAlert, Maximize2, Minimize2, NotepadText, Columns2 as Split, CheckCheck, BookOpenCheck, MessagesSquare, ScanSearch
 } from 'lucide-react'
 import type { PointerEvent } from 'react'
 import { reader, flushWrites } from './bridge'
@@ -138,6 +138,10 @@ function App() {
   const [attached,setAttached]=useState('')
   const [privacy,setPrivacy]=useState(true)
   const [formats,setFormats]=useState<[boolean,boolean]>([false,false])
+  const [folded,setFolded]=useState(()=>{
+    try{return localStorage.getItem('naranhi.toolsFolded')==='yes'}catch{return false}
+  })
+  const toolLabel=folded?'도구 모음 펼치기':'도구 모음 접기'
   const [panel,setPanel]=useState<'catalog'|'research'|'search'|'find'|''>('')
   const [searchOverCatalog,searchOverlay]=useState(false)
   const threads=useRef<Threads>(new Map())
@@ -522,7 +526,16 @@ function App() {
         {modes.map(([id,label,Icon])=><button key={id} disabled={!paper} aria-pressed={mode===id}
           onClick={()=>{setMode(id);if(!whole)setDrawer('')}}><Icon/>{label}</button>)}
       </nav>
+      <div className="row ct-switch reader-nav" role="group" aria-label="작업 전환">
+        <button onClick={()=>begin('catalog')}><Library/>보관함</button>
+        <button onClick={()=>begin('search')}><ScanSearch/>논문 검색</button>
+        <button onClick={async()=>{setActiveID(paper?.id??'');await begin('research')}}><NotepadText/>연구실</button>
+      </div>
       <div className="actions">
+        {paper&&<button className="icon" aria-label={toolLabel} title={toolLabel} aria-expanded={!folded} aria-controls="reader-tools" onClick={()=>{
+          setFolded(!folded)
+          try{localStorage.setItem('naranhi.toolsFolded',folded?'no':'yes')}catch{/* Session only. */}
+        }}>{folded?<ChevronDown/>:<ChevronUp/>}</button>}
         {tr.settings}
         <div className="rule"/>
         <button aria-pressed={notesVisible} className={notesVisible?'on':''} disabled={!paper} onClick={toggleNotes}><NotebookPen/>메모</button>
@@ -530,20 +543,14 @@ function App() {
       </div>
     </header>
 
-    <div className="second-bar">
-      <div className="row">
-        <button onClick={()=>begin('catalog')}><Library/>보관함</button>
-        <button onClick={()=>begin('search')}><ScanSearch/>논문 검색</button>
-        <button onClick={async()=>{setActiveID(paper?.id??'');await begin('research')}}><NotepadText/>연구실</button>
-      </div>
+    <div className="second-bar" id="reader-tools" hidden={!!paper&&folded}>
       {paper && <MarkTools sidebar={<button className={'icon' + (libraryVisible?' on':'')} aria-label="표시 모음" title="표시 모음" aria-pressed={libraryVisible}
         onClick={()=>{
           if(compact){setDrawer(libraryVisible?'':'library');setWhole(false);return}
           if(large)wideView(false)
           if(!library&&!wideReader.matches)setNotes(false)
           setLibrary(large || !library)
-        }}><PanelLeft/><span>표시 모음</span></button>}/>}
-      <button className="find" disabled={!paper} title="원문 검색과 목차" onClick={()=>begin('find')}><ListTree/>본문 찾기</button>
+        }}><PanelLeft/><span>표시 모음</span></button>} find={<button className="icon" aria-label="본문 찾기" title="본문 찾기 및 목차" onClick={()=>begin('find')}><Search/></button>}/>}
     </div>
     <main className={[large?'wide-reader':'',whole?'half':'',compact?'compact':''].join(' ')}>
       {compact && drawer && !expanded && !whole &&
@@ -661,8 +668,7 @@ function App() {
         void openPaper(id).then(()=>{showNotes();setWhole(false);setExpanded(false);setTab('memo');if(!compact&&innerWidth<1250)setLibrary(false)})
       }} research={research} onRemove={setDeleting} onPick={()=>{close();void navigate(reader.Pick,false,true)}}/>}
     {panel==='research' && <Research papers={list} current={activeID} close={close} refresh={refresh} openPaper={openPaper}/>}
-    {(panel==='search'||searchOverCatalog) && <Discover close={searchOverCatalog?()=>searchOverlay(false):close} privacy={privacy}
-      navigate={(open,fail)=>navigate(async()=>{const next=await open();close();return next},false,true,fail)}/>}
+    {(panel==='search'||searchOverCatalog) && <Discover close={searchOverCatalog?()=>searchOverlay(false):close} privacy={privacy}/>}
     {panel==='find' && paper && <Find close={close} paper={paper} jump={n=>{close();setMode('both');jump(n)}}/>}
     {error && <div className="error" role="alert"><CircleAlert/>{error}
       <button className="icon" aria-label="알림 닫기" onClick={()=>setError('')}><X/></button></div>}

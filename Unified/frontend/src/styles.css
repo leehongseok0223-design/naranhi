@@ -221,7 +221,7 @@ dialog button { background:var(--wash); min-width:70px }
   border-bottom:1px solid var(--line); padding:0 12px; gap:7px; overflow-x:auto; flex:none }
 .second-bar .mark-tools { border:none; height:42px; flex:0 1 auto; padding-inline:7px }
 .second-bar>.row { flex:none; gap:1px }
-.second-bar>.row button,.find { font-size:12.5px; padding:0 9px; height:29px }
+.second-bar>.row button { font-size:12.5px; padding:0 9px; height:29px }
 .notes.full { position:fixed; inset:0; z-index:8; width:100%!important; max-width:none; background:white; padding:0 max(5%,calc(50vw - 490px)) }
 .notes.full textarea { font:18px/1.9 var(--ui); padding:12px }
 .notes.full .grip { display:none }
@@ -293,7 +293,7 @@ dialog button { background:var(--wash); min-width:70px }
 .status.end>span { white-space:nowrap }
 @media(max-width:1360px) {
  .second-bar>.row button { padding:0 6px }
- .second-bar>.row button svg,.find svg,.status.end>span { display:none }
+ .second-bar>.row button svg,.status.end>span { display:none }
 }
 @media(max-width:1170px) {
  .second-bar { padding:0 4px }
@@ -391,4 +391,25 @@ main.compact .scroll { padding:6px }
 .chat-composer .chat-selection { max-width:calc(100% - 38px); }
 .second-bar .mark-tools button[aria-label="표시 모음"] { width:auto; }
 @media(max-width:1480px) { .second-bar .mark-tools button[aria-label="표시 모음"] span { display:none; } }
-.second-bar .mark-tools { justify-content:safe center; }
+.second-bar .mark-tools { justify-content:safe center; margin-inline:auto }
+
+.second-bar[hidden] { display:none }
+header .modes { position:static; transform:none; margin-left:auto; flex:none }
+header .reader-nav { margin:0 auto 0 0; background:#eff3f2; gap:2px; padding:3px; flex:none }
+header .reader-nav button { color:var(--deep); font-size:13px; height:31px; white-space:nowrap; padding:0 10px }
+header .reader-nav button:hover { background:white }
+header .actions { flex:none; margin-left:0 }
+header .doc-title { max-width:26vw; min-width:0 }
+@media(max-width:1240px) {
+  header .reader-nav button { padding-inline:7px }
+  header .reader-nav button svg { display:none }
+}
+@media(max-width:940px) {
+  header .modes button svg,header .identity,header .rule { display:none }
+  header .modes button,header .reader-nav button { padding-inline:6px; font-size:12px }
+  header .actions>button { padding-inline:6px }
+}
+@media(max-width:790px) {
+  header .reader-nav button svg { display:block; width:16px; height:16px }
+  header .reader-nav button { font-size:0; gap:0 }
+}

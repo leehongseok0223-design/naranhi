@@ -16,7 +16,7 @@ dialog.reader-dialog.discover[open] { display:flex; flex-direction:column; heigh
 .discover .search-summary svg,.discover .work-actions svg { width:14px }
 .discover .search-summary select { flex:none; padding:5px 8px; font-size:12px }
 .discover .result-list { overflow:auto; min-height:0; overscroll-behavior:contain }
-.discover .work-result { display:flex; gap:18px; align-items:center; padding:17px 5px }
+.discover .work-result { display:flex; gap:18px; align-items:flex-start; padding:17px 5px }
 .discover .work-detail { flex:1; min-width:0; overflow-wrap:anywhere }
 .discover .work-detail strong { font-size:15px; line-height:1.5 }
 .discover .work-detail p { margin:6px 0 4px; font-size:13px }
@@ -25,3 +25,11 @@ dialog.reader-dialog.discover[open] { display:flex; flex-direction:column; heigh
 .discover .search-intro .row { justify-content:center; flex-wrap:wrap }
 .discover .search-intro small { text-align:center; line-height:1.8; text-wrap:balance; word-break:keep-all }
 .discover .search-options input[type=checkbox] { flex:none; width:15px; height:15px; min-width:0 }
+
+.discover .work-abstract,.discover .no-abstract { display:block; margin-top:10px; font-size:13px }
+.discover .work-abstract summary { width:fit-content; color:var(--pine); font-weight:650; cursor:pointer }
+.discover .work-abstract p { line-height:1.75; font-size:14px; max-width:76ch; margin-top:10px; user-select:text }
+@media(max-width:760px) {
+  .discover .work-result { flex-direction:column; gap:9px }
+  .discover .work-actions { max-width:none }
+}

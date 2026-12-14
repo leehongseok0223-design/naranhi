@@ -16,13 +16,17 @@ export class WheelPaging {
   at = -Infinity
   private lastDelta = 0
   private distance = 0
+  private fineTurn = false
   private turnedAt = -Infinity
   private turnedDirection = 0
 
   shouldTurn(dy:number, canTurn:boolean, now:number) {
     const direction = Math.sign(dy)
     const previous = this.lastDelta
-    const fresh = now-this.at>gestureGap
+    // A burst of tiny trackpad deltas can resume after a slow page paint.
+    // Keep its tail in the same gesture without delaying normal wheel notches.
+    const gap=this.fineTurn && direction===this.turnedDirection ? 350 : gestureGap
+    const fresh = now-this.at>gap
     if (fresh) this.turnedDirection = 0
     if (fresh || direction!==Math.sign(previous)) this.distance = 0
     this.at = now
@@ -32,7 +36,7 @@ export class WheelPaging {
     // tail or a small bounce must not turn another fitted page.
     const step = Math.abs(dy)
     const repeat = direction===this.turnedDirection
-    if (!canTurn || (repeat && (now-this.turnedAt<repeatDelay || step<Math.abs(previous)))) {
+    if (!canTurn || (repeat && (now-this.turnedAt<(this.fineTurn ? gap : repeatDelay) || step<Math.abs(previous)))) {
       this.distance = 0
       return false
     }
@@ -40,6 +44,7 @@ export class WheelPaging {
     if (this.distance < (repeat ? 2*turnDistance : turnDistance)) return false
     this.distance = 0
     this.turnedDirection = direction
+    this.fineTurn = step < 4
     this.turnedAt = now
     return true
   }

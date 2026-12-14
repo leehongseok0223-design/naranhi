@@ -230,19 +230,21 @@ func (r alexRecord) work() Work {
 const alexFields = "id,doi,title,authorships,primary_location,publication_year,biblio,best_oa_location"
 
 func lookupAlexDOI(id string, fetch workFetch) (Work, error) {
-	data, err := fetch("https://api.openalex.org/works/https://doi.org/"+url.PathEscape(id)+"?select="+alexFields, 4<<20)
+	data, err := fetch("https://api.openalex.org/works/https://doi.org/"+url.PathEscape(id)+"?select="+alexFields+",abstract_inverted_index", 4<<20)
 	if err != nil {
 		return Work{}, err
 	}
-	var result alexRecord
+	var result relatedRecord
 	if json.Unmarshal(data, &result) != nil || !strings.EqualFold(doi(result.DOI), id) || firstString([]string{result.Title}) == "" {
 		return Work{}, errors.New("OpenAlex에서 일치하는 DOI를 찾을 수 없습니다.")
 	}
-	return result.work(), nil
+	w := result.work()
+	w.Preview = result.preview()
+	return w, nil
 }
 
 func searchOpenAlex(c Criteria, ids []string, fetch workFetch) ([]Work, error) {
-	values := url.Values{"per_page": {"35"}, "select": {alexFields}}
+	values := url.Values{"per_page": {"35"}, "select": {alexFields + ",abstract_inverted_index"}}
 	query := flatten(strings.Join([]string{c.Query, c.Title, c.Author, c.Journal}, " "))
 	if query != "" {
 		values.Set("search", query)
@@ -269,13 +271,14 @@ func searchOpenAlex(c Criteria, ids []string, fetch workFetch) ([]Work, error) {
 	if err != nil {
 		return nil, err
 	}
-	var response struct{ Results []alexRecord }
+	var response struct{ Results []relatedRecord }
 	if json.Unmarshal(data, &response) != nil || response.Results == nil {
 		return nil, errors.New("OpenAlex 검색 결과를 해석할 수 없습니다.")
 	}
 	var works []Work
 	for _, r := range response.Results {
 		if w := r.work(); w.URL != "" && matchesCriteria(w, c) {
+			w.Preview = r.preview()
 			works = append(works, w)
 		}
 	}

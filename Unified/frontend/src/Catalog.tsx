@@ -1,13 +1,13 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import type {PointerEvent} from 'react'
-import {ArrowUpRight,BookOpen,CopyCheck,FileSearch,FileText,FolderOpen,Highlighter,Library,Link2,LoaderCircle,RotateCcw,Search,Settings,Unlink,X} from 'lucide-react'
+import {NotepadText,BookOpen,FileSearch,FileText,FolderOpen,Highlighter,Library,LoaderCircle,RotateCcw,Search,Settings,X} from 'lucide-react'
 import {reader,trackWrite,type Paper} from './bridge'
 import CatalogInspector,{type Change,type Tab} from './CatalogInspector'
 import CatalogTree,{CatalogDialog,dragPaper} from './CatalogTree'
 import CatalogTable from './CatalogTable'
 import {defaultLayout,layoutKey,parseLayout,reverseOrders} from './catalogData'
-import {candidates,fileIn,folderRows,includesPaper,orders,paperList,parseFolders,parseGroups,parseOrganization,parseReading,readPercent,removeFolder,setFolder,storage} from './catalogData'
-import type {DuplicateGroup,Entry,Folder,FolderRow,Order} from './catalogData'
+import {fileIn,folderRows,includesPaper,orders,paperList,parseFolders,parseOrganization,parseReading,readPercent,removeFolder,setFolder,storage} from './catalogData'
+import type {Entry,Folder,FolderRow,Order} from './catalogData'
 import {entries,parseEvidence} from './researchData'
 import {ResearchQueue} from './researchQueue'
 import LibraryChat,{type Threads} from './LibraryChat'
@@ -34,9 +34,7 @@ interface Props {
   onSearch?:()=>void
   onAnnotate?:(id:string)=>void
 }
-type Section='list'|'duplicates'
 type Hit={id:string,page:number,text:string}
-const pages={list:'논문',duplicates:'중복 후보'}
 
 async function readEntry(p:Paper,folders:Set<string>):Promise<Entry>{
   const [meta,org,seen,evidence,bytes]=await Promise.all([
@@ -82,11 +80,9 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
   const threads=useRef<Threads>(new Map())
   const [data,setData]=useState<Entry[]>([])
   const [folders,setFolders]=useState<Folder[]>([])
-  const [groups,setGroups]=useState<DuplicateGroup[]>([])
   const [chosen,select]=useState(current)
   const [scope,setScope]=useState('all')
   const [tag,setTag]=useState('')
-  const [section,setSection]=useState<Section>('list')
   const [tab,setTab]=useState<Tab>('서지')
   const [layout,setLayout]=useState(()=>{
     try{return parseLayout(localStorage.getItem(layoutKey)??'')}
@@ -99,8 +95,6 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
   const [query,setQuery]=useState('')
   const [searching,setSearching]=useState(false)
   const [importing,setImporting]=useState(false)
-  const [checked,check]=useState<string[]>([])
-  const [primary,setPrimary]=useState('')
   const [loading,load]=useState(true)
   const [failure,setFailure]=useState(false)
   const [attempt,retry]=useState(0)
@@ -118,7 +112,7 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
     async function read(){
       load(true);setFailure(false)
       await queue.flush()
-      const [tree,selected]=await Promise.all(['folders','duplicates'].map(k=>reader.LoadData(k,'')))
+      const tree=await reader.LoadData('folders','')
       const collections=parseFolders(tree)
       const ids=new Set(collections.map(f=>f.id))
       const entries:Entry[]=[]
@@ -129,10 +123,9 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
         entries.push(...await Promise.all(papers.slice(i,i+4).map(p=>readEntry(p,ids))))
       }
       if(!active)return
-      const merged=parseGroups(selected,new Set(entries.map(p=>p.id)))
       loadedPapers.current=papers
       editedMetadata.current.clear()
-      setFolders(collections);setData(entries);setGroups(merged)
+      setFolders(collections);setData(entries)
     }
     read().catch(()=>{if(active)setFailure(true)}).finally(()=>{if(active)load(false)})
     return ()=>{active=false}
@@ -169,17 +162,12 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
 
   const tree=useMemo(()=>folderRows(folders),[folders])
   const folder=scope==='unfiled'?null:tree.find(f=>f.id===scope)
-  const candidatesByID=useMemo(()=>candidates(data),[data])
-  const grouped=new Map(groups.flatMap(g=>g.ids.map(id=>[id,g] as const)))
-  const duplicates=data.filter(p=>candidatesByID.has(p.id)||grouped.has(p.id))
   const selectedTag=data.some(p=>p.organization.tags.includes(tag))?tag:''
-  const base=section==='duplicates'?duplicates:data.filter(p=>includesPaper(p,folder)&&(!selectedTag||p.organization.tags.includes(selectedTag)))
+  const base=data.filter(p=>includesPaper(p,folder)&&(!selectedTag||p.organization.tags.includes(selectedTag)))
   const rows=paperList(base,query,sort,reverse)
   const item=rows.find(p=>p.id===chosen)??rows[0]
-  const selected=duplicates.filter(p=>checked.includes(p.id)&&!grouped.has(p.id))
-  const main=selected.find(p=>p.id===primary)??selected[0]
   const state=saving==='saved'?'저장됨':saving==='pending'?'저장 중':'저장 실패'
-  const name=section==='duplicates'?'중복 문헌 검토':folder?.name??(scope==='unfiled'?'미분류':'전체 논문')
+  const name=folder?.name??(scope==='unfiled'?'미분류':'전체 논문')
 
   function enqueue(key:string,save:()=>Promise<void>){
     const token=++latest.current
@@ -238,7 +226,6 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
     const undo=!!receipt && batch.before===receipt.after && batch.after===receipt.before
     setReceipt(undo?undefined:batch)
     setLastRequest(request)
-    if(section!=='list')setSection('list')
     if(request){
       const targets=destinations(batch)
       const shared=folderRows(batch.after).filter(f=>[...targets.keys()].every(id=>f.descendants.has(id)))
@@ -259,13 +246,7 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
   }
 
   function choose(value:string){
-    setScope(value);setTag('');setQuery('');check([])
-    if(section==='duplicates'){setSection('list');setTab('서지')}
-  }
-  function show(which:Section){
-    setSection(which);check([]);setQuery('')
-    setTab('서지')
-    if(which==='duplicates'){setScope('all');setTag('')}
+    setScope(value);setTag('');setQuery('')
   }
   function updateFolders(next:Folder[]){
     setFolders(next);store('folders','',next)
@@ -276,9 +257,6 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
       edit(p.id,{organization:{...p.organization,folderIDs:p.organization.folderIDs.filter(id=>id!==f.id)}})
     }
     if(scope===f.id)choose(f.parentID||'all')
-  }
-  function group(next:DuplicateGroup[]){
-    setGroups(next);store('duplicates','',next);check([]);setPrimary('')
   }
   function open(id:string,page?:number){void finish(()=>openPaper(id,page))}
 
@@ -310,16 +288,14 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
     <div className="ct-top ct-row">
       <Library/><h2>논문 보관함</h2>
       <span className="ct-pill">{papers.length}편</span>
-      <div className="ct-switch">
-        {entries(pages).map(([k,label])=><button key={k} aria-pressed={section===k} onClick={()=>show(k)}>
-          {k==='list'?<FileText/>:<CopyCheck/>}{label}
-          {k==='duplicates'&&duplicates.length>0&&<small>{duplicates.length}</small>}
-        </button>)}
+      <div className="ct-switch" role="group" aria-label="작업 전환">
+        <button aria-pressed="true" onClick={()=>{setScope('all');setTag('');setQuery('');setTab('서지')}}><FileText/>논문</button>
+        {onSearch&&<button onClick={()=>finish(onSearch)}><Search/>검색</button>}
+        <button onClick={()=>finish(()=>research(item?.id??''))}><NotepadText/>연구실</button>
       </div>
       <div className="grow"/>
       {saving==='error'?<button className="ct-warning" onClick={()=>finish()}>저장 재시도</button>:<small>{state}</small>}
       {onSettings&&<button className="icon" aria-label="보관함 설정" title="설정" onClick={()=>finish(onSettings)}><Settings/></button>}
-      {onSearch&&<button className="ct-find" onClick={()=>finish(onSearch)}><Search/>논문 검색</button>}
       {onAnnotate&&<button className="ct-soft" disabled={!item||loading||failure}
         onClick={()=>finish(()=>onAnnotate(item.id))}><Highlighter/>메모·형광펜</button>}
       <button onClick={()=>finish(close)}>{current?<><BookOpen/>이어 읽기</>:<><X/>닫기</>}</button>
@@ -332,7 +308,7 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
       </>}
     </div>:<div className="ct-body" style={{gridTemplateColumns:'min('+widths[0]+'px,24vw) 1px minmax(0,1fr) 1px min('+widths[1]+'px,37vw)'}}>
       <CatalogTree papers={data} rows={tree} scope={scope} choose={choose} tag={selectedTag}
-        filter={tag=>{setTag(tag);if(section==='duplicates')show('list')}}
+        filter={setTag}
         change={f=>updateFolders(setFolder(folders,f))} remove={deleteFolder}
         add={(id,folderID)=>{
           const p=data.find(p=>p.id===id)
@@ -363,19 +339,8 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
           <button className="ct-tiny" aria-label="표 설정 초기화" title="열 순서, 너비, 정렬과 사이드바 너비 초기화"
             onClick={()=>setLayout(defaultLayout())}><RotateCcw/></button>
         </div>
-        {section==='duplicates'&&<div className="ct-special">
-          <p>제목 또는 DOI가 같은 후보입니다. 같은 연구의 파일만 선택하고 대표 문헌을 지정하세요. 개별 메모와 번역은 유지됩니다.</p>
-          <div className="ct-row">
-            <select aria-label="대표 문헌" value={main?.id??''} disabled={!main} onChange={e=>setPrimary(e.target.value)}>
-              {!main&&<option value="">대표 문헌 선택</option>}
-              {selected.map(p=><option key={p.id} value={p.id}>{p.meta.title} · {p.filename||p.id.slice(0,8)}</option>)}
-            </select>
-            <button disabled={selected.length<2} className="ct-soft" onClick={()=>group([...groups,{primary:main.id,ids:selected.map(p=>p.id)}])}><Link2/>{selected.length}편 묶기</button>
-          </div>
-        </div>}
-        {rows.length?<CatalogTable layout={layout} update={setLayout} extra={section==='list'?'':'중복'}>
+        {rows.length?<CatalogTable layout={layout} update={setLayout} extra="">
             {rows.map(p=>{
-              const g=grouped.get(p.id)
               const percent=readPercent(p)
               return <tr key={p.id} aria-selected={p.id===item?.id} tabIndex={0} draggable
                 onDragStart={e=>{e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData(dragPaper,p.id)}}
@@ -383,30 +348,23 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
                 onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(p.id)}}}>
                 {layout.columns.map(k=><td key={k} data-column={k} title={k==='read'?undefined:p.meta[k]}>
                   {k==='title'?<><div className="ct-row">
-                  {section==='duplicates'&&!g?<input type="checkbox" aria-label={p.meta.title+' 묶기'}
-                    checked={checked.includes(p.id)} onChange={e=>check(e.target.checked?[...checked,p.id]:checked.filter(id=>id!==p.id))}/>:
-                    <button className="ct-tiny" aria-label={p.meta.title+' 상세 정보'}><FileText/></button>}
+                    <button className="ct-tiny" aria-label={p.meta.title+' 상세 정보'}><FileText/></button>
                   <button className="ct-title" title={p.meta.title+' 열기'} onClick={e=>{e.stopPropagation();open(p.id)}}>{p.meta.title}</button>
                 </div>
-                <div className="ct-meta">{section==='duplicates'?p.meta.doi||p.filename||p.id.slice(0,12):[...p.organization.tags,storage(p.bytes)].filter(Boolean).join(' · ')}</div></>
+                <div className="ct-meta">{[...p.organization.tags,storage(p.bytes)].filter(Boolean).join(' · ')}</div></>
                   :k==='read'?<>
                     <span>{p.page} / {p.pages}쪽</span>
                     <div className="ct-progress" title={'읽음 표시 '+p.reading.readPages.length+'쪽'}><div style={{width:percent+'%'}}/></div>
                     <small>{percent}% 읽음</small>
                   </>:p.meta[k]||'—'}
                 </td>)}
-                {section==='duplicates'&&<td>{g?
-                  <button className="ct-unlink" title="묶음 해제" onClick={()=>group(groups.filter(other=>other!==g))}>
-                    {g.primary===p.id?'대표':'묶임'}<Unlink/>
-                  </button>:candidatesByID.get(p.id)?.join(' · ')}</td>}
               </tr>
             })}
         </CatalogTable>:<div className="ct-empty">
-          <Library/>{!data.length?'PDF를 열면 이곳에 저장됩니다.':section==='duplicates'?'일치하는 중복 후보가 없습니다.':'이 조건에 맞는 논문이 없습니다.'}
+          <Library/>{!data.length?'PDF를 열면 이곳에 저장됩니다.':'이 조건에 맞는 논문이 없습니다.'}
           {query&&<button onClick={()=>setQuery('')}>검색 지우기</button>}
         </div>}
         <div className="ct-row ct-foot"><span>제목을 누르면 논문이 열립니다.</span><div className="grow"/>
-          <button className="ct-plain" onClick={()=>finish(()=>research(item?.id??''))}>연구 도구<ArrowUpRight/></button>
         </div>
       </div>
       <div className="ct-grip" onPointerDown={e=>resize(e,1)}/>
