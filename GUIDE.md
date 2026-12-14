@@ -4,15 +4,15 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.19) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.20) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.19 · Mac 2.0.11 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.20 · Mac 2.0.11 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '4cd32b09633b2012839babf91814069c671eec33de4c394b19da91032d53404e'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '89600fa8a6791a637139b3dd1c418c53c4f1b9b45ea8298758ae0254b0c62025'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
@@ -128,7 +128,7 @@
 
 직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.19 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.19/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.20 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.20/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. 설치 위치나 검증값을 확인할 수 없는 환경과 Mac에서는 배포 페이지에서 직접 설치합니다.
 
@@ -182,4 +182,4 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 설정 → 스킬에서 28개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문 또는 보관함 채팅에서 `/`나 `$`를 입력해 최대 세 개를 선택하세요. 예를 들어 `/peer-review 이 연구의 설계를 검토해 줘`라고 입력합니다.
 
-[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.19/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
+[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.20/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
