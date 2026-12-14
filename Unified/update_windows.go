@@ -44,9 +44,10 @@ func (a *App) InstallUpdate(version string) error {
 		return errRelease
 	}
 	defer installing.Unlock()
-	if !installedWindowsApp() || !a.updatesAllowed() || !a.updateReady() {
+	if !a.updatesAllowed() || !a.updateReady() {
 		return errRelease
 	}
+	inPlace := installedWindowsApp()
 	releases.Lock()
 	info := releases.info
 	fresh := time.Since(releases.checked) < 24*time.Hour
@@ -91,10 +92,10 @@ func (a *App) InstallUpdate(version string) error {
 		return errRelease
 	}
 	err = verifiedInstaller(f, resp.Body, info)
-	if f.Close() != nil || err != nil || !a.updatesAllowed() || !installedWindowsApp() || !a.updateReady() || ctx.Err() != nil {
+	if f.Close() != nil || err != nil || !a.updatesAllowed() || installedWindowsApp() != inPlace || !a.updateReady() || ctx.Err() != nil {
 		return errRelease
 	}
-	cmd := exec.Command(file, "/S", "/UPDATEPID="+strconv.Itoa(os.Getpid()))
+	cmd := updateCommand(file, inPlace)
 	cmd.Dir = dir
 	if cmd.Start() != nil {
 		return errRelease
@@ -103,4 +104,13 @@ func (a *App) InstallUpdate(version string) error {
 	_ = cmd.Process.Release()
 	wails.Quit(ctx)
 	return nil
+}
+
+// NSIS resolves /UPDATEPID against the registered install directory. A
+// standalone copy must never silently replace a different installation.
+func updateCommand(file string, inPlace bool) *exec.Cmd {
+	if inPlace {
+		return exec.Command(file, "/S", "/UPDATEPID="+strconv.Itoa(os.Getpid()))
+	}
+	return exec.Command(file)
 }

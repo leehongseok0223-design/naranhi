@@ -227,7 +227,7 @@ dialog button { background:var(--wash); min-width:70px }
 .notes.full .grip { display:none }
 .notes { background:white; min-height:0 }
 .note-tabs { display:flex; margin:9px 0; flex:none; background:var(--wash); padding:3px; border-radius:8px }
-.note-tabs button { flex:1; height:28px; font-size:12px }
+.note-tabs button { flex:1; height:28px; font-size:12px; padding-inline:4px; gap:5px }
 .note-tabs button[aria-pressed=true] { background:white; color:var(--pine); box-shadow:0 1px 4px #0001 }
 .notes>strong { margin:5px 0 11px; font-size:14px; line-height:1.5; overflow-wrap:anywhere;
   flex:none; max-height:9em; overflow:auto }
@@ -246,16 +246,42 @@ dialog button { background:var(--wash); min-width:70px }
 .discover { width:min(800px,90vw) }
 .work-result { padding:13px 0; border-top:1px solid var(--line) }
 .search-fields { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-block:8px }
-.chat { flex:1; display:flex; flex-direction:column; gap:10px; min-height:0; padding:5px 0 15px; font-size:13px }
-.chat small { color:var(--sub); font-size:12px }
+.chat { flex:1; display:flex; flex-direction:column; gap:10px; min-height:0; padding:3px 0 14px; font-size:13px;
+  width:100%; max-width:720px; margin-inline:auto; container-type:inline-size }
+.chat small { color:var(--sub); font-size:12px; overflow-wrap:anywhere; max-height:5em; overflow:auto }
+.chat .row { gap:6px; flex:none }
+.chat select { height:32px; color:inherit; font-family:inherit }
 .chat-log { flex:1; overflow:auto; -webkit-user-select:text; user-select:text; line-height:1.75; overflow-wrap:anywhere }
-.chat-log h3 { font-size:14px; margin:16px 4px }
+.chat-start { display:flex; flex-direction:column; justify-content:center; gap:8px; min-height:100%;
+  max-width:400px; margin:auto; padding:6px 4px 16px }
+.chat-start>svg { width:40px; height:40px; padding:9px; margin-inline:auto; color:var(--pine); background:var(--tint); border-radius:13px }
+.chat-start h3 { font-size:15px; text-align:center; margin:1px 0 10px; letter-spacing:-.03em; word-break:keep-all }
+.chat-start button { justify-content:flex-start; text-align:left; white-space:normal; word-break:keep-all;
+  height:auto; min-height:44px; padding:10px 13px; gap:10px; border:1px solid var(--line); border-radius:11px;
+  font-weight:500; line-height:1.55; letter-spacing:-.02em }
+.chat-start button svg { color:var(--pine) }
+.chat-start button svg:last-child { margin-left:auto; width:15px; color:var(--sub) }
+.chat-start button:hover:enabled { border-color:#93b9ae }
+@container (max-width:310px) {
+  .chat-start button { padding:8px; gap:6px; font-size:12px }
+  .chat-start button svg:last-child { display:none }
+  .chat-start h3 { font-size:14px }
+}
 .chat-log article { padding-block:12px }
-.chat-log article b { display:block; padding:7px 10px; background:var(--tint); border-radius:8px; margin:8px 0 }
-.chat-log article p { white-space:pre-wrap }
-.chat .quote { color:var(--pine); font-size:12px; margin:8px 0 }
-.chat .row { gap:6px }
-.chat textarea { background:var(--wash); padding:9px; font-size:13px; margin:0; border-radius:9px }
+.chat-log article>b { display:block; padding:8px 13px; background:var(--tint); border-radius:13px 13px 3px 13px;
+  width:fit-content; max-width:94%; margin:0 0 14px auto; white-space:pre-wrap }
+.chat-log article>button { color:var(--pine); font-size:12px; margin-top:6px }
+.chat-log article>small { display:block }
+.chat-composer { flex:none; padding:8px; border:1px solid var(--line); border-radius:15px; box-shadow:0 2px 7px #123c320a }
+.chat-composer:focus-within { border-color:#64a397; box-shadow:0 0 0 2px var(--tint) }
+.chat .chat-composer textarea { display:block; width:100%; margin:0 0 6px; padding:3px 5px; outline:none; resize:none;
+  field-sizing:content; font-family:inherit; font-size:14px; line-height:1.55; min-height:49px; max-height: min(18vh,148px) }
+.chat-composer .row { justify-content:space-between }
+.chat-composer button:last-child { flex:none; width:32px; height:32px; border-radius:50%; padding:0 }
+.chat-composer .chat-selection { min-width:0; color:var(--pine); background:var(--wash); height:30px; padding:0 9px;
+  font-size:12px; gap:5px; border-radius:8px }
+.chat-selection span { overflow:hidden; text-overflow:ellipsis }
+.chat-selection svg { width:15px; height:15px }
 .failure { color:#b64635!important }
 .status button { color:var(--pine); padding:0 7px; font-size:12px }
 .status small { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0 }

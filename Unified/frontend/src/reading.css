@@ -27,6 +27,43 @@
   cursor:pointer; width:fit-content; user-select:none; -webkit-user-select:none;
 }
 .doc-reading .doc-info p { margin:.3em 0 0 }
+.sheet .doc-reading .doc-running {font:500 .8em/1.55 system-ui,sans-serif;margin-bottom:1.35em}
+.doc-reading .doc-running summary {display:flex;align-items:baseline;gap:.75em;max-width:100%;color:#47635f}
+.doc-running summary span {color:var(--pine);font-weight:700;white-space:nowrap;border-right:1px solid #cfded9;padding-right:.75em}
+.doc-running summary::after {content:"";width:.42em;height:.42em;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-.2em) rotate(45deg)}
+.doc-running[open] summary::after {transform:rotate(225deg)}
+.sheet .doc-reading .doc-running p {font-style:italic;margin:.6em 0 0;color:#53696b}
+.doc-reading .doc-journal {
+  color:var(--pine); font:600 .82em/1.5 system-ui,sans-serif;
+  margin-bottom:1em; padding-left:.8em; border-left:.23em solid currentColor;
+}
+.sheet .doc-reading h1 {word-break:keep-all;overflow-wrap:anywhere}
+.sheet .doc-reading .doc-author {font-weight:600;margin-bottom:.55em}
+.doc-reading sup {color:var(--pine);font-size:.72em;line-height:0}
+.sheet .doc-reading .doc-affiliation {
+  font-size:.83em;line-height:1.65;color:#52656a;margin:0 0 .2em;
+  padding-left:1.3em;text-indent:-1.3em;
+}
+.doc-affiliation sup {display:inline-block;width:1.3em;text-indent:0;font-weight:700}
+.doc-reading .doc-affiliation + .doc-info {margin-top:1.15em}
+.doc-reading .doc-terms {
+  display:flex;flex-wrap:wrap;gap:.45em .5em;list-style:none;
+  margin:.7em 0 1.55em;padding:0;font:500 .84em/1.55 system-ui,sans-serif;
+}
+.doc-reading .doc-terms li {
+  max-width:100%;box-sizing:border-box;padding:.27em .8em;border-radius:1.2em;
+  color:#22594f;background:#eaf3f0;word-break:keep-all;overflow-wrap:anywhere;
+}
+.sheet .doc-reading .doc-terms + :is(h2,h3,h4) {margin-top:1.55em}
+.sheet .doc-reading .doc-ref-title {
+  text-align:center;font-size:1em;line-height:2;font-weight:700;color:inherit;margin-bottom:0
+}
+.sheet .doc-reading .doc-ref {
+  --hanging:min(.5in,12%);padding-inline-start:var(--hanging);
+  text-indent:calc(-1 * var(--hanging));line-height:2;margin:0;text-wrap:wrap;
+  word-break:normal;overflow-wrap:anywhere;text-align:start
+}
+.sheet .doc-reading .doc-ref.continued {text-indent:0}
 .doc-reading .doc-keywords { font-size:.91em; color:#305954; white-space:pre-line }
 .doc-reading .doc-caption { font-size:.91em; font-weight:700; margin-top:1.4em }
 .doc-reading .text-table { overflow-x:auto; font-variant-numeric:tabular-nums }
@@ -39,4 +76,34 @@
 
 .doc-reading .doc-figure {margin:1.4em 0;break-inside:avoid}
 .doc-reading .doc-figure canvas:not([hidden]) {display:block;max-width:100%;height:auto;margin:0 auto .55em}
-.doc-reading .text-table td {min-width:7em;vertical-align:top;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.doc-reading .text-table table {border-top:2px solid #53847b;border-bottom:1px solid #8dacaa;line-height:1.55}
+.doc-reading .text-table :is(th,td) {min-width:6em;vertical-align:top;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;padding:.55em .65em;text-align:left}
+.doc-reading .text-table th {color:#214f48;background:#eaf3f0;border-bottom:1px solid #b0cbc4}
+.doc-reading .text-table tbody tr {font-weight:400;background:transparent}
+.doc-reading .text-table tbody tr:nth-child(even) {background:#f6f9f8}
+.doc-reading .text-table [data-number=true] {text-align:right;min-width:4.5em}
+.doc-reading .doc-caption:has(+ .text-table) {margin-bottom:.4em;color:#214f48}
+.doc-reading .doc-caption + .text-table {margin-top:0}
+.sheet .doc-reading h1:has(+ .doc-author),
+.sheet .doc-reading h1 + .doc-author,
+.sheet .doc-reading h1 ~ .doc-affiliation {text-align:center}
+.sheet .doc-reading .doc-affiliation {font-style:italic}
+.sheet .doc-reading .doc-body {text-align:justify;text-align-last:start;line-break:strict}
+.sheet .doc-reading .doc-body:not(.doc-item) {word-break:keep-all}
+@container (max-width:520px) {
+  .sheet .doc-reading .doc-body {text-align:start}
+}
+.sheet .doc-reading .doc-figure figcaption {text-align:center;line-height:1.55;margin:.55em 0 0}
+.sheet .doc-reading .doc-figure canvas {height:auto}
+@container (min-width:780px) {
+  .sheet .doc-reading:is([data-columns="2"],[data-columns="3"]) {
+    max-width:80em;columns:19em 2;column-gap:2.1em;column-rule:1px solid #dde6e3;
+  }
+  .doc-reading > :is(h1,.doc-author,.doc-affiliation,.doc-info,.doc-journal,.doc-figure[data-wide=true],.text-table,.doc-caption,.doc-terms) {
+    column-span:all;
+  }
+  .doc-reading :is(h2,h3,h4) {break-after:avoid}
+}
+@container (min-width:1180px) {
+  .sheet .doc-reading[data-columns="3"] {column-count:3}
+}

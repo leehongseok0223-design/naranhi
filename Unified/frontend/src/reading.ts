@@ -1,12 +1,13 @@
 import type { Line, Page } from './bridge'
 import type { Box } from './layout'
-import { keywordBreak, keywordLine, sectionHeading as heading } from './layout.ts'
+import { headingTag, keywordBreak, keywordLine, sectionHeading as heading } from './layout.ts'
 
-type Section = {kind:'heading'|'body'|'caption'|'keywords',text:string} | {kind:'table',rows:string[][]} |
+type Section = {kind:'heading'|'body'|'caption'|'keywords'|'reference'|'continuation'|'referenceTitle',text:string} | {kind:'table',rows:string[][]} |
   {kind:'contents',text:string,number:string}
-type DocumentText = {title:string,author:string,info:string[],blocks:Section[]}
+type DocumentText = {title:string,author:string,info:string[],blocks:Section[],journal?:string,affiliations?:string[],
+  running?:{author:string,journal:string,page:string}}
 const compact=(s:string)=>s.replace(/[\s\u0000-\u001f]/g,'')
-const caption=/^(?:fig(?:ure)?\.?|table|표|그림)\s*\d+/i
+const caption=/^(?:fig(?:ure)?\.?|table|표|그림)\s*S?\d+[a-z]?(?=$|[\s.:：()])/i
 const tableLabel=/^(?:table|표)\s*\d+/i
 
 export function cells(row:string) {
@@ -273,7 +274,146 @@ function wrappedTables(page:Page,lines:string[],source:string[]){
   return found
 }
 
+const refTitle=/^(?:\d+\.?\s+)?(?:references|참고\s*문헌|bibliography)\s*[:：]?$/i
+const refStart=/^(?:[\p{Lu}][\p{L}’' -]{0,60},\s*\p{Lu}\.|[가-힣]{2,8}(?:\s*[,·ㆍ&]\s*[가-힣]{2,8})*\s*\.?\s*\((?:19|20)\d{2}|[\p{Lu}][\p{L} &-]{2,70}\.\s*\((?:19|20)\d{2})/u
+const afterRefs=/^(?:appendi[xc]|supplementary (?:data|material)|author biographies|부록|저자 소개|보충자료)/i
+export function joinReference(left:string,right:string){
+  const splitURL=/(?:doi\.org\/|10\.\d{4,9}\/)\S*[-/._(]$|https?:\/\/(?:dx\.)?doi\.org\/?$/i.test(left)
+  return left+(splitURL?'':' ')+right
+}
+
+// Match only journal citations with a recognizable volume and page/locator.
+// Do not guess publication fields from an arbitrary sentence or book chapter.
+export function journalParts(text:string){
+  const m=/[.?!]\s+([^.!?]{2,125}?,\s*\d+)(?=(?:\s*\(\s*[\d–-]+\s*\))?,\s*(?:Article\s+)?[eE]?\d)/i.exec(text)
+    ?? /[.?!]\s+([^.!?,]{2,125})(?=,\s*\d+[-–]\d+\.\s+https?:\/\/doi\.org\/)/i.exec(text)
+  if(!m)return [text]
+  const at=m.index+m[0].length-m[1].length
+  return [text.slice(0,at),m[1],text.slice(at+m[1].length)]
+}
+
+function references(doc:DocumentText,page:Page,text:string){
+  const rows=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+  const title=rows.findIndex(s=>refTitle.test(s))
+  const first=doc.blocks.findIndex(b=> 'text' in b&&refTitle.test(b.text))
+  if(title>=0&&first<0)return
+  const entries=rows.slice(title+1)
+  const starts=entries.filter(s=>refStart.test(s)).length
+  if(!starts||title<0&&(page.number===1||starts<2&&!entries.some(s=>/doi\.org\//i.test(s))))return
+  if(title<0&&!entries.some(s=>/\((?:19|20)\d{2}[a-z]?\)/.test(s)))return
+  if(title<0&&entries.findIndex(s=>refStart.test(s))>5)return
+  if(title<0&&doc.blocks.some(b=>b.kind==='table'||b.kind==='caption'))return
+  const margins=new Set(page.lines?.filter(l=>l.y<page.height*.065||l.y>page.height*.94).map(l=>compact(l.text)))
+  const out:Section[]=title<0?[]:[...doc.blocks.slice(0,first),{kind:'referenceTitle',text:rows[title]}]
+  let prior:Section|undefined
+  for(const [i,row] of entries.entries()){
+    if(afterRefs.test(row)){
+      flow(entries.slice(i),{title:'',author:'',info:[],blocks:out})
+      break
+    }
+    if(i===0&&title<0&&/^\p{Lu}\.\s+.+\s+(?:and|&)\s+\p{Lu}\.\s+/u.test(row)&&
+      (margins.has(compact(row))||/^[a-z]/.test(entries[i+1]||'')))continue
+    if(margins.has(compact(row))&&
+      (/^\d{1,4}$/.test(row)||/^\D{3,120}\s+\d+\s*\(\d{4}\)\s+\d+/.test(row)))continue
+    if(!prior||refStart.test(row)){
+      prior={kind:title<0&&!prior&&!refStart.test(row)?'continuation':'reference',text:row}
+      out.push(prior)
+    }else if('text' in prior)prior.text=joinReference(prior.text,row)
+  }
+  doc.blocks=out
+}
+
 export function readingDocument(page:Page,text:string,position:Position):DocumentText {
+  const doc=readBlocks(page,text,position)
+  references(doc,page,text)
+  if(page.number!==1){
+    const edge=new Set(page.lines?.filter(l=>l.y<page.height*.075||l.y>page.height*.925).map(l=>compact(l.text)))
+    const candidates=[...doc.info,...doc.blocks.flatMap(b=>b.kind==='body'&&edge.has(compact(b.text))?[b.text]:[])]
+    const author=candidates.find(s=>/^\p{Lu}\.\s+[^()]{2,110}$/u.test(s.trim()))
+    const journal=candidates.find(s=>/^.{3,160}?\s+\d+\s*\((?:19|20)\d{2}\)\s+\d+(?:[–-]\d+)?\s*$/.test(s.trim()))
+    if(author&&journal){
+      const number=candidates.find(s=>/^\d{1,4}$/.test(s.trim()))||''
+      const matched=new Set([author,journal,number])
+      const rest=doc.blocks.filter(b=>b.kind!=='body'||!matched.has(b.text))
+      if(rest.length){
+        doc.blocks=rest
+        doc.info=doc.info.filter(s=>!matched.has(s))
+        doc.running={author:author.replace(/(\p{L})\s*´/gu,'$1\u0301').replace(/(\p{L})\s+([\u0300-\u036f])/gu,'$1$2').normalize('NFC'),journal,page:number}
+      }
+    }
+    return doc
+  }
+  // Some publishers set the journal name larger than the actual article title.
+  // Recover the opening only when the publisher and article sections agree.
+  const front=doc.blocks.slice(0,16).map(b=>'text' in b?b.text.trim():'')
+  const home=front.findIndex(t=>/^(?:journal\s*homepage|학술지\s*홈페이지)\s*[:：]/i.test(t))
+  const start=front.findIndex(t=>/^(?:contents lists available at|.*ScienceDirect에서)/i.test(t))
+  const end=front.findIndex(t=>/^(?:논문\s*정보|article\s*info|키워드|주제어|keywords?|초록|abstract)\s*[:：]?$/i.test(t))
+  if(!doc.title&&home>=1&&end>=home+3&&end<=home+9&&front.slice(0,end).every(Boolean)){
+    const title=front[home+1],author=front[home+2]
+    if(title.length>=6&&author.length<350&&!/https?:|www\./i.test(title+author)){
+      if(home-1!==start)doc.journal=front[home-1]
+      doc.info.push(...front.slice(0,home+1).filter((_,i)=>!doc.journal||i!==home-1))
+      doc.title=title
+      doc.author=author
+      doc.affiliations=front.slice(home+3,end).flatMap(s=>/^a\s+/.test(s)?s.split(/\s+(?=[b-z]\s+[A-Z가-힣])/):[s])
+      doc.blocks.splice(0,end)
+      const last=doc.affiliations.at(-1)
+      const attached=last?.match(/\s+(논문\s*정보|article\s*info)$/i)
+      if(last&&attached){
+        doc.affiliations[doc.affiliations.length-1]=last.slice(0,attached.index)
+        doc.blocks.unshift({kind:'heading',text:attached[1]})
+      }
+    }
+  }
+  // Short keywords can be extracted as individual body boxes. Stop at the
+  // first full sentence, heading, table or figure rather than swallowing prose.
+  const index=doc.blocks.findIndex(b=>b.kind==='keywords')
+  const keywords=doc.blocks[index]
+  const label=doc.blocks[index-1]
+  if(keywords?.kind==='keywords'&&label&&(label.kind==='heading'||label.kind==='body')&&
+     /^(?:논문\s*정보|article\s*info)\s*[:：]?$/i.test(label.text.trim())){
+    doc.blocks[index-1]={kind:'heading',text:/[가-힣]/.test(label.text+keywords.text)?'주제어':'Keywords'}
+  }
+  if(keywords?.kind==='keywords'&&/^(?:키워드|주제어|핵심어|key\s*words?|index terms)\s*[:：]?\s*$/i.test(keywords.text)){
+    while(doc.blocks[index+1]?.kind==='body'){
+      const term=doc.blocks[index+1]
+      if(term.kind!=='body'||term.text.length>60||/[.!?。]$/.test(term.text)||abstractHeading.test(term.text)||introHeading.test(term.text))break
+      keywords.text+='\n'+term.text
+      doc.blocks.splice(index+1,1)
+    }
+  }
+  return doc
+}
+
+function readBlocks(page:Page,text:string,position:Position):DocumentText {
+  // OCR can flatten the title, byline and abstract into a single paragraph.
+  // Only split when all three boundaries are explicit in the translated text.
+  if(page.scanned && page.number===1){
+    const label=/\s+(초록|국문초록|요약|abstract)[ \t]*(?:[:：]|\r?\n)\s*/i.exec(text.slice(0,600))
+    if(label){
+      const rows=text.slice(0,label.index).trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+      const front=rows.join(' ').replace(/\s+/g,' ')
+      const byline=/^(.{6,250}?) ((?:[A-Z][A-Z.’'-]* ){1,5}[A-Z][A-Z’-]+) ((?:[A-Z][a-zA-Z’-]+ ){1,6}(?:University|College|Institute))$/u.exec(front)
+      const separate=rows.length===3 && rows[0].length>=5 && rows[0].length<=250 &&
+        /^(?:[가-힣]{2,5}(?:\s*[,·]\s*[가-힣]{2,5})*|[A-Z][\p{L}.’'-]+(?:\s+[\p{L}.’'-]+){1,5})$/u.test(rows[1]) &&
+        /대학|연구원|연구소|\b(?:University|College|Institute)\b/i.test(rows[2])
+      const body=text.slice(label.index+label[0].length)
+      const fields=separate?rows:byline?.slice(1)
+      if(fields && body.trim()){
+        const doc=readBody(page,body,position)
+        doc.title=fields[0]
+        doc.author=fields[1]
+        doc.affiliations=[fields[2]]
+        doc.blocks.unshift({kind:'heading',text:label[1]})
+        return doc
+      }
+    }
+  }
+  return readBody(page,text,position)
+}
+
+function readBody(page:Page,text:string,position:Position):DocumentText {
   // PDF extraction may append the running head and publisher strip after
   // the last caption. Remove aligned source/target pairs before table flow.
   const original=page.text.split(/\r?\n/),translated=text.split(/\r?\n/)
@@ -449,18 +589,60 @@ function positioned(page:Page,text:string,position:Position,firstPart=true):Docu
   return doc
 }
 
-export function exportReading(doc:DocumentText,markdown:boolean){
-  const parts=[doc.title && (markdown?'# ':'')+doc.title,doc.author,...doc.info]
-  for(const block of doc.blocks){
+export function appendContinuation(previous:DocumentText,current:DocumentText){
+  const last=previous.blocks.at(-1),first=current.blocks[0]
+  if(last?.kind==='reference'&&first?.kind==='continuation'){
+    last.text=joinReference(last.text,first.text)
+    current.blocks.shift()
+  }
+}
+
+export function numericColumns(rows:string[][]){
+  const width=Math.max(0,...rows.map(row=>row.length))
+  return Array.from({length:width},(_,i)=>{
+    const values=rows.slice(1).map(row=>row[i]?.trim()).filter(v=>v&&!/^(?:[-–—]|N\/A)$/i.test(v))
+    return values.length>0 && values.every(v=>/^[<>≤≥≈]?\s*[+−-]?(?:\d[\d,]*\.?\d*|\.\d+)%?\*{0,3}$/.test(v))
+  })
+}
+
+export function markdownPage(n:number,content:string){
+  return content.trimEnd()+'\n\n*— '+n+'쪽 —*'
+}
+
+export function exportReading(doc:DocumentText,markdown:boolean,figures?:Map<number,string>){
+  const literal=(s:string)=>s.replace(/[\\*]/g,'\\$&')
+  const author=markdown&&doc.author?'**'+literal(doc.author)+'**':doc.author
+  const affiliations=(doc.affiliations||[]).map(s=>markdown?'*'+literal(s)+'*':s)
+  const parts=[doc.title && (markdown?'# ':'')+doc.title,author,...affiliations,doc.journal,...doc.info]
+  for(const [index,block] of doc.blocks.entries()){
+    const ref=markdown&&figures?.get(index)
+    if(ref && block.kind==='caption'){
+      const alt=block.text.replace(/[\\[\]]/g,'\\$&').replace(/\s+/g,' ')
+      parts.push('!['+alt+']['+ref+']',block.text.replace(/^((?:fig(?:ure)?\.?|그림)\s*S?\d+[a-z]?[.:：]?)/i,'**$1**'))
+      continue
+    }
     if(block.kind==='table'){
       const rows=block.rows.map(row=>row.join('\t')).join('\n')
       if(!markdown){parts.push(rows);continue}
-      const width=Math.max(...block.rows.map(r=>r.length))
+      const numeric=numericColumns(block.rows)
+      const width=numeric.length
       const render=(row:string[])=>'| '+Array.from({length:width},(_,i)=>
         (row[i]??'').replace(/[\\|]/g,'\\$&').replace(/\r?\n/g,'<br>')).join(' | ')+' |'
-      parts.push([render(block.rows[0]),render(Array(width).fill('---')),...block.rows.slice(1).map(render)].join('\n'))
+      parts.push([render(block.rows[0]),render(numeric.map(right=>right?'---:':'---')),...block.rows.slice(1).map(render)].join('\n'))
+    }else if(markdown&&block.kind==='caption'&&tableLabel.test(block.text)){
+      parts.push('**'+block.text+'**')
+    }else if(markdown&&(block.kind==='reference'||block.kind==='continuation')){
+      const [before,journal,after]=journalParts(block.text)
+      parts.push(journal?before+'*'+journal+'*'+after:before)
+    }else if(markdown&&block.kind==='referenceTitle')parts.push('## '+block.text)
+    else if(block.kind==='keywords'&&parts.at(-1)?.match(/^(?:#{2,4} )?(?:주제어|Keywords)$/)){
+      const terms=block.text.replace(/^(?:키워드|핵심어|주제어|key\s*words?|index\s*terms)\s*[:：]?\s*/i,'')
+      parts.push(markdown?terms.split('\n').join(' · '):terms)
+    }else if(markdown&&block.kind==='keywords'&&block.text.includes('\n')){
+      const [label,...terms]=block.text.split('\n')
+      parts.push('**'+label+'** '+terms.join(' · '))
     }else if(block.kind==='contents')parts.push(block.text+'\t'+block.number)
-    else parts.push((markdown && block.kind==='heading'?'### ':'')+block.text)
+    else parts.push((markdown && block.kind==='heading'?'#'.repeat(Number(headingTag(block.text)[1]))+' ':'')+block.text)
   }
   return parts.filter(Boolean).join('\n\n')
 }

@@ -23,6 +23,7 @@ const (
 
 type UpdateInfo struct {
 	Install bool     `json:"install,omitempty"`
+	Setup   bool     `json:"setup,omitempty"`
 	digest  string
 	size    int64
 	Version string   `json:"version"`
@@ -190,7 +191,8 @@ func (a *App) updatesAllowed() bool {
 
 func (a *App) CheckUpdate(force bool) (UpdateInfo, error) {
 	info, err := releases.check(force, unifiedAsset(runtime.GOOS, runtime.GOARCH), a.updatesAllowed, a.fetch)
-	info.Install = info.digest != "" && installedWindowsApp()
+	info.Install = info.digest != ""
+	info.Setup = info.Install && !installedWindowsApp()
 	return info, err
 }
 

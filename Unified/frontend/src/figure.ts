@@ -1,12 +1,12 @@
 import type { Page } from './bridge'
 
-const label=/^\s*(?:fig(?:ure)?\.?|그림)\s*(\d+[a-z]?)(?=\s*[.:：](?!\d)|$)/i
+const label=/^\s*(?:fig(?:ure)?\.?|그림)\s*(S?\d+[a-z]?)(?=\s*[.:：](?!\d)|$)/i
 
 // Use the original raster only in a clear gap above a matching caption.
 export function figureArea(page:Page,caption:string){
-  const number=label.exec(caption)?.[1]
+  const number=label.exec(caption)?.[1]?.toLowerCase()
   if(!number || !page.image || page.sidewaysTable)return
-  const matches=page.lines?.filter(l=>!l.vertical && label.exec(l.text)?.[1]===number)
+  const matches=page.lines?.filter(l=>!l.vertical && label.exec(l.text)?.[1]?.toLowerCase()===number)
   if(matches?.length!==1)return
   const line=matches[0],em=line.size
   const mid=page.width/2
@@ -52,4 +52,46 @@ export function figureSlots(page:Page,text:string,blocks:{kind:string,text?:stri
     slots.add(selected[0])
   }
   return slots
+}
+
+export function drawFigure(page:Page,caption:string,image:HTMLImageElement,canvas:HTMLCanvasElement){
+  const area=figureArea(page,caption)
+  if(!area)return false
+  const ctx=canvas.getContext('2d')
+  if(!ctx)return
+  const sx=image.naturalWidth/page.width,sy=image.naturalHeight/page.height
+  const scale=Math.min(sx,1600/area.width,1800/area.height)
+  const w=canvas.width=Math.ceil(area.width*scale),h=canvas.height=Math.ceil(area.height*scale)
+  ctx.drawImage(image,area.x*sx,area.y*sy,area.width*sx,area.height*sy,0,0,w,h)
+  // Ignore blank gaps and trim the surrounding paper.
+  const pixels=ctx.getImageData(0,0,w,h)
+  let left=w,right=0,top=h,bottom=0,count=0
+  for(let i=0;i<w*h;i++){
+    const j=i*4,d=pixels.data
+    if(d[j+3]<100 || Math.min(d[j],d[j+1],d[j+2])>208)continue
+    const x=i%w,y=Math.floor(i/w)
+    left=Math.min(left,x);right=Math.max(right,x)
+    top=Math.min(top,y);bottom=Math.max(bottom,y);count++
+  }
+  if(count<w*h*.002 || bottom-top<h*.16 || right-left<w*.15)return
+  canvas.width=right-left+9
+  canvas.height=bottom-top+9
+  ctx.putImageData(pixels,4-left,4-top)
+  return true
+}
+
+export async function collectFigures(page:Page,text:string,blocks:{kind:string,text?:string}[],images:string[]){
+  const refs=new Map<number,string>()
+  const slots=figureSlots(page,text,blocks)
+  if(!slots.size)return refs
+  const image=new Image()
+  image.src=page.image
+  try{await image.decode()}catch{return refs}
+  const canvas=document.createElement('canvas')
+  for(const i of slots){
+    if(!drawFigure(page,blocks[i].text!,image,canvas))continue
+    images.push(canvas.toDataURL('image/png'))
+    refs.set(i,'naranhi-figure-'+images.length)
+  }
+  return refs
 }

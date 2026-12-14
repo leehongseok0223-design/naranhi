@@ -1,4 +1,5 @@
-import {figureArea,figureSlots} from './figure'
+import {drawFigure,figureArea,figureSlots} from './figure'
+import {paperColumns,scanColumns} from './paperColumns'
 import { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react'
 import {readingTurn,uprightGeometry,uprightPage} from './sideways'
 import {rotatedSheet} from './rotation'
@@ -6,7 +7,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Page } from './bridge'
 import Translation, {translatedInk} from './Translation'
 import { headingTag, layout } from './layout'
-import { cells, readingDocument } from './reading'
+import { cells, journalParts, numericColumns, readingDocument } from './reading'
 import './reading.css'
 import {needsCleanText,ScanPage,ScanText} from './Scan'
 import type {Placement} from './Scan'
@@ -17,56 +18,83 @@ declare const __EXAMPLE_HASH__: string
 function Figure({page,caption}:{page:Page,caption:string}){
   const ref=useRef<HTMLCanvasElement>(null)
   useLayoutEffect(()=>{
-    const canvas=ref.current,area=figureArea(page,caption)
-    if(!canvas || !area)return
+    const canvas=ref.current
+    if(!canvas)return
     const image=new Image()
     image.onload=()=>{
-      const ctx=canvas.getContext('2d')
-      if(!ctx)return
-      const sx=image.naturalWidth/page.width,sy=image.naturalHeight/page.height
-      const scale=Math.min(sx,1600/area.width,1800/area.height)
-      const w=canvas.width=Math.ceil(area.width*scale),h=canvas.height=Math.ceil(area.height*scale)
-      ctx.drawImage(image,area.x*sx,area.y*sy,area.width*sx,area.height*sy,0,0,w,h)
-      // Ignore blank gaps and trim the surrounding paper.
-      const pixels=ctx.getImageData(0,0,w,h)
-      let left=w,right=0,top=h,bottom=0,count=0
-      for(let i=0;i<w*h;i++){
-        const j=i*4,d=pixels.data
-        if(d[j+3]<100 || Math.min(d[j],d[j+1],d[j+2])>208)continue
-        const x=i%w,y=Math.floor(i/w)
-        left=Math.min(left,x);right=Math.max(right,x)
-        top=Math.min(top,y);bottom=Math.max(bottom,y);count++
-      }
-      if(count<w*h*.002 || bottom-top<h*.16 || right-left<w*.15)return
-      canvas.width=right-left+9
-      canvas.height=bottom-top+9
-      ctx.putImageData(pixels,4-left,4-top)
-      canvas.hidden=false
+      canvas.hidden=!drawFigure(page,caption,image,canvas)
     }
     image.src=page.image
     return ()=>{image.onload=null;canvas.hidden=true}
   },[page,caption])
-  return <figure className="doc-figure"><canvas ref={ref} hidden aria-hidden="true"/>
+  const area=figureArea(page,caption)
+  return <figure className="doc-figure" data-wide={!!area&&area.width>page.width*.55}><canvas ref={ref} hidden aria-hidden="true"/>
     <figcaption className="doc-caption">{caption}</figcaption></figure>
 }
 
+function Byline({name,affiliations}:{name:string,affiliations:string[]}){
+  const markers=affiliations.map(s=>s.match(/^([a-z])\s+/)?.[1]).filter(Boolean)
+  if(!markers.length)return <>{name}</>
+  // Keep the underlying text unchanged for copied citations and annotations.
+  return <>{name.replace(/([a-zA-Z])\s+([\u0300-\u036f])/g,'$1$2').normalize('NFC')
+    .split(/([a-z](?:,\s*[∗*])?(?:\s+iD)?)(?=,|$)/g).map((s,i)=>
+      i%2&&markers.includes(s[0])?<sup key={i}>{s.replace(/\s+iD$/,'')}</sup>:s)}</>
+}
+
 export function TextPage({text,page}:{text:string,page:Page}) {
+  const columns=useMemo(()=>paperColumns(page),[page])
+  const [scan,setScan]=useState<{page:Page,count:number}>()
+  useEffect(()=>{
+    if(!page.scanned||!page.image||columns>1||page.sidewaysTable)return
+    const image=new Image()
+    image.onload=()=>setScan({page,count:scanColumns(image)})
+    image.src=page.image
+    return ()=>{image.onload=null}
+  },[page,columns])
   const doc=useMemo(()=>readingDocument(uprightGeometry(page,readingTurn(page)),text,layout),[page,text])
   const figures=useMemo(()=>figureSlots(page,text,doc.blocks),[page,text,doc])
   const summary=doc.title && doc.author && doc.info.length>=3 && doc.blocks.length &&
     doc.blocks.every(b=>b.kind==='body'||b.kind==='keywords')
-  return <article className="reading doc-reading">
+  return <article className="reading doc-reading" data-columns={scan?.page===page?scan.count:columns}>
+    {doc.running && <details className="doc-info doc-running" key={'running-'+page.number}>
+      <summary><span>{doc.running.page||page.number}쪽</span>{doc.running.author}</summary>
+      <p>{doc.running.journal}</p>
+    </details>}
+    {doc.journal && <div className="doc-journal">{doc.journal}</div>}
     {doc.title && <h1>{doc.title}</h1>}
-    {doc.author && <p className="doc-author">{doc.author}</p>}
+    {doc.author && <p className="doc-author"><Byline name={doc.author} affiliations={doc.affiliations||[]}/></p>}
+    {doc.affiliations?.map((s,i)=><p key={i} className="doc-affiliation">
+      {/^[a-z]\s+/.test(s)?<><sup>{s[0]}</sup>{s.slice(2)}</>:s}
+    </p>)}
     {!!doc.info.length && <details key={page.number} className="doc-info">
       <summary>{doc.title?'학술지 및 출판 정보':'머리말 및 쪽 정보'}</summary>
       {doc.info.map((line,i)=><p key={i}>{/[:：]$/.test(line)?<b>{line}</b>:line}</p>)}
     </details>}
     {!!summary && <h2 className="doc-inferred" title="첫 쪽의 배치로 추정한 구분입니다.">{/[가-힣]/.test(doc.title)?'초록':'Abstract'}</h2>}
     {doc.blocks.map((b,i)=>{
-      if(b.kind==='table')return <div className="text-table" key={i}><table><tbody>
-        {b.rows.map((r,j)=><tr key={j}>{r.map((cell,n)=><td key={n}>{cell}</td>)}</tr>)}
-      </tbody></table></div>
+      if(b.kind==='referenceTitle')return <h2 className="doc-ref-title" key={i}>{b.text}</h2>
+      if(b.kind==='reference'||b.kind==='continuation'){
+        const [before,journal,after]=journalParts(b.text)
+        return <p className={'doc-ref'+(b.kind==='continuation'?' continued':'')} key={i}>
+          {before}{journal&&<em>{journal}</em>}{after}
+        </p>
+      }
+      if(b.kind==='table'){
+        const numeric=numericColumns(b.rows)
+        return <div className="text-table" key={i}><table>
+          <thead><tr>{b.rows[0].map((cell,n)=><th key={n} scope="col" data-number={numeric[n]}>{cell}</th>)}</tr></thead>
+          <tbody>{b.rows.slice(1).map((r,j)=><tr key={j}>
+            {r.map((cell,n)=><td key={n} data-number={numeric[n]}>{cell}</td>)}
+          </tr>)}</tbody>
+        </table></div>
+      }
+      if(b.kind==='keywords'){
+        const terms=b.text.replace(/^(?:키워드|핵심어|주제어|key\s*words?|index\s*terms)\s*[:：]?\s*/i,'')
+          .split(/[\n;；]+/).map(t=>t.trim()).filter(Boolean)
+        if(terms.length)return <ul key={i} className="doc-terms" aria-label="주제어">
+          {terms.map((term,j)=><li key={j}>{term}</li>)}
+        </ul>
+      }
       if(b.kind==='heading'){
         const Heading=headingTag(b.text)
         return <Heading key={i}>{b.text}</Heading>

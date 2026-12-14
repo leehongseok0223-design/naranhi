@@ -4,7 +4,7 @@ import { reader } from './bridge'
 import './updates.css'
 
 const dismissalKey = 'naranhi.unified.dismissedVersion'
-type Notice = {version?:string, notes?:string[], message?:string, opening?:boolean,install?:boolean}
+type Notice = {version?:string, notes?:string[], message?:string, opening?:boolean,install?:boolean,setup?:boolean}
 
 function Launch() {
   return <svg className="update-launch" viewBox="0 0 420 162" aria-hidden="true">
@@ -84,7 +84,7 @@ export default function UpdateNotice({ privacy,busy,prepare }: { privacy: boolea
         }
         shown.current.add(result.version)
         const notes=result.notes?.filter(note=>note.trim()).slice(0,4)
-        setNotice({version:result.version,notes,install:result.install})
+        setNotice({version:result.version,notes,install:result.install,setup:result.setup})
         if(!force)void reader.NotifyUpdate(result.version).catch(()=>{})
       }catch{
         if(seq===request.current && force)setNotice({message:'공식 배포 정보를 확인할 수 없습니다. 잠시 후 다시 시도하세요.'})
@@ -122,7 +122,7 @@ export default function UpdateNotice({ privacy,busy,prepare }: { privacy: boolea
   },[privacy])
 
   if(!visible)return null
-  const {version,notes,message,opening,install}=notice
+  const {version,notes,message,opening,install,setup}=notice
   function close(){
     if(opening)return
     request.current++
@@ -135,7 +135,7 @@ export default function UpdateNotice({ privacy,busy,prepare }: { privacy: boolea
   async function open(direct=false){
     if(!version || opening)return
     const seq=++request.current
-    setNotice({version,notes,install,opening:true})
+    setNotice({version,notes,install,setup,opening:true})
     try{
       if(direct){
         await prepare?.()
@@ -145,7 +145,7 @@ export default function UpdateNotice({ privacy,busy,prepare }: { privacy: boolea
       await reader.OpenUpdate(version)
       if(seq===request.current)close()
     }catch{
-      if(seq===request.current)setNotice({version,notes,install,message:direct?'업데이트를 시작하지 못했습니다. 저장 상태와 연결을 확인한 뒤 다시 시도하세요.':'배포 페이지를 열 수 없습니다. 연결 설정을 확인해 주세요.'})
+      if(seq===request.current)setNotice({version,notes,install,setup,message:direct?'업데이트를 시작하지 못했습니다. 저장 상태와 연결을 확인한 뒤 다시 시도하세요.':'배포 페이지를 열 수 없습니다. 연결 설정을 확인해 주세요.'})
     }
   }
   return <dialog ref={dialog} className="update-notice" aria-labelledby="update-title"
@@ -157,10 +157,10 @@ export default function UpdateNotice({ privacy,busy,prepare }: { privacy: boolea
       {!!notes?.length && <ol>{notes.map((note,i)=><li key={i}>{note}</li>)}</ol>}
       {message && <p role="status">{message}</p>}
       {version ? <>
-        <p className="update-guide">{install?(busy?'현재 작업이 끝나면 업데이트할 수 있습니다.':'보관함과 번역 기록을 유지하고 기존 앱을 교체한 뒤 자동으로 다시 엽니다.'):
+        <p className="update-guide">{install?(busy?'현재 작업이 끝나면 업데이트할 수 있습니다.':setup?'설치 폴더 밖에서 실행 중입니다. 설치 파일을 검증한 뒤 앱을 닫고 설치 마법사를 엽니다.':'보관함과 번역 기록을 유지하고 기존 앱을 교체한 뒤 자동으로 다시 엽니다.'):
           <>공식 배포 페이지에서 {notes?.length?'':'변경 사항과 '}설치 파일을 확인하세요.</>}</p>
         <button className="primary update-open" onClick={()=>open(!!install)} disabled={opening||!!(install&&busy)}>
-          {opening?(install?'저장 및 업데이트 준비 중…':'배포 페이지 여는 중…'):'업데이트하기'}{!install&&<ExternalLink/>}
+          {opening?(install?'저장 및 업데이트 준비 중…':'배포 페이지 여는 중…'):(install?'업데이트하기':'배포 페이지 열기')}{!install&&<ExternalLink/>}
         </button>
         <div className="update-options">
           {install&&<button disabled={opening} onClick={()=>open(false)}>직접 설치</button>}

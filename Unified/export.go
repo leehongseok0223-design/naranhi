@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"html"
 	"image/png"
 	"os"
@@ -41,6 +42,17 @@ func validExportName(name string) bool {
 }
 
 func exportFile(ctx context.Context, filename, body string, choose func(context.Context, wails.SaveDialogOptions) (string, error)) (bool, error) {
+	return exportWithImages(ctx, filename, body, nil, choose)
+}
+
+func (a *App) ExportMarkdown(filename, body string, images []string) (bool, error) {
+	if !strings.EqualFold(filepath.Ext(filename), ".md") {
+		return false, errExportName
+	}
+	return exportWithImages(a.appContext(), filename, body, images, wails.SaveFileDialog)
+}
+
+func exportWithImages(ctx context.Context, filename, body string, images []string, choose func(context.Context, wails.SaveDialogOptions) (string, error)) (bool, error) {
 	if !validExportName(filename) {
 		return false, errExportName
 	}
@@ -94,6 +106,50 @@ func exportFile(ctx context.Context, filename, body string, choose func(context.
 	if ctx.Err() != nil {
 		return false, nil
 	}
+	if len(images) == 0 {
+		return writeNewFile(target, data)
+	}
+	if ext != ".md" {
+		return false, errExportName
+	}
+	// Every export owns a new sibling folder. Only remove files we created.
+	dir, err := os.MkdirTemp(filepath.Dir(target), "figures-")
+	if err != nil {
+		return false, errExportWrite
+	}
+	var written []string
+	committed := false
+	defer func() {
+		if !committed {
+			for _, file := range written {
+				os.Remove(file)
+			}
+			os.Remove(dir)
+		}
+	}()
+	var refs strings.Builder
+	refs.WriteString("\n")
+	for i, image := range images {
+		if ctx.Err() != nil {
+			return false, nil
+		}
+		pixels, err := exportBinary(".png", image)
+		if err != nil {
+			return false, err
+		}
+		name := fmt.Sprintf("figure-%03d.png", i+1)
+		path := filepath.Join(dir, name)
+		if _, err := writeNewFile(path, pixels); err != nil {
+			return false, err
+		}
+		written = append(written, path)
+		fmt.Fprintf(&refs, "\n[naranhi-figure-%d]: %s/%s", i+1, filepath.Base(dir), name)
+	}
+	committed, err = writeNewFile(target, append(data, refs.String()...))
+	return committed, err
+}
+
+func writeNewFile(target string, data []byte) (bool, error) {
 	// O_EXCL also covers a path replaced with a symlink while the dialog or
 	// converter was running. Never truncate or unlink an existing document.
 	f, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)

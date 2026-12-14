@@ -1,10 +1,108 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readingDocument,exportReading} from '../src/reading.ts'
+import {appendContinuation,readingDocument,exportReading,markdownPage} from '../src/reading.ts'
 import {layout,previewParagraphs} from '../src/layout.ts'
+import {paperColumns} from '../src/paperColumns.ts'
 
 const line=(text,y,size=10,bold=false)=>({text,y,size,bold,x:60,width:320,height:size,color:'#111',italic:false})
 const sheet=(lines,originalRows=[])=>({lines,originalRows,number:1,text:lines.map(l=>l.text).join('\n'),width:600,height:800})
+
+test('flattened scan byline and abstract survive both text view and Markdown',()=>{
+  const page={...sheet([]),scanned:true}
+  const title='인간의 행위주체성에서 자기효능감의 기제'
+  const body='이 논문에서는 자기효능감을 다룬다.'
+  const text=title+' ALBERT BANDURA Stanford University 초록: '+body
+  const doc=readingDocument(page,text,layout)
+  assert.equal(doc.title,title)
+  assert.equal(doc.author,'ALBERT BANDURA')
+  assert.deepEqual(doc.affiliations,['Stanford University'])
+  assert.equal(exportReading(doc,true),['# '+title,'**ALBERT BANDURA**','*Stanford University*','## 초록',body].join('\n\n'))
+  assert.equal(readingDocument({...page,number:2},text,layout).title,'')
+  assert.equal(readingDocument(page,text.replace('Stanford University ',''),layout).title,'')
+})
+test('finished page Markdown keeps captions, numeric alignment, literal pipes and page order',()=>{
+  const doc=readingDocument({...sheet([]),scanned:true},'표 1. 측정값\n집단\t평균\t비율\nA|B\t−0.12*\t28%\nC\t.42\t—',layout)
+  const md=markdownPage(7,exportReading(doc,true))
+  assert.equal(md,'**표 1. 측정값**\n\n| 집단 | 평균 | 비율 |\n| --- | ---: | ---: |\n| A\\|B | −0.12* | 28% |\n| C | .42 | — |\n\n*— 7쪽 —*')
+  assert.ok(exportReading(doc,false).includes('A|B\t−0.12*\t28%'))
+})
+test('scan layout distinguishes sustained columns from isolated labels without changing reading order',()=>{
+  for(const n of [1,2,3]){
+    const lines=Array.from({length:n},(_,j)=>Array.from({length:16},(_,i)=>({
+      ...line('본문을 읽습니다.',100+i*24),x:25+j*600/n,width:600/n-50
+    }))).flat()
+    assert.equal(paperColumns(sheet(lines)),n)
+    assert.equal(paperColumns(sheet(lines.slice(0,3))),1)
+  }
+  const text='수업 참여와 학습 경험\n김지연\n한국대학교 교육학과\n초록\n연구 내용입니다.'
+  const d=readingDocument({...sheet([]),scanned:true},text,layout)
+  assert.equal(d.title,'수업 참여와 학습 경험')
+  assert.equal(d.author,'김지연')
+  assert.deepEqual(d.affiliations,['한국대학교 교육학과'])
+  assert.deepEqual(d.blocks.map(b=>b.text),['초록','연구 내용입니다.'])
+})
+
+test('supplementary image reference stays attached to its unique caption',()=>{
+  const p={...sheet([line('Fig. S1a. Scores',430)]),image:'data:',scanned:true}
+  const text='그림 S1a. 측정 결과\n그림 S1a에서 두 집단을 비교한다.'
+  const doc=readingDocument(p,text,layout)
+  assert.deepEqual([...figureSlots(p,text,doc.blocks)],[0])
+  const md=exportReading(doc,true,new Map([[0,'naranhi-figure-1']]))
+  assert.equal(md,'![그림 S1a. 측정 결과][naranhi-figure-1]\n\n**그림 S1a.** 측정 결과\n\n그림 S1a에서 두 집단을 비교한다.')
+  assert.ok(!exportReading(doc,true).includes('!['))
+})
+
+test('APA entries retain one paragraph per work and join split DOIs across rows',()=>{
+  const rows=['References','Lee, A., & Jones, B. (2025). Learning','with AI. Learning Research, 12(3), 21–32. https://doi.org/10.1234/x-','123','박지영 (2024). 학습 이론. 교육연구, 4(2), 12–20.','Appendix A','Supplementary text.']
+  const page={...sheet(rows.map((s,i)=>line(s,80+i*25))),number:9}
+  const doc=readingDocument(page,page.text,layout)
+  assert.deepEqual(doc.blocks.filter(b=>b.kind==='reference').map(b=>b.text),[rows[1]+' '+rows[2]+rows[3],rows[4]])
+  assert.match(exportReading(doc,true),/\*Learning Research, 12\*\(3\)/)
+  assert.match(exportReading(doc,false),/Appendix A/)
+})
+test('continuing an APA list hides only a running author header and keeps the opening fragment',()=>{
+  const rows=['L. Yan and D. Gasevic','and motivation (Vol. 2, pp. 89–195). Academic Press. https://doi.org/10.1016/S0079-','7421(08)60422-3','Smith, B. (2024). Learning assessment.']
+  const page={...sheet(rows.map((s,i)=>line(s,i?70+i*20:22))),number:10}
+  const doc=readingDocument(page,page.text,layout)
+  assert.equal(doc.blocks[0].kind,'continuation')
+  assert.equal(doc.blocks[0].text,rows[1]+rows[2])
+  assert.equal(doc.blocks[1].kind,'reference')
+  const previous={title:'',author:'',info:[],blocks:[{kind:'reference',text:'Atkinson, R. (1968). Learning'}]}
+  appendContinuation(previous,doc)
+  assert.match(exportReading(previous,true),/Learning and motivation/)
+  assert.equal(doc.blocks[0].kind,'reference')
+})
+
+test('first page separates the publisher strip, byline, affiliations and keyword list',()=>{
+  const rows=['Contents lists available at ScienceDirect','Journal of Learning','journal homepage: www.example.org/journal','인공지능 시대의 학습 이론','Jane Leea iD, John Smithb,*','a 서울대학교 b 한국대학교','논문 정보','키워드:','학습 이론','인간-AI 상호작용','초록','연구 내용을 설명한다.']
+  const page=sheet(rows.map((s,i)=>line(s,75+i*24)))
+  const doc=readingDocument(page,page.text,layout)
+  assert.equal(doc.title,rows[3])
+  assert.equal(doc.journal,rows[1])
+  assert.equal(doc.author,rows[4])
+  assert.equal(doc.blocks[0].text,'주제어')
+  assert.doesNotMatch(exportReading(doc,true),/논문 정보|키워드:/)
+  assert.deepEqual(doc.affiliations,['a 서울대학교','b 한국대학교'])
+  assert.ok(doc.info.includes(rows[2]))
+  assert.equal(doc.blocks.find(b=>b.kind==='keywords')?.text,'키워드:\n학습 이론\n인간-AI 상호작용')
+  assert.match(exportReading(doc,true),/^# 인공지능 시대의 학습 이론/)
+  assert.match(exportReading(doc,true),/연구 내용을 설명한다/)
+  assert.equal(readingDocument({...page,number:2},page.text,layout).journal,undefined)
+})
+
+test('running header separates journal, author and printed page without removing body numbers',()=>{
+  const lines=[line('L. Yan and D. Gaševic´',12,8),line('Computers and Education: Artificial Intelligence 11 (2026) 100684',28,8),
+    line('학습자는 다양한 전략을 선택한다.',130,12),line('2',787,8)]
+  const page={...sheet(lines),number:2}
+  const doc=readingDocument(page,page.text,layout)
+  assert.equal(doc.running?.author,'L. Yan and D. Gašević'.normalize('NFC'))
+  assert.equal(doc.running?.page,'2')
+  assert.equal(doc.running?.journal,lines[1].text)
+  assert.equal(doc.blocks.length,1)
+  assert.equal(doc.blocks[0].text,lines[2].text)
+  const normal=sheet([line('논문 정보',120,14,true),line('연구 방법을 설명한다.',210)])
+  assert.match(exportReading(readingDocument(normal,normal.text,layout),true),/논문 정보/)
+})
 
 test('Korean clauses continue across columns in reading, TXT and Markdown',()=>{
   const p=sheet([line('significant impact',690),{...line('on teaching.',80),x:340},{...line('What next?',120),x:340}])

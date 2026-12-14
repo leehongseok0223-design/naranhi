@@ -38,7 +38,7 @@ try {
         window.calls.push(force)
         if(window.failCheck)throw Error('mock')
         if(window.hold)await new Promise(resolve=>{window.release=resolve})
-        return {version:window.version??'3.4.5',url:'https://untrusted.invalid/',notes:window.notes,install:window.direct}
+        return {version:window.version??'3.4.5',url:'https://untrusted.invalid/',notes:window.notes,install:window.direct,setup:window.setup}
       },
       OpenUpdate:async version=>{if(window.failOpen)throw Error('mock');window.opened=version},
       InstallUpdate:async version=>{window.installed=version;throw Error('failed verification')},
@@ -88,10 +88,10 @@ try {
   assert.equal(await notice.locator('li').first().textContent(),'<img src=x onerror=alert(1)>')
   assert.equal(await page.locator('img,a').count(),0)
   await page.evaluate(()=>{window.failOpen=true})
-  await page.getByText('업데이트하기').click()
+  await page.getByText('배포 페이지 열기').click()
   await page.getByText(/배포 페이지를 열 수 없습니다/).waitFor()
   await page.evaluate(()=>{window.failOpen=false})
-  await page.getByText('업데이트하기').click()
+  await page.getByText('배포 페이지 열기').click()
   assert.equal(await page.evaluate(()=>window.opened),'3.4.6')
   await page.evaluate(()=>{window.version='3.4.5';window.notes=undefined})
   await send('check')
@@ -106,7 +106,15 @@ try {
   assert.equal(await page.evaluate(()=>window.installed),'3.4.8')
   await page.getByText('직접 설치').click()
   assert.equal(await page.evaluate(()=>window.opened),'3.4.8')
-  await page.evaluate(()=>{window.version='';window.direct=false})
+  await page.evaluate(()=>{window.version='3.4.9';window.setup=true})
+  await send('check')
+  await page.getByText(/설치 마법사/).waitFor()
+  await page.getByText('업데이트하기').click()
+  await page.getByText(/업데이트를 시작하지 못했습니다/).waitFor()
+  assert.equal(await page.evaluate(()=>window.installed),'3.4.9')
+  assert.equal(await page.evaluate(()=>window.opened),'3.4.8')
+  await page.getByLabel('업데이트 알림 닫기').click()
+  await page.evaluate(()=>{window.version='';window.direct=false;window.setup=false})
   await send('check')
   await page.getByText(/새 통합판이 없습니다/).waitFor()
   await page.keyboard.press('Escape')

@@ -1,4 +1,5 @@
 import {readingTurn,uprightGeometry} from './sideways'
+import {collectFigures} from './figure'
 import { useRef, useState } from 'react'
 import { Download, FileCheck, RotateCw, X } from 'lucide-react'
 import { reader } from './bridge'
@@ -6,7 +7,7 @@ import type { Paper } from './bridge'
 import { sampleText } from './sample'
 import { translatedPDF } from './pdfExport'
 import { layout } from './layout'
-import { exportReading, readingDocument } from './reading'
+import { appendContinuation, exportReading, markdownPage, readingDocument } from './reading'
 import type { useTranslation } from './Settings'
 
 export function audit(source:string,body:string){
@@ -56,17 +57,27 @@ export default function Tools({paper,tr,jump,report}:{
         setResults(list);setStatus('숫자와 분량을 비교했습니다. 해석은 원문과 대조해 주세요.')
       }else{
         const pages:string[]=[]
+        const images:string[]=[]
+        let prior:{n:number,doc:ReturnType<typeof readingDocument>,figures?:Map<number,string>}|undefined
         if(kind!=='pdf')for(const [n,t] of entries){
           setStatus('문단 정리 중 '+(pages.length+1)+' / '+entries.length)
           const page=await reader.Preview(paper.id,n).catch(()=>null)
-          const content=page?exportReading(readingDocument(uprightGeometry(page,readingTurn(page)),t,layout),kind==='md'):t
-          pages.push((kind==='md'?'## '+n+'쪽\n\n':'['+n+'쪽]\n')+(content||t))
+          const doc=page?readingDocument(uprightGeometry(page,readingTurn(page)),t,layout):undefined
+          if(kind==='md'&&prior&&prior.n===n-1&&doc?.blocks[0]?.kind==='continuation'){
+            appendContinuation(prior.doc,doc)
+            pages[pages.length-1]=markdownPage(prior.n,exportReading(prior.doc,true,prior.figures))
+          }
+          const figures=kind==='md'&&page&&doc?await collectFigures(page,t,doc.blocks,images):undefined
+          prior=doc?{n,doc,figures}:undefined
+          const content=doc?exportReading(doc,kind==='md',figures):t
+          pages.push(kind==='md'?markdownPage(n,content||t):'['+n+'쪽]\n'+(content||t))
         }
         const body=kind==='pdf'? await translatedPDF(paper.id,entries,demo||tr.options.target==='ko',
           n=>setStatus('PDF 생성 중 '+n+' / '+entries.length)):pages.join('\n\n')
         const name=paper.title.replace(/[<>:"/\\|?*]/g,'_').slice(0,84)
-        const saved=await reader.Export(name+' '+tr.target+'.'+kind,body)
-        setStatus(saved?entries.length+'쪽을 저장했습니다.':'저장을 취소했습니다.')
+        const filename=name+' '+tr.target+'.'+kind
+        const saved=images.length?await reader.ExportMarkdown(filename,body,images):await reader.Export(filename,body)
+        setStatus(saved?entries.length+'쪽'+(images.length?'과 그림 '+images.length+'개를 함께 저장했습니다.':'을 저장했습니다.'):'저장을 취소했습니다.')
       }
     }catch(e){setStatus(String(e));if(!dialog.current?.open)report(e)}
     finally{setWorking(false)}

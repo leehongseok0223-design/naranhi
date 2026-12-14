@@ -46,6 +46,38 @@ func TestExportText(t *testing.T) {
 	}
 }
 
+func TestMarkdownImages(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "paper.md")
+	var sample bytes.Buffer
+	if err := png.Encode(&sample, image.NewRGBA(image.Rect(0, 0, 10, 10))); err != nil {
+		t.Fatal(err)
+	}
+	data := "data:image/png;base64," + base64.StdEncoding.EncodeToString(sample.Bytes())
+	save := func(images ...string) bool {
+		ok, err := exportWithImages(t.Context(), "paper.md", "![그림 1][naranhi-figure-1]", images, chooseExportPath(target))
+		return ok && err == nil
+	}
+	if save(data, "bad") {
+		t.Fatal("invalid image accepted")
+	}
+	if files, err := os.ReadDir(dir); err != nil || len(files) != 0 {
+		t.Fatal("partial export", files, err)
+	}
+	if !save(data) || save(data) {
+		t.Fatal("expected a single successful export")
+	}
+	body, err := os.ReadFile(target)
+	_, link, found := strings.Cut(string(body), "\n\n[naranhi-figure-1]: ")
+	if err != nil || !found || !filepath.IsLocal(link) {
+		t.Fatal("missing local reference", err)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, link))
+	if err != nil || !bytes.Equal(got, sample.Bytes()) {
+		t.Fatal("unreadable image", err)
+	}
+}
+
 func TestExportValidation(t *testing.T) {
 	dir := t.TempDir()
 	for _, name := range []string{"", "pdf", "../x.md", "a/b.md", "a\\b.md", "a.exe", "a.ris.exe", "path:stream.txt", "a\x00.txt", ".md", "hidden\u202etxt.md"} {

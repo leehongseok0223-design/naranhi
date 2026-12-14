@@ -59,7 +59,7 @@ export interface Reader {
   UpdateEnabled():Promise<boolean>
   NotifyUpdate(version:string):Promise<void>
   SetUpdateEnabled(enabled:boolean):Promise<void>
-  CheckUpdate(force:boolean):Promise<{version:string,url:string,notes?:string[],install?:boolean}>
+  CheckUpdate(force:boolean):Promise<{version:string,url:string,notes?:string[],install?:boolean,setup?:boolean}>
   InstallUpdate(version:string):Promise<void>
   BugReportInfo():Promise<string>
   SubmitBugReport(kind:string,description:string,reply:string,screenshot:string,id:string,symptom:string,consent:boolean,storeConsent:boolean):Promise<void>
@@ -80,6 +80,7 @@ export interface Reader {
   MarkTranslationKey(text:string): Promise<string>
   SaveMarks(id:string,marks:Mark[]): Promise<void>
   Export(name:string,body:string): Promise<boolean>
+  ExportMarkdown(name:string,body:string,images:string[]): Promise<boolean>
   Privacy(): Promise<boolean>
   SetPrivacy(enabled:boolean): Promise<void>
   List(): Promise<Paper[]>

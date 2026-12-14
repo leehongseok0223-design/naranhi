@@ -62,6 +62,23 @@ try{
   await page.click('#privacy')
   assert.doesNotMatch(await reader.innerText(),/에 전송됩니다/)
   await reader.locator('select').selectOption('page')
+  const rows=await suggestions[0].evaluateAll(buttons=>buttons.map(b=>b.getBoundingClientRect()))
+  assert.ok(rows.every((row,i)=>!i||row.top>=rows[i-1].bottom))
+  await reader.getByRole('button',{name:'선택한 글 질문하기'}).click()
+  await reader.getByRole('alert').waitFor()
+  await page.evaluate(()=>{
+    const sheet=document.createElement('div')
+    sheet.className='sheet'
+    sheet.textContent='선택한 원문 '.repeat(80)
+    document.body.append(sheet)
+    window.getSelection().selectAllChildren(sheet)
+    window.getSelection().setBaseAndExtent(sheet.firstChild,0,sheet.firstChild,sheet.textContent.length)
+  })
+  await reader.getByRole('button',{name:'선택한 글 질문하기'}).click()
+  await reader.getByRole('alert').waitFor({state:'hidden'})
+  assert.ok(await reader.evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await reader.getByRole('button',{name:/선택 해제/}).click()
+  await reader.getByRole('button',{name:'선택한 글 질문하기'}).waitFor()
   for(const [i,container] of [reader,library].entries()){
     const draft=container.locator('textarea')
     await draft.fill('작성 중인 질문')
