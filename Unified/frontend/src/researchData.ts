@@ -116,7 +116,8 @@ export const templates = {
   '연구 논문': ['국문 초록', '서론', '이론적 배경', '연구 방법', '연구 결과', '논의', '결론', 'Abstract'],
   '문헌 고찰': ['국문 초록', '서론', '문헌 선정', '주제별 분석', '논의', '결론', 'Abstract'],
 }
-export type Run = { text: string; bold?: boolean; italic?: boolean }
+export type ObjectData = { caption:string; image?:string; cells?:string[][] }
+export type Run = { object?:ObjectData; text: string; bold?: boolean; italic?: boolean }
 export type Section = { title: string; body: string; runs?: Run[] }
 
 export function sectionRuns(s: Section): Run[] {
@@ -197,6 +198,7 @@ export function renderDraft(draft: Draft, markdown = false) {
   const used = new Set<Source>()
   const title = draft.title.trim() || '제목 없는 원고'
   const blocks: { heading: boolean; runs: Run[] }[] = [{ heading: true, runs: [{text:title}] }]
+  const images:string[]=[]
   const sections = draft.sections.map(section => {
     const runs = substitute(section, marker => {
       const source = sources.get(marker)
@@ -207,6 +209,19 @@ export function renderDraft(draft: Draft, markdown = false) {
     if (section.title.trim()) blocks.push({heading:true, runs:[{text:section.title.trim()}]})
     if (section.body.trim()) blocks.push({heading:false, runs})
     const body = runs.map(r => {
+      if (r.object) {
+        const {caption,image,cells}=r.object
+        if(image){
+          if(!markdown)return '\n[그림] '+caption+'\n'
+          images.push(image)
+          return '\n\n!['+(caption||'그림').replace(/[[\]\\]/g,'\\$&')+'][naranhi-figure-'+images.length+']\n\n'
+        }
+        if(cells?.length){
+          const rows=cells.map(row=>markdown?'| '+row.map(c=>c.replace(/[\\|]/g,'\\$&')).join(' | ')+' |':row.join('\t'))
+          if(markdown)rows.splice(1,0,'| '+cells[0].map(()=>'---').join(' | ')+' |')
+          return '\n\n'+(caption?caption+'\n\n':'')+rows.join('\n')+'\n\n'
+        }
+      }
       if (!markdown || !(r.bold || r.italic)) return r.text
       const token = (r.bold ? '**' : '') + (r.italic ? '*' : '')
       return r.text.replace(/^([^\n]*?)$/gm, line => line.replace(/^(\s*)(\S(?:.*\S)?)(\s*)$/, (_, a, b, c) => a + token + b + token + c))
@@ -220,5 +235,5 @@ export function renderDraft(draft: Draft, markdown = false) {
   }
   if (refs.length) sections.push([(markdown ? '## ' : '') + '참고문헌', ...refs.map(s => s.reference)].join('\n\n'))
   const output = [(markdown ? '# ' : '') + title, ...sections].join('\n\n')
-  return { refs, output, blocks, invalid: /[⟦⟧]/.test(output) }
+  return { refs, output, blocks, images, invalid: /[⟦⟧]/.test(output) }
 }

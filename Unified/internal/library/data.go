@@ -67,6 +67,9 @@ func (s *Store) Data(scope, id string) (string, error) {
 
 func (s *Store) SetData(scope, id, b string) error {
 	limit := 8 << 20
+	if scope == "writing" {
+		limit = 32 << 20
+	}
 	if scope == "marks" {
 		limit = 64 << 20
 	}

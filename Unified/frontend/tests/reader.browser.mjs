@@ -26,7 +26,8 @@ try{
      if(s==='reader')localStorage.setItem('naranhi.startScreen',s)
      window.resumes=0
    },screen)
-   await page.evaluate(({f,title})=>{
+   await page.evaluate(({f,title,side})=>{
+     const sidemarks=side?[{id:'a',kind:'highlight',text:'Students recalled more after reading.',color:'#ffcc08',page:1,side:'original',rects:[[.1,.2,.4,.03]]},{id:'b',kind:'underline',text:'연구 참여자는 총 48명이었다.',color:'#60c567',page:2,side:'translated',rects:[[.1,.2,.4,.03]]},{id:'c',kind:'area',text:'',image:f[0].image,color:'#3794ff',page:2,side:'original',rects:[[.1,.3,.4,.08]]}]:[]
      const paper={title,id:'demo',page:1,pages:3,memo:''}
      const papers=[paper,{...paper,id:'b',title:'Learning by Reading'}]
      const store={'folders':[{id:'f',name:'학습'}],'organizationdemo':{folderIDs:['f'],tags:['교육']}}
@@ -37,7 +38,7 @@ try{
        Read:async(id,n)=>{paper.page=n;return {paper,page:f[n-1]}},Preview:async(_,n)=>f[n-1],
        PageText:async(_,n)=>f[n-1].text,RefreshMetadata:async()=>0,UpdateEnabled:async()=>false,
        Metadata:async id=>({title:papers.find(p=>p.id===id).title,authors:'Kim, Ara',year:'2025',journal:'Journal of Education',volume:'1',issue:'1',pages:'1–3',doi:''}),
-       Marks:async()=>[],FigureLabels:async()=>[],RegionHistory:async()=>[],Usage:async()=>511,
+       Marks:async()=>sidemarks,FigureLabels:async()=>[],RegionHistory:async()=>[],Usage:async()=>511,
        SaveMemo:async(_,body)=>{paper.memo=body;window.memo=body},
        LoadData:async(s,id)=>JSON.stringify(store[s+id])||'',SaveData:async(s,id,body)=>{store[s+id]=JSON.parse(body)},
        ServiceStatus:async id=>({id,ready:id==='chatgpt',installed:true,name:id==='chatgpt'?'ChatGPT':'Claude'}),
@@ -48,11 +49,44 @@ try{
        PlanOrganization:async q=>{window.proposed=q;return {summary:'태그 추가 및 분류',changes:[{id:'demo',newFolder:'독서 연구',addTags:['독서'],journal:'Reading'}]}},
        ApplyOrganization:async plan=>{window.writes.push(plan)}
      }}}
-   },{f:fixtures,title})
+   },{f:fixtures,title,side:!!process.env.MARK_SIDEBAR})
    for(const f of app.outputFiles)if(f.path.endsWith('.css'))await page.addStyleTag({content:f.text})
    for(const f of app.outputFiles)if(f.path.endsWith('.js'))await page.addScriptTag({content:f.text})
    if(screen==='catalog')await page.locator('.catalog').waitFor()
    else await page.locator('.tr-page').first().waitFor()
+ }
+ if(process.env.MARK_SIDEBAR){
+   await start()
+   const panel=page.locator('aside.library')
+   await panel.waitFor()
+   const clickButton=name=>page.getByRole('button',{name,exact:true}).first().click()
+   if(process.env.MARK_SIDEBAR!=='before'){
+     await panel.locator('.mark-card').first().waitFor()
+     await page.evaluate(()=>{window.runtime={...window.runtime,ClipboardSetText:async t=>{window.clip=t;return true}}})
+     assert.equal(await panel.locator('.mark-card').count(),3)
+     await panel.getByLabel('표시 검색').fill('연구')
+     assert.equal(await panel.locator('.mark-card').count(),1)
+     await panel.getByLabel('표시 검색').fill('')
+     await clickButton('노랑 필터')
+     await clickButton('표시 복사')
+     assert.match(await page.evaluate(()=>window.clip),/Students/)
+     await clickButton('노랑 필터')
+     await panel.locator('input[type=checkbox]').first().check()
+     await panel.locator('input[type=checkbox]').last().check()
+     await clickButton('2개 메모에 추가')
+     await page.waitForFunction(()=>window.memo?.includes('Students')&&window.memo.includes('[영역'))
+     await page.locator('.memo-areas img').waitFor()
+     await clickButton('표시 모음')
+     assert.equal(await panel.isVisible(),false)
+     await clickButton('표시 모음')
+   }
+   if(!await page.locator('#reader-notes').isVisible())await clickButton('메모')
+   await clickButton('논문 채팅')
+   await page.locator('.chat-log').waitFor()
+   if(out)await page.screenshot({path:join(out,'marks-chat.png')})
+   assert.deepEqual(errors,[])
+   await browser.close()
+   process.exit(0)
  }
  await start(undefined,'catalog')
  assert.equal(await page.evaluate(()=>window.resumes),0)

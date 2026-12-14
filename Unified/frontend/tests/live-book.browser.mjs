@@ -85,7 +85,7 @@ try {
     assert.deepEqual(await page.locator('header,.mark-tools,.second-bar,.pane>.tools,footer,.status').evaluateAll(
       nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className)),[], 'clipped actions at '+width)
   }
-  await page.getByRole('button',{name:'논문 보관함',exact:true}).click()
+  await page.getByRole('button',{name:'표시 모음',exact:true}).click()
   await page.locator('.library').waitFor()
   await page.locator('header').getByRole('button',{name:'메모',exact:true}).click()
   assert.ok(!await page.locator('.library').isVisible())

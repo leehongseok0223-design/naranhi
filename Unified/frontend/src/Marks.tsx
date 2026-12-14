@@ -1,6 +1,6 @@
 import {createContext, useContext, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import type {PointerEvent as ReactPointer, ReactNode} from 'react'
-import {Copy, Download, Hand, Highlighter, MousePointer2, Scan, Sparkles, Strikethrough, Trash2, Underline, Undo2} from 'lucide-react'
+import {Search, NotebookPen, Copy, Download, Hand, Highlighter, MousePointer2, Scan, Sparkles, Strikethrough, Trash2, Underline, Undo2} from 'lucide-react'
 import {toCanvas} from 'html-to-image'
 import {reader, type View, type Mark, trackWrite} from './bridge'
 import {pageAngle,pdfPoint,pdfRect} from './rotation'
@@ -270,7 +270,7 @@ export function MarkProvider({view,children,jump,translationKey}:Props){
   </Context.Provider>
 }
 
-export function MarkTools(){
+export function MarkTools({sidebar}:{sidebar?:ReactNode}){
   const {view,ready,tool,color,setColor,choose,hasSelection,copy,undo}=useMarks()
   if(!view) return null
   function option(k:Tool){
@@ -278,6 +278,7 @@ export function MarkTools(){
     return <button key={k} title={labels[k]} aria-label={labels[k]} disabled={!ready&&k!=='hand'&&k!=='select'} aria-pressed={tool===k} onClick={()=>choose(k)}><Icon/><span>{labels[k]}</span></button>
   }
   return <div className="mark-tools" role="group" aria-label="논문 표시 도구" onMouseDown={e=>e.preventDefault()}>
+    {sidebar}{sidebar&&<div className="rule"/>}
     <div className="mark-modes">{option('hand')}{option('select')}</div>
     <div className="rule"/>
     {tools.filter(isPen).map(option)}
@@ -474,12 +475,40 @@ export function MarkLayer({side}:{side:Side}){
   </div>
 }
 
-export function MarkList(){
+function areaRef(m:Mark){return '[영역 '+m.id.slice(-10)+']'}
+
+export function MemoAreas({memo}:{memo:string}){
+  const {list,focus,copy}=useMarks()
+  const images=list.filter(m=>m.image&&memo.includes(areaRef(m)))
+  if(!images.length)return null
+  return <section className="memo-areas" aria-label="메모에 담은 영역">
+    {images.map(m=><div key={m.id}>
+      <button title={m.page+'쪽으로 이동'} onClick={()=>focus(m)}><img src={m.image} alt={m.page+'쪽 영역'}/></button>
+      <button aria-label="영역 복사" title="영역 복사" onClick={()=>copy(m)}><Copy/></button>
+    </div>)}
+  </section>
+}
+
+export function MarkList({add,disabled}:{add?:(text:string)=>void;disabled?:boolean}){
   const {view,scope,list,target,focus,copy,remove,notice}=useMarks()
   const [current,setCurrent]=useState(false)
+  const [query,setQuery]=useState('')
+  const [color,setColor]=useState('')
+  const [chosen,setChosen]=useState<string[]>([])
+  const [kind,setKind]=useState('')
   if(!view) return null
   const local=list.filter(m=>m.page===view.page.number)
-  const entries=(current?local:[...list]).sort((a,b)=>a.page-b.page)
+  const entries=(current?local:list).filter(m=>(!kind||kind===m.kind)&&(!color||color===m.color)&&
+    (m.text+' '+m.page+'쪽 '+sideLabel(m)+' '+labels[m.kind]).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>a.page-b.page)
+  const selected=entries.filter(m=>chosen.includes(m.id))
+  function excerpt(m:Mark){
+    return '['+m.page+'쪽 · '+sideLabel(m)+'] '+(m.image?areaRef(m)+(m.text?' '+m.text:''):m.text)
+  }
+  function send(items:Mark[]){
+    if(!add||!items.length||disabled)return
+    add(items.map(excerpt).join('\n\n'))
+    setChosen([])
+  }
   function sideLabel(m:Mark){
     if(m.side==='original')return '원문'
     if(!m.translationKey)return '이전 번역'
@@ -491,27 +520,50 @@ export function MarkList(){
     }catch{notice('영역 이미지를 저장하지 못했습니다.')}
   }
   return <section className="mark-list" aria-label="저장한 표시">
+    {add&&<>
+      <div className="aside-head"><Highlighter/><b>표시 모음</b><span>{list.length}</span></div>
+      <label className="search"><Search/><input type="search" aria-label="표시 검색" placeholder="내용 또는 쪽수 검색" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+      <div className="mark-filter">
+        <select aria-label="표시 종류" value={kind} onChange={e=>setKind(e.target.value)}>
+          <option value="">모든 표시</option>
+          {(['highlight','underline','strike','area'] as const).map(k=><option key={k} value={k}>{labels[k]}</option>)}
+        </select>
+        <div className="mark-swatches">{colors.filter(([,c])=>color===c||list.some(m=>m.color===c)).map(([name,c])=>
+          <button key={c} title={name+' 필터'} aria-label={name+' 필터'} aria-pressed={color===c} onClick={()=>setColor(color===c?'':c)}><i style={{background:c}}/></button>)}</div>
+      </div>
+    </>}
     <div className="mark-heading">
-      <b>표시</b>
-      <div className="grow"/>
+      {!add&&<b>표시</b>}
+      {!add&&<div className="grow"/>}
       <button aria-pressed={!current} onClick={()=>setCurrent(false)}>전체 {list.length}</button>
       <button aria-pressed={current} onClick={()=>setCurrent(true)}>현재 쪽 {local.length}</button>
     </div>
-    {entries.length===0?<p>글자나 영역을 표시하면 여기에 모입니다.</p>:
+    {entries.length===0?<p>{list.length?'조건에 맞는 표시가 없습니다.':'문장에 형광펜을 칠하거나 영역을 표시하면 여기에 모입니다.'}
+      {!!list.length&&<button onClick={()=>{setCurrent(false);setColor('');setKind('');setQuery('')}}>필터 초기화</button>}</p>:
     <div className="mark-entries">{entries.map(m=>
-      <div key={m.id} className={'mark-card'+(target?.id===m.id?' active':'')}>
+      <div key={m.id} style={{borderLeft:'4px solid '+m.color}} className={'mark-card'+(target?.id===m.id?' active':'')}>
         <div className="mark-meta">
-          <span style={{backgroundColor:m.color}}/>
+          {add?<input type="checkbox" aria-label={m.page+'쪽 '+labels[m.kind]+' 선택'} checked={chosen.includes(m.id)}
+            onChange={e=>setChosen(e.target.checked?[...chosen,m.id]:chosen.filter(id=>id!==m.id))}/>:<span style={{backgroundColor:m.color}}/>}
           {m.page}쪽 · {sideLabel(m)} · {labels[m.kind]}
+        </div>
+        <button className="mark-jump" title={m.page+'쪽으로 이동'} onClick={()=>focus(m)}>
+          {m.image?<img src={m.image} alt="선택한 영역"/>:<span>{m.text}</span>}
+        </button>
+        <div className="mark-meta mark-actions">
+          {add&&<button disabled={disabled} onClick={()=>send([m])}><NotebookPen/>메모에 추가</button>}
           <div className="grow"/>
           {m.image&&<button aria-label="영역 PNG 저장" title="영역 PNG 저장" onClick={()=>save(m)}><Download/></button>}
           <button aria-label="표시 복사" title="표시 복사" onClick={()=>copy(m)}><Copy/></button>
           <button aria-label="표시 삭제" title="표시 삭제" onClick={()=>remove(m)}><Trash2/></button>
         </div>
-        <button className="mark-jump" title={m.page+'쪽으로 이동'} onClick={()=>focus(m)}>
-          {m.image?<img src={m.image} alt="선택한 영역"/>:<span>{m.text}</span>}
-        </button>
       </div>)}
+    </div>}
+    {add&&selected.length>0&&<div className="mark-batch">
+      <button disabled={disabled} onClick={()=>send(selected)}>{selected.length}개 메모에 추가</button>
+      <button title="선택한 내용 복사" aria-label="선택한 내용 복사" disabled={selected.some(m=>m.image)}
+        onClick={()=>copy({...selected[0],text:selected.map(excerpt).join('\n\n')})}><Copy/></button>
+      <button onClick={()=>setChosen([])}>취소</button>
     </div>}
   </section>
 }

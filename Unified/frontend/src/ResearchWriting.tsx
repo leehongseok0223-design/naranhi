@@ -1,3 +1,4 @@
+import {DraftObject} from './DraftObject'
 import DraftEditor, {type Insert} from './DraftEditor'
 import { useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, BookOpen, CheckCheck, Download, Minus, Plus, Trash2 } from 'lucide-react'
@@ -15,7 +16,7 @@ interface Props {
   getExcerpts: (id: string) => Promise<string[]>
   editMetadata: () => void
   notify: (message: string) => void
-  output: (name: string, body: string) => void
+  output: (name: string, body: string, images?:string[]) => void
 }
 
 const guidance: Record<string, string> = {
@@ -80,9 +81,9 @@ export default function ResearchWriting({ drafts, save, studies, study, credit =
       activate(0)
     }
   }
-  function insert(value: string, citation = false) {
+  function insert(value: string, citation = false, image?:string) {
     if (preview) { notify('편집으로 전환한 뒤 삽입할 위치를 선택하세요.'); return }
-    editor.current?.(value,citation)
+    editor.current?.(value,citation,image)
   }
   function edited(section:Section,citation:boolean) {
     const next={...draft,sections:draft.sections.map((s,i)=>i===index?section:s)}
@@ -95,7 +96,10 @@ export default function ResearchWriting({ drafts, save, studies, study, credit =
       return
     }
     const name = draft.title.trim().replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) || '원고'
-    output(name + '.' + format, format === 'docx' ? 'NARANHI-DOCX/1\n'+JSON.stringify(rendered.blocks) : renderDraft(draft, format === 'md').output)
+    const result=format==='md'?renderDraft(draft,true):rendered
+    if ((format==='hwpx'||format==='txt') && result.blocks.some(b=>b.runs.some(r=>r.object)))
+      notify('그림과 표 서식은 Word 또는 Markdown으로 저장하세요.')
+    output(name + '.' + format, format === 'docx' ? 'NARANHI-DOCX/1\n'+JSON.stringify(result.blocks) : result.output, result.images)
   }
   return <>
     <div className="rs-side rs-left">
@@ -143,7 +147,7 @@ export default function ResearchWriting({ drafts, save, studies, study, credit =
       </div>
       {preview ? <article className="rs-preview rs-copyable" style={{ fontSize: size }}>{rendered.blocks.map((block,i)=>
         <div key={i} className={block.heading?'rs-heading':''}>{block.runs.map((r,j)=>
-          <span key={j} style={{fontWeight:r.bold?700:undefined,fontStyle:r.italic?'italic':undefined}}>{r.text}</span>)}</div>)}</article> :
+          r.object?<DraftObject key={j} data={r.object}/>:<span key={j} style={{fontWeight:r.bold?700:undefined,fontStyle:r.italic?'italic':undefined}}>{r.text}</span>)}</div>)}</article> :
         <div className="rs-editor">
           <input aria-label="원고 제목" placeholder="원고 제목" value={draft.title} onChange={e => update({ ...draft, title: e.target.value })}/>
           <input aria-label="절 제목" placeholder="절 제목" value={section.title} onChange={e => changeSection({ ...section, title: e.target.value })}/>

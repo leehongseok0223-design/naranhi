@@ -74,3 +74,32 @@
   .mark-colors { margin:0 2px; gap:1px }
 }
 @media(max-width:850px) { .mark-tools { justify-content:flex-start } }
+
+.library .mark-list { flex:1; min-height:0; max-height:none; margin:0; padding:0; border:none; }
+.library .mark-list .aside-head { color:#243b40; }
+.library .mark-heading,.mark-filter,.mark-swatches,.mark-batch,.memo-areas,.memo-areas>div { display:flex; align-items:center; }
+.library .mark-heading { margin:0 12px 10px; padding:3px; background:#e8efed; border-radius:8px; }
+.library .mark-heading button { flex:1; padding:0; height:27px; }
+.library .mark-heading button[aria-pressed=true] { background:white; color:var(--pine); box-shadow:0 1px 3px #1529261a; }
+.mark-filter { margin:9px 12px; justify-content:space-between; flex-wrap:wrap; gap:5px; }
+.mark-filter select { max-width:100%; font-size:12px; padding:4px 0; border:none; background:transparent; color:var(--pine); }
+.mark-swatches button { padding:0; width:19px; height:22px; }
+.mark-swatches i { width:12px; height:12px; border-radius:50%; }
+.mark-swatches button[aria-pressed=true] i { outline:1.5px solid var(--pine); outline-offset:2px; }
+.library .mark-entries { padding:0 11px 12px; flex:1; }
+.library .mark-card { padding:9px 8px 5px; }
+.library .mark-card+.mark-card { margin-top:9px; }
+.library .mark-meta { gap:5px; }
+.library .mark-meta input { accent-color:var(--pine); margin:0 3px 0 2px; }
+.library .mark-jump { font-size:13px; line-height:1.58; margin:4px 0; }
+.library .mark-jump span { -webkit-line-clamp:7; }
+.library .mark-meta.mark-actions { gap:1px; flex-wrap:wrap; }
+.library .mark-actions button:first-child { width:auto; padding:0 3px; color:var(--pine); font-size:11px; gap:4px; }
+.library .mark-list p { line-height:1.8; margin:18px; word-break:keep-all; }
+.library .mark-list p button { margin:8px auto; }
+.mark-batch { justify-content:space-between; border-top:1px solid var(--line); flex-wrap:wrap; padding:8px; }
+.mark-batch button { color:var(--pine); font-size:12px; padding:0 5px; }
+.memo-areas { overflow-x:auto; flex:none; gap:10px; padding:6px 0; }
+.memo-areas button { height:auto; padding:4px; }
+.memo-areas img { width:95px; height:60px; object-fit:contain; }
+.second-bar .mark-tools { justify-content:safe center; }

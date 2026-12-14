@@ -93,14 +93,14 @@ export default function Chat({paper,papers,service,privacy,openPaper,add,initial
     {error && <small role="alert" className="failure">{error}</small>}
     <div className="chat-composer">
       <textarea rows={2} aria-label="논문 질문" value={message} disabled={busy||privacy} onChange={e=>setMessage(e.target.value)}
-        placeholder="질문을 입력하세요" onKeyDown={e=>{
+        placeholder="질문을 입력하세요 · Enter로 보내기" onKeyDown={e=>{
           if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void ask()}
         }}/>
       <div className="row">
         <button className="chat-selection" title={selected?'선택 해제 · '+selected:undefined}
           aria-label={selected?'선택 해제 · '+selected.slice(0,40):undefined}
           disabled={busy||privacy} onMouseDown={e=>e.preventDefault()} onClick={toggleSelection}>
-          <TextQuote/><span>{selected||'선택한 글 질문하기'}</span>{selected&&<X/>}
+          <TextQuote/><span>{selected?'선택 해제 · '+selected:'선택한 글 질문하기'}</span>{selected&&<X/>}
         </button>
         {busy?<button className="icon" title="중지" onClick={()=>reader.CancelChat()}><Square/></button>:
           <button className="primary" title="질문 보내기" disabled={!message.trim()||privacy} onClick={()=>void ask()}><ArrowUp/></button>}

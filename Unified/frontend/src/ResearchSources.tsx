@@ -116,7 +116,7 @@ interface SourcesProps {
   study: Study
   credit?: Study
   open: (page?: number) => void
-  insert: (text: string) => void
+  insert: (text: string, citation?:boolean, image?:string) => void
   edit: () => void
   cite: () => void
   getExcerpts: (id: string) => Promise<string[]>
@@ -160,7 +160,7 @@ export function Sources({ study, credit = study, open, insert, edit, cite, getEx
       marks && !marks.length && <p className="rs-help">PDF에 표시한 문장이 여기에 보입니다.</p>}
     {marks?.map(m => <div key={m.id} className="rs-source">
       <div className="rs-line rs-apart"><button onClick={() => open(m.page)}><ArrowUpRight/>{m.page}쪽 · {m.side === 'original' ? '원문' : '번역'} · {kinds[m.kind]}</button>
-        <button onClick={() => insert(markText(m))}>삽입</button></div>
+        <button onClick={() => m.image ? insert(markText(m),false,m.image) : insert(markText(m))}>{m.image?'그림 삽입':'삽입'}</button></div>
       {m.image && <img loading="lazy" src={m.image} alt={m.page + '쪽 선택 영역'}/>}
       {!!m.text && <p className="rs-copyable">{m.text}</p>}
     </div>)}

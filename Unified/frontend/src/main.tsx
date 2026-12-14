@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import type { PointerEvent } from 'react'
 import { reader, flushWrites } from './bridge'
-import { MarkProvider, MarkTools, MarkList, readerSelection, SelectionMenu } from './Marks'
+import { MarkProvider, MarkTools, MarkList, MemoAreas, readerSelection, SelectionMenu } from './Marks'
 import Insights, {type Focus} from './Insights'
 import UpdateNotice from './UpdateNotice'
 import {autoReference,startScreen} from './DataPanel'
@@ -517,12 +517,6 @@ function App() {
     <header>
       <div className="identity"><img alt="나란히" src="./brand.png"/></div>
       <div className="rule"/>
-      <button className={'icon' + (libraryVisible?' on':'')} aria-label="논문 보관함" title="논문 보관함" aria-pressed={libraryVisible}
-        onClick={()=>{
-          if(compact){setDrawer(libraryVisible?'':'library');setWhole(false);return}
-          if(large)wideView(false)
-          setLibrary(large || !library)
-        }}><PanelLeft/></button>
       <span className="doc-title" title={paper?.title}>{paper?.title}</span>
       <nav className="modes">
         {modes.map(([id,label,Icon])=><button key={id} disabled={!paper} aria-pressed={mode===id}
@@ -542,23 +536,39 @@ function App() {
         <button onClick={()=>begin('search')}><ScanSearch/>논문 검색</button>
         <button onClick={async()=>{setActiveID(paper?.id??'');await begin('research')}}><NotepadText/>연구실</button>
       </div>
-      {paper && <MarkTools/>}
+      {paper && <MarkTools sidebar={<button className={'icon' + (libraryVisible?' on':'')} aria-label="표시 모음" title="표시 모음" aria-pressed={libraryVisible}
+        onClick={()=>{
+          if(compact){setDrawer(libraryVisible?'':'library');setWhole(false);return}
+          if(large)wideView(false)
+          if(!library&&!wideReader.matches)setNotes(false)
+          setLibrary(large || !library)
+        }}><PanelLeft/><span>표시 모음</span></button>}/>}
       <button className="find" disabled={!paper} title="원문 검색과 목차" onClick={()=>begin('find')}><ListTree/>본문 찾기</button>
     </div>
     <main className={[large?'wide-reader':'',whole?'half':'',compact?'compact':''].join(' ')}>
       {compact && drawer && !expanded && !whole &&
         <button className="drawer-shade" aria-label="사이드바 닫기" onClick={()=>setDrawer('')}/>}
       {(compact?libraryVisible:library) && <aside className="library" style={{width:libWidth}}>
+        {paper ? <MarkList key={paper.id} add={text=>{
+          if(loading)return
+          appendMemo(text)
+          setExpanded(false);setWhole(false);setTab('memo');showNotes()
+          if(!compact&&!wideReader.matches)setLibrary(false)
+          requestAnimationFrame(()=>{
+            const input=textArea.current
+            if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);input.scrollTop=input.scrollHeight}
+          })
+        }} disabled={loading}/> : <>
         <div className="aside-head"><Library/><b>논문 보관함</b><span>{list.length}</span></div>
         <label className="search"><Search/><input aria-label="논문 검색" placeholder="제목 또는 파일명 검색"
           value={query} onChange={e=>setQuery(e.target.value)}/></label>
         <div className="recent">{query?'검색 결과':'최근 열어 본 순'}</div>
         <div className="items">
-          {filtered.map(item=><div className={'item'+(item.id===paper?.id?' active':'')} key={item.id}>
+          {filtered.map(item=><div className="item" key={item.id}>
             <button className="entry" disabled={loading} onClick={()=>navigate(()=>reader.Resume(item.id),false,true)}>
               <div className="row"><FileText/><b title={item.title}>{item.title}</b></div>
               <small>{isDemo(item) && <span>예제</span>}{item.page} / {item.pages}쪽
-                {(item.id===paper?.id ? memo : item.memo) && <StickyNote size={12}/>}</small>
+                {item.memo && <StickyNote size={12}/>}</small>
               <div className="progress"><div style={{width:item.page/item.pages*100+'%'}}/></div>
             </button>
             <button className="discard icon" aria-label={item.title+' 삭제'} title="보관함에서 삭제" disabled={loading}
@@ -567,6 +577,7 @@ function App() {
           {!filtered.length && <div className="nothing">{query?'검색 결과가 없습니다.':'보관함이 비어 있습니다.'}</div>}
         </div>
 
+        </>}
         <div className="grip" onPointerDown={e=>resize(e,true)}/>
       </aside>}
 
@@ -638,7 +649,7 @@ function App() {
           onChange={e=>saveMemo(e.target.value)}/>
         <div className="row note-state"><span>{memo.length}자</span><div className="grow"/>
           {failed?<button onClick={()=>saveMemo(memo)}>저장 재시도</button>:saving?'저장 중':'자동 저장됨'}</div>
-        {!expanded && <MarkList/>}</>}
+        <MemoAreas memo={memo}/></>}
       </aside>}
     </main>
     {panel==='catalog' && <Catalog conversations={threads.current} service={tr.service} privacy={privacy} papers={list} current={paper?.id??list[0]?.id??''}

@@ -46,6 +46,7 @@ try {
       LookupDOI:async doi => ({...sample,title:'조회한 제목',doi}),
       Excerpts:async () => ['[PDF 1쪽] 서론 발췌','[PDF 2쪽] 연구 방법 발췌','[PDF 3쪽] 결과 발췌',''],
       Marks:async () => [{id:'mark',page:3,kind:'highlight',side:'original',text:'Mean score 8.1'}],
+      ExportMarkdown:async (name,body,images)=>{window.exports.push([name,body,images]);return true},
       Export:async (name,body) => {window.exports.push([name,body]);return true},
     }}}
     window.runtime = {ClipboardSetText:async text => {window.copied=text;return true}}
@@ -112,15 +113,57 @@ try {
   assert.match(body,/Mean score 8.1/)
   assert.doesNotMatch(await page.locator('.rs-workspace').innerText(),/과거에 저장한|근거표|근거 편집/)
   await snap('writing')
+  await button('표')
+  await label('표 제목').fill('표 1. 학습 결과')
+  await label('1행 1열').evaluate(el=>{
+    const dt=new DataTransfer()
+    dt.setData('text/plain','집단\t평균\t인원\n실험군\t8.1\t20\n비교군\t6.2\t19')
+    el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))
+  })
+  assert.equal(await label('3행 2열').inputValue(),'6.2')
+  await button('본문에 넣기')
+  await editor.locator('table').click()
+  await label('3행 2열').fill('6.3')
+  await button('수정 완료')
+  await editor.press('Control+End')
+  await editor.evaluate(el=>{
+    const file=new File([new Uint8Array([1])],'test.png',{type:'image/png'})
+    const dt=new DataTransfer();dt.items.add(file)
+    el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,cancelable:true,bubbles:true}))
+  })
+  await page.locator('.rs-object-dialog [role=alert]').waitFor()
+  await page.locator('.rs-object-dialog').getByText('취소').click()
+  await button('그림')
+  const png=await page.evaluate(()=>{
+    const c=document.createElement('canvas'); c.width=280;c.height=70
+    const g=c.getContext('2d');g.fillStyle='#39655f';g.fillRect(0,0,230,26);g.fillStyle='#9cbcaf';g.fillRect(0,38,172,26)
+    return c.toDataURL().split(',')[1]
+  })
+  await page.locator('input[type=file]').last().setInputFiles({name:'chart.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})
+  await label('그림 설명').fill('그림 1. 집단별 점수')
+  await button('본문에 넣기')
+  await editor.locator('figure img').waitFor()
+  await editor.press('Control+End')
+  await page.keyboard.insertText('자료 끝')
+  assert.equal(await editor.locator('table').count(),1)
+  await editor.evaluate(e=>e.scrollTop=e.scrollHeight)
+  await snap('objects')
   await button('미리보기')
   const preview = await page.locator('.rs-preview').innerText()
   assert.ok(preview.includes('참고문헌') && preview.includes('표본 크기'))
   await label('원고 내보내기').selectOption('docx')
   const doc = await page.evaluate(()=>window.exports.at(-1)[1])
+  const objects=JSON.parse(doc.split('\n')[1]).flatMap(b=>b.runs).filter(r=>r.object)
+  assert.equal(objects[0].object.cells[2][1],'6.3')
+  assert.ok(objects[1].object.image.startsWith('data:image/png;'))
+  if(process.argv[2])await (await import('node:fs/promises')).writeFile(process.argv[2]+'/sample.json',doc.split('\n')[1])
   assert.ok(doc.startsWith('NARANHI-DOCX/1\n'))
   assert.ok(JSON.parse(doc.split('\n')[1]).some(b=>b.runs.some(r=>r.bold && r.text.includes('학습 결과'))))
   await label('원고 내보내기').selectOption('md')
   assert.match(await page.evaluate(()=>window.exports.at(-1)[1]),/\*\*학습 결과가 다르게 나타났다\.\*\*/)
+  const md=await page.evaluate(()=>window.exports.at(-1))
+  assert.ok(md[1].includes('| 비교군 | 6.3 | 19 |') && md[1].includes('![그림 1. 집단별 점수][naranhi-figure-1]'))
+  assert.equal(md[2].length,1)
   await label('원고 내보내기').selectOption('hwpx')
   assert.equal(await page.evaluate(() => window.exports.at(-1)[0]),'예비 연구.hwpx')
   await button('연구실 닫기')
@@ -128,6 +171,8 @@ try {
   await page.evaluate(() => window.show())
   await button('글쓰기')
   await editor.locator('strong').waitFor()
+  await editor.locator('figure img').waitFor()
+  assert.match(await editor.locator('table').innerText(),/6.3/)
   assert.equal(await label('원고 제목').inputValue(),'예비 연구')
   await button('미리보기')
   assert.equal(await page.locator('.rs-preview').innerText(),preview)

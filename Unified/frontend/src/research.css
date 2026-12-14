@@ -188,3 +188,28 @@
 .rs-format button[aria-pressed=true] { background:#dcece6; color:var(--pine); }
 .rs-preview>div { margin-bottom:1em; }
 .rs-preview .rs-heading { font-weight:700; font-size:1.2em; }
+
+.rs-format { flex-wrap:wrap; }
+.rs-object { display:block; margin:16px auto; max-width:100%; overflow:auto; line-height:1.5; white-space:normal; }
+.rs-rich .rs-object { cursor:pointer; border-radius:4px; }
+.rs-rich .rs-object:hover,.rs-object.ProseMirror-selectednode { outline:2px solid var(--pine); outline-offset:2px; }
+.rs-object img,.rs-object-dialog img { display:block; margin:auto; max-width:100%; height:auto; }
+.rs-object figcaption { font-size:.88em; color:var(--sub); text-align:center; padding:8px 0; }
+.rs-object:has(table) { display:flex; flex-direction:column; }
+.rs-object:has(table) figcaption { order:-1; text-align:left; font-weight:600; }
+.rs-object table,.rs-object-dialog table { border-collapse:collapse; width:100%; text-align:left; }
+.rs-object td,.rs-object th { min-width:64px; border:1px solid #ccd9d6; padding:7px 10px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.rs-object tr:first-child,.rs-object-dialog tr:first-child { background:#e7f1ed; color:var(--pine); font-weight:650; }
+.rs-object-dialog { margin:auto; border:1px solid var(--line); border-radius:16px; padding:22px; width:min(630px,94vw); max-height:90vh; color:inherit; background:white; box-shadow:0 16px 52px #13272426; }
+.rs-object-dialog[open] { display:flex; flex-direction:column; gap:14px; }
+.rs-object-dialog::backdrop { background:#12292450; }
+.rs-object-dialog img { max-height:40vh; object-fit:contain; min-height:0; }
+.rs-object-dialog>input,.rs-file { border:1px solid #cadad4; border-radius:8px; padding:10px; width:100%; }
+.rs-file { display:flex; gap:8px; align-items:center; color:var(--pine); cursor:pointer; }
+.rs-file input { flex:1; min-width:0; font-size:12px; }
+.rs-grid-scroll { overflow:auto; min-height:80px; max-height:45vh; }
+.rs-object-dialog td { border:1px solid #cadad4; min-width:110px; padding:0; }
+.rs-object-dialog td input { padding:10px; width:100%; background:transparent; font:inherit; color:inherit; }
+.rs-object-dialog input:focus { outline:2px solid var(--pine); outline-offset:-2px; }
+.rs-object-dialog [role=alert] { color:#983f35; }
+.rs-object-dialog .grow { flex:1; }

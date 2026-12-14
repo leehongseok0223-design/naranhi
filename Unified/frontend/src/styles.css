@@ -384,3 +384,11 @@ main.compact .scroll { padding:6px }
 @container (max-width:840px){ .pager .flow-switch span {display:none} }
 .flow-stack { min-height:var(--flow-length); display:flow-root }
 .flow-stack::before { content:''; display:block; height:var(--flow-before,0px) }
+
+.chat-start { width:min(100%,420px); margin:auto; }
+.chat-start button { width:100%; }
+.chat .chat-composer { background:white; }
+.chat-composer .chat-selection { max-width:calc(100% - 38px); }
+.second-bar .mark-tools button[aria-label="표시 모음"] { width:auto; }
+@media(max-width:1480px) { .second-bar .mark-tools button[aria-label="표시 모음"] span { display:none; } }
+.second-bar .mark-tools { justify-content:safe center; }

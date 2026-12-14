@@ -136,8 +136,8 @@ export default function Research({ papers, current, close, refresh, openPaper }:
       else notify('연구 자료 저장을 확인하지 못했습니다. 다시 저장해 주세요.')
     }
   }
-  async function output(name: string, body: string) {
-    try { if (await reader.Export(name, body)) notify('내보내기 완료') }
+  async function output(name: string, body: string, images?:string[]) {
+    try { if (await (images?.length ? reader.ExportMarkdown(name,body,images) : reader.Export(name, body))) notify('내보내기 완료') }
     catch (e) { notify(typeof e === 'string' ? e : '파일을 저장하지 못했습니다. 저장 위치와 파일 이름을 확인하세요.') }
   }
   function exportRefs(format: string, items: Study[]) {
