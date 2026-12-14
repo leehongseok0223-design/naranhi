@@ -2,8 +2,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {layout,equations,visibleText,keywordBreak,headingTag} from '../src/layout.ts'
 import {readingDocument} from '../src/reading.ts'
+import {readingTurn,uprightGeometry} from '../src/sideways.ts'
 
 const line=(text,x,y,width,extra={})=>({text,x,y,width,size:10,color:'#000',height:10,italic:false,bold:false,...extra})
+
+test('sideways tables allow long translations up to the next cell and keep axes intact',()=>{
+  const lines=['Prompt','Sample answer','Question one','Question two'].map((s,i)=>
+    line(s,50+Math.floor(i/2)*40,i%2?230:430,9,{height:i%2?120:30,vertical:true}))
+  const source={width:400,height:500,lines,text:lines.map(l=>l.text).join('\n')}
+  assert.equal(readingTurn(source),90)
+  assert.equal(readingTurn({...source,lines:lines.slice(0,1)}),0)
+  const view=uprightGeometry(source,90)
+  const [first,next]=layout(view,'상세해서는 안 됩니다.\n대답\n질문 하나\n질문 둘')
+  assert.ok(first.width>=100 && first.x+first.width<=next.x)
+  assert.equal(first.rows[0].preserve,false)
+  assert.equal(source.lines[0].vertical,true)
+})
 
 test('a translated sentence starting one row early moves to its own paragraph',()=>{
   const p=page([

@@ -23,6 +23,7 @@ export interface Line {
 }
 
 export interface Page {
+  sidewaysTable?: boolean
   scanned?: boolean
   number: number
   width: number

@@ -20,7 +20,7 @@ export function readingTurn(page:Page) {
 
 export function uprightGeometry(page:Page,turn:number):Page{
   if(!turn)return page
-  return {...page,width:page.height,height:page.width,lines:page.lines.map(l=>({
+  return {...page,sidewaysTable:true,width:page.height,height:page.width,lines:page.lines.map(l=>({
     ...l,vertical:!l.vertical,downward:false,width:l.height,height:l.width,
     x:turn===90?page.height-l.y-l.height:l.y,
     y:turn===90?l.x:page.width-l.x-l.width

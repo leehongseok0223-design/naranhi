@@ -590,7 +590,11 @@ export function layout(page:Page,translation:string):Box[] {
     // through a table cell or into the neighbouring column.
     // A wide table cell is often the first line of wrapped content.
     // Preserve its gutter even if its next column was extracted much later.
-    const expanded = b.rows.length===1 && first.tab && b.width>=b.size*12 ? b.width+b.size*.4
+    // A short last line in a sideways cell may translate to several words.
+    // Use the vacant space before the next cell rather than squeezing the line.
+    const expanded = page.sidewaysTable && b.rows.length===1 && !right && !first.preserve
+      ? b.width+Math.max(b.size*14,b.width*.38)
+      : b.rows.length===1 && first.tab && b.width>=b.size*12 ? b.width+b.size*.4
       : b.rows.length===1 && first.bold && !first.tab && !right && b.width<12*b.size
         ? b.width+Math.max(b.size*2,b.width*.75)
       : b.rows.length===1 ? b.width+Math.max(b.size*2,b.width*.38)
