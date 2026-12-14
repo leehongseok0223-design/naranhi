@@ -30,7 +30,6 @@
 .doc-reading .doc-keywords { font-size:.91em; color:#305954; white-space:pre-line }
 .doc-reading .doc-caption { font-size:.91em; font-weight:700; margin-top:1.4em }
 .doc-reading .text-table { overflow-x:auto; font-variant-numeric:tabular-nums }
-.doc-reading .text-table td { overflow-wrap:normal }
 .doc-reading .doc-contents { display:flex; align-items:baseline; gap:.5em; margin:0 0 .55em; line-height:1.55 }
 .doc-contents i { flex:1 0 1em; border-bottom:1px dotted #9aacb1 }
 .doc-contents span:last-child { flex:none; font-variant-numeric:tabular-nums; color:#315853 }
@@ -40,4 +39,4 @@
 
 .doc-reading .doc-figure {margin:1.4em 0;break-inside:avoid}
 .doc-reading .doc-figure canvas:not([hidden]) {display:block;max-width:100%;height:auto;margin:0 auto .55em}
-.doc-reading .text-table td {vertical-align:top;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.doc-reading .text-table td {min-width:7em;vertical-align:top;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
