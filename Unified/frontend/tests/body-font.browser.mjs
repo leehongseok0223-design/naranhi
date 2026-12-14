@@ -45,6 +45,22 @@ try{
       const s=getComputedStyle(p),r=p.getBoundingClientRect()
       return [Number(p.dataset.count),parseFloat(s.fontSize),s.transform,r.top,r.bottom]
     }))
+    const edges=await tab.locator('.tr-block').evaluateAll(nodes=>nodes.map(p=>{
+      const rect=p.getBoundingClientRect(), range=document.createRange()
+      range.selectNodeContents(p)
+      const ends=new Map()
+      for(const r of range.getClientRects())if(r.width){
+        const y=Math.round(r.top)
+        ends.set(y,Math.max(ends.get(y)??0,r.right))
+      }
+      return {align:getComputedStyle(p).textAlign,gaps:[...ends.values()].map(x=>rect.right-x)}
+    }))
+    const prose=edges.slice(1,-1)
+    assert.ok(prose.every(p=>p.align==='justify'))
+    const gaps=prose.flatMap(p=>p.gaps.slice(0,-1))
+    assert.ok(gaps.length && gaps.every(g=>Math.abs(g)<1),JSON.stringify(gaps))
+    assert.ok(prose.some(p=>p.gaps.at(-1)>10),'last lines should not be stretched')
+    assert.ok([edges[0],edges.at(-1)].every(p=>p.align!=='justify'))
     console.log(width,rows)
     if(process.argv[2]&&width===810){
       await tab.screenshot({path:process.argv[2]+'.png'})

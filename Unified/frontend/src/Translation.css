@@ -14,9 +14,11 @@
   overflow-wrap:anywhere; word-break:normal; line-break:strict; letter-spacing:-.01em;
   font-family:var(--reader-serif);
   color:var(--reader-ink,#252a2e); font-weight:var(--reader-weight,400) }
-p.tr-block:not([data-count="1"]) { text-wrap:pretty }
+p.tr-block:not([data-body]):not([data-count="1"]) { text-wrap:pretty }
 :is(h2,h3,h4).tr-block { letter-spacing:-.028em; word-break:keep-all; text-wrap:balance }
 .tr-mask { position:absolute; background:white; box-shadow:0 0 0 .12cqw white }
 [data-export] .scan-text h2 { display:none }
 .original-fragments { pointer-events:none }
 .original-fragments span { pointer-events:auto; overflow:hidden }
+
+.tr-block[data-body] { text-align-last:start; text-wrap:wrap; text-justify:inter-character }

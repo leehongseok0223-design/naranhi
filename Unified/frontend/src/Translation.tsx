@@ -18,7 +18,7 @@ export function translatedInk(color:string, bold:boolean) {
 
 // Keep non-text elements in their original coordinates. Text that cannot
 // reliably fit never turns the rest of the page into a continuous article.
-function Paragraph({b,page}:{b:Box,page:Page}) {
+function Paragraph({b,page,body}:{b:Box,page:Page,body:boolean}) {
   const width=page.width
   const unit=(n:number)=>100*n/width+'cqw'
   const first=b.rows[0],multi=b.rows.length>1
@@ -59,12 +59,13 @@ function Paragraph({b,page}:{b:Box,page:Page}) {
     offset=i+v.length
   }
   children.push(b.translation.slice(offset))
-  return <Tag className="tr-block" data-count={b.rows.length} data-font={labelSize}
+  return <Tag className="tr-block" data-body={body||undefined} data-count={b.rows.length} data-font={labelSize}
     style={{top:unit(b.y-(b.leading-first.height)/2),left:unit(b.x),
       width:unit(b.width),fontSize:unit(labelSize),lineHeight:unit(b.leading),
-      textIndent:unit(opening||contact?0:b.indent),textAlign:contact?'left':b.centered?'center':b.right?'right':'left',
+      textIndent:unit(opening||contact?0:b.indent),textAlign:contact?'left':b.centered?'center':b.right?'right':
+        body && multi && Tag==='p' && /[가-힣]/.test(b.translation)?'justify':'left',
       ...translatedInk(ink || '#17262d',first.bold),fontStyle:first.italic?'italic':'normal',
-      wordBreak:multi && b.width<=20*b.size && !first.tab && /[가-힣]/.test(b.translation)?'keep-all':undefined,
+      wordBreak:!body && multi && b.width<=20*b.size && !first.tab && /[가-힣]/.test(b.translation)?'keep-all':undefined,
       whiteSpace:contact?'pre-line':multi?'normal':'nowrap'}}
     title={b.translation}>{children}</Tag>
 }
@@ -78,6 +79,7 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
       .map(row=>({...row,label:b.translation!==b.text?b.translation:undefined})))
     return {blocks:uniqueLinks(all.filter((b,i)=>!seen.has(i)&&!b.rows[0].preserve)),rects,kept}
   },[page,text])
+  const group=useMemo(()=>pageBody(blocks),[blocks])
   const root=useRef<HTMLElement>(null)
   useLayoutEffect(()=>{
     const el=root.current
@@ -91,7 +93,6 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
       const height=(p:HTMLElement)=>p.getBoundingClientRect()[sideways?'width':'height']
       if(!scale)return
       const unit=(value:number)=>value*100/page.width+'cqw'
-      const group=pageBody(blocks)
       const body=blocks.map(b=>group.body.has(b))
       for(const [i,p] of paragraphs.entries()){
         const b=blocks[i]
@@ -193,6 +194,6 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
     {rects.map(({x,y,width,height},i)=><img className="scan math-crop" alt="원문 수식" key={'m'+i} src={page.image}
       data-crop={[x,y,width,height].join(',')}
       style={{clipPath:'inset('+[y/page.height,1-(x+width)/page.width,1-(y+height)/page.height,x/page.width].map(n=>n*100+'%').join(' ')+')'}}/>)}
-    {blocks.map((b,i)=><Paragraph key={i} b={b} page={page}/>)}
+    {blocks.map((b,i)=><Paragraph key={i} b={b} body={group.body.has(b)} page={page}/>)}
   </article>
 }
