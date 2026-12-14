@@ -1,15 +1,22 @@
-# 나란히 2.0.3
+<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 2.0.3 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
 
-**나란히는 PDF 원문과 번역을 한 화면에 펼쳐 놓고 읽는 Windows·Mac용 논문 리더입니다.** 논문을 검색하고, 문장과 그림을 발췌하고, 여러 연구를 비교하며 원고를 쓸 수 있습니다. 첫 실행 때 열리는 예제는 로그인 없이 읽을 수 있습니다. 내 논문을 번역하거나 논문에 관해 질문할 때는 본인의 ChatGPT 또는 Claude 계정을 연결합니다.
+<p align="center">
+  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
+  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Mac.zip"><img src="media/readme/btn-mac.svg" width="280" alt="Mac용 다운로드"></a>
+</p>
 
-| 운영체제 | 통합판 v2.0.3 다운로드 | 실행할 파일 |
-| --- | --- | --- |
-| Windows 10·11 x64 | [Windows 설치 EXE](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Windows-x64.exe) | `Naranhi-Unified-Windows-x64.exe` |
-| Apple Silicon Mac · macOS 13 이상 | [Mac용 ZIP](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Mac.zip) | `NaranhiUnified.app` |
+<p align="center">
+  <sub>Windows 10·11 x64 또는 Apple Silicon Mac · macOS 13 이상</sub><br>
+  <a href="#문헌-분석과-정리">새 기능과 사용법</a> · <a href="#설치와-파일-확인">설치 안내</a> · <a href="#업데이트">새 버전 알림</a> · <a href="https://leehongseok0223-design.github.io/naranhi/">홈페이지</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.3">릴리스와 SHA-256</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases">모든 버전</a>
+</p>
 
-[홈페이지와 화면 예시](https://leehongseok0223-design.github.io/naranhi/) · [30초 소개 영상](https://leehongseok0223-design.github.io/naranhi/#video) · [v2.0.3 릴리스와 SHA-256](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.3) · [모든 버전](https://github.com/leehongseok0223-design/naranhi/releases)
+<h3 align="center">30초로 보는 나란히</h3>
 
-[![나란히 원문과 번역 화면 미리보기. 누르면 30초 소개 영상으로 이동합니다.](media/naranhi-share-v1.jpg)](https://leehongseok0223-design.github.io/naranhi/#video)
+<p align="center"><a href="https://leehongseok0223-design.github.io/naranhi/#video"><img src="media/naranhi-share-v1.jpg" width="820" alt="나란히 원문과 번역 화면 미리보기. 누르면 30초 소개 영상으로 이동합니다."></a></p>
+
+---
+
+**나란히는 PDF 원문과 번역을 한 화면에 펼쳐 놓고 읽는 Windows·Mac용 논문 리더입니다.** 논문을 검색하고, 문장과 그림을 발췌하고, 여러 연구를 비교하며 원고를 쓸 수 있습니다. 첫 실행 때 열리는 예제는 로그인 없이 읽을 수 있습니다. 내 논문을 번역하거나 논문에 관해 질문할 때는 본인의 ChatGPT 또는 Claude 계정을 연결합니다. Windows에서는 `Naranhi-Unified-Windows-x64.exe`로 설치하고, Mac에서는 ZIP을 풀어 `NaranhiUnified.app`을 여세요.
 
 [설치](#설치와-파일-확인) · [예제로 시작](#예제로-시작하기) · [내 PDF 번역](#내-pdf-번역하기) · [문헌 분석과 정리](#문헌-분석과-정리) · [개인정보](#외부에-보내는-정보) · [백업과 이전](#백업과-이전) · [문제 해결](#문제-해결)
 
@@ -39,7 +46,11 @@
 </details>
 
 - **[Windows 설치](https://leehongseok0223-design.github.io/naranhi/#install)** · 설치 EXE를 실행하고 설치 폴더를 선택하세요. Microsoft Edge WebView2 런타임이 필요합니다. 이 버전에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
-- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple 메뉴의 **이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요. ZIP을 풀어 앱을 응용 프로그램 폴더로 옮기세요. 이 버전은 Apple 공증을 받지 않아 실행이 차단될 수 있습니다. 출처를 확인하고 신뢰하는 경우에만 [Apple 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
+- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple 메뉴의 **이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요. ZIP을 풀어 앱을 응용 프로그램 폴더로 옮기세요. 이 버전은 Apple 공증을 받지 않아 처음 열 때 경고가 뜹니다. 터미널에 아래 한 줄을 붙여 넣으면 ZIP의 SHA-256이 일치할 때만 이 앱의 다운로드 격리 표시를 지우고 앱을 엽니다. `FAILED`가 표시되면 실행하지 말고 다시 내려받으세요. 터미널 대신 [Apple 안내](https://support.apple.com/ko-kr/102445)의 **그래도 열기**를 사용해도 됩니다.
+
+  ```sh
+  (cd "$HOME/Downloads" && printf '%s\n' 'b166451f54d368f7d75b9ccb4ee1cefa76d02ae374e4317747e5eab638cfa44b  Naranhi-Unified-Mac.zip' | shasum -a 256 -c - && xattr -dr com.apple.quarantine /Applications/NaranhiUnified.app && open /Applications/NaranhiUnified.app)
+  ```
 
 ## 예제로 시작하기
 
