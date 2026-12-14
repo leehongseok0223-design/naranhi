@@ -1,13 +1,13 @@
-<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 Windows·Mac 통합판 2.0.5 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
+<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 Windows 2.0.6 · Mac 2.0.5 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
 
 <p align="center">
-  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.5/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
+  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.6/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
   <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.5/Naranhi-Unified-Mac.zip"><img src="media/readme/btn-mac.svg" width="280" alt="Mac용 다운로드"></a>
 </p>
 
 <p align="center">
   <sub>Windows 10·11 x64 또는 Apple Silicon Mac · macOS 13 이상</sub><br>
-  <a href="#문헌-분석과-정리">새 기능과 사용법</a> · <a href="#설치와-파일-확인">설치 안내</a> · <a href="#업데이트">새 버전 알림</a> · <a href="https://leehongseok0223-design.github.io/naranhi/">홈페이지</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.5">통합판 릴리스와 SHA-256</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases">모든 버전</a>
+  <a href="#문헌-분석과-정리">새 기능과 사용법</a> · <a href="#설치와-파일-확인">설치 안내</a> · <a href="#업데이트">새 버전 알림</a> · <a href="https://leehongseok0223-design.github.io/naranhi/">홈페이지</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.6">Windows 릴리스와 SHA-256</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.5">Mac 릴리스와 SHA-256</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases">모든 버전</a>
 </p>
 
 <h3 align="center">30초로 보는 나란히</h3>
@@ -27,12 +27,12 @@
 먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 위 릴리스의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows·Mac 통합판 2.0.5 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.6 · Mac 2.0.5 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'f596b57db68657dcb695acd64ac0835fd1bf7acdcca8e76fffbb541c4195eae6'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '1f32afa3664c85bb0c4b501b5e9bb2c83b7e373c3261362ee7d6a76d6b81ef4f'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
@@ -134,7 +134,11 @@
 
 **새 버전 알림**은 기본으로 켜져 있습니다. 앱을 열 때와 실행 중 하루 한 번 GitHub에서 운영체제에 맞는 정식 릴리스를 확인합니다. 이 요청에 논문과 메모는 포함되지 않습니다. 앱을 종료하거나 개인정보 보호 모드를 켜면 확인을 중단합니다.
 
-직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요. 설치 시점은 직접 정합니다. [최신 정식 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/latest)에서 변경 사항과 운영체제별 파일을 확인할 수 있습니다. 이름에 `Unified`가 없는 같은 버전의 ZIP은 구버전 알림과 호환되도록 제공하는 동일한 파일입니다. 운영체제에 맞는 파일 하나만 받으세요.
+직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요.
+
+**Windows 2.0.5 이하**에서는 [2.0.6 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.6/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+
+**Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. 설치 위치나 검증값을 확인할 수 없는 환경과 Mac에서는 배포 페이지에서 직접 설치합니다.
 
 ## 문제 해결
 
