@@ -5,6 +5,11 @@ import {clearHistory} from './Chat'
 import {storage} from './catalogData'
 import './dataPanel.css'
 
+const referenceKey='naranhi.autoReference'
+export function autoReference(){
+  try{return localStorage.getItem(referenceKey)==='yes'}catch{return false}
+}
+
 type Info={path:string,bytes:number,external:boolean}
 type Imported={added:number,skipped:number,memos:number,marks:number,translations:number,issues:string[],glossary?:string}
 declare module './bridge' {
@@ -15,6 +20,7 @@ declare module './bridge' {
     RestoreLibrary(password:string):Promise<boolean>
     SwitchLibrary(local:boolean):Promise<boolean>
     ImportLegacy():Promise<Imported>
+    CompleteNewReference(id:string):Promise<boolean>
   }
 }
 
@@ -92,6 +98,13 @@ export default function DataPanel({close,privacy,setPrivacy,refresh,section,onBu
   return <div className="storage-panel">
     <fieldset disabled={busy}>
       {section==='storage'?<>
+      <section>
+        <label className="row"><input type="checkbox" disabled={privacy} defaultChecked={autoReference()} onChange={e=>{
+          try{localStorage.setItem(referenceKey,e.target.checked?'yes':'no')}
+          catch{e.target.checked=!e.target.checked;setMsg('설정을 저장하지 못했습니다.')}
+        }}/>새 PDF 등록 시 DOI로 서지 빈칸 채우기</label>
+        <small>기본값은 꺼짐입니다. 켜면 DOI만 Crossref로 전송하고 조회 실패 시 DataCite, OpenAlex 순으로 확인합니다. 개인정보 보호 모드에서는 중지합니다. 기존 자료는 보관함의 서지 가져오기에서 검토하세요.</small>
+      </section>
       <section>
         <div className="row"><Database/><b>현재 보관함</b><div className="grow"/><strong>{info&&storage(info.bytes)}</strong></div>
         <p>{info?.path}</p>

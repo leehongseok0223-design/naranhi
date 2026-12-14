@@ -1,4 +1,4 @@
-﻿# 나란히 Windows 통합판 2.0.7
+﻿# 나란히 Windows 통합판 2.0.8
 
 이 디렉터리의 Windows 통합판 자체 소스와 루트의 Resources/Example.pdf, Tests/GenerateExample.swift, Tests/GenerateIcon.swift는 GPL-3.0-only로 제공합니다. © 2026 Naranhi contributors. 법률이 허용하는 범위에서 무보증입니다. [GPL 전문](LICENSE) · [제3자 고지](THIRD-PARTY-NOTICES.txt)
 
@@ -17,4 +17,15 @@ wails build -s -m -skipbindings -trimpath -platform windows/amd64
 ./installer/build.ps1
 ~~~
 
-공개된 2.0.7 설치 파일의 SHA-256은 02c41d133d149c2867f51f7260b4236b3925bd8a1070dbdbaa8fc82f535a193c입니다. 빌드 시 커밋 정보와 시각 등이 달라질 수 있습니다.
+[Windows 2.0.7 소스](https://github.com/leehongseok0223-design/naranhi/tree/1d61da7a12ee00d6d14f2b7a2c8b5200bfc071c3/Unified) · [Windows 빌드](../.github/workflows/unified.yml)
+
+## Code signing policy
+
+SignPath Foundation에 무료 서명을 신청했습니다. 현재 배포 중인 Windows 설치 파일은 서명되지 않았습니다. 재단의 승인과 서명 검증이 끝난 버전만 서명된 릴리스로 표시합니다.
+
+- Project scope: Windows Unified edition only. Application pending. No signed release yet.
+- Proposed service upon approval: Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org/).
+- Committer, reviewer and signing approver: [leehongseok0223-design](https://github.com/leehongseok0223-design). External changes require review. Signing requires manual approval.
+- [Privacy policy](https://leehongseok0223-design.github.io/naranhi/privacy.html)
+
+기본 빌드는 서명을 요청하지 않습니다. 승인 후 GitHub Actions에서 main의 수동 빌드에 sign을 선택합니다. SignPath에 app과 setup 구성을 각각 만들고 제품명과 버전을 제한합니다. GitHub 비밀값 SIGNPATH_API_TOKEN과 변수 SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT, SIGNPATH_POLICY, SIGNPATH_CERT_SHA256(인증서 SHA-256, 구분자 제외)이 필요합니다. 앱을 서명한 뒤 설치 파일을 만들고 다시 서명합니다. 타임스탬프나 서명 검증에 실패하면 중단합니다.

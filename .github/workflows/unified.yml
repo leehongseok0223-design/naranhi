@@ -1,0 +1,218 @@
+name: Unified reader on Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: 'Request SignPath approval for both executables'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['Unified/**', 'Resources/Example.pdf', '.github/workflows/unified.yml']
+  pull_request:
+    paths: ['Unified/**', 'Resources/Example.pdf', '.github/workflows/unified.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: unified-windows-${{ github.ref }}-${{ inputs.sign || false }}
+  cancel-in-progress: ${{ !inputs.sign }}
+
+jobs:
+  windows:
+    if: ${{ !inputs.sign || (github.ref == 'refs/heads/main' && github.repository == 'leehongseok0223-design/naranhi') }}
+    runs-on: windows-2025
+    timeout-minutes: 80
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: Unified
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.x'
+          architecture: x64
+          cache-dependency-path: Unified/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.x'
+          architecture: x64
+          cache: npm
+          cache-dependency-path: Unified/frontend/package-lock.json
+
+      - name: Install locked frontend dependencies
+        working-directory: Unified/frontend
+        run: npm ci --no-audit --no-fund
+      - name: Run frontend unit tests
+        working-directory: Unified/frontend
+        run: node --experimental-strip-types --test "tests/*.test.mjs"
+      - name: Type-check and build the bundled UI
+        working-directory: Unified/frontend
+        run: npm run build
+      - name: Run native tests
+        run: go test -mod=readonly -count=1 ./...
+      - name: Check native code
+        run: go vet -mod=readonly ./...
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
+      - name: Build Windows x64
+        run: wails build -s -m -skipbindings -trimpath -platform windows/amd64
+
+      - name: Launch the release and confirm the embedded PDF opened
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path 'build/bin/NaranhiUnified.exe').Path
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP ("Unified-" + [guid]::NewGuid())
+          $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:APPDATA 'WebView2'
+          $config = Join-Path $env:APPDATA 'NaranhiUnified'
+          New-Item -ItemType Directory -Path $config -Force | Out-Null
+          Set-Content (Join-Path $config 'settings.json') '{"private":true}' -Encoding utf8NoBOM
+          $app = Start-Process -FilePath $exe -PassThru
+          try {
+            # The schema alone doesn't prove the embedded WebView, JS bindings and
+            # PDF engine ran. InitializeLibrary inserts the sample with opened=1.
+            # Resume increments it only after the first page has rendered.
+            @'
+          import {DatabaseSync} from 'node:sqlite'
+          import {join} from 'node:path'
+          import {setTimeout as sleep} from 'node:timers/promises'
+          const file = join(process.env.APPDATA, 'NaranhiUnified', 'library.db')
+          const deadline = Date.now() + 90000
+          let problem = 'The PDF did not open'
+          while (Date.now() < deadline) {
+            let db
+            try {
+              db = new DatabaseSync(file, {readOnly: true})
+              const sample = db.prepare("SELECT title, page, pages, opened FROM papers WHERE id='demo'").get()
+              if (sample?.title === 'Reading Time and Recall' && sample.page === 1 &&
+                  sample.pages === 3 && sample.opened >= 2) {
+                console.log('Embedded PDF opened on page 1 of 3')
+                problem = ''
+                break
+              }
+            } catch (err) {
+              problem = err.message
+            } finally {
+              db?.close()
+            }
+            await sleep(500)
+          }
+          if (problem) throw new Error(problem)
+          '@ | node --experimental-sqlite --input-type=module -
+            if ($LASTEXITCODE -ne 0) { throw 'First launch check failed' }
+            $app.Refresh()
+            if ($app.HasExited) { throw 'The reader exited unexpectedly' }
+            if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(20000)) { throw 'Reader did not close' }
+            if ($app.ExitCode -ne 0) { throw "Reader exit code $($app.ExitCode)" }
+          } finally {
+            if (-not $app.HasExited) { $app.Kill($true) }
+            $app.Dispose()
+          }
+
+      - name: Check app version resources
+        run: ./installer/check-release.ps1 -Path 'build/bin/NaranhiUnified.exe'
+      - name: Stage app for signing
+        if: inputs.sign
+        id: stage-app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-app
+          path: Unified/build/bin/NaranhiUnified.exe
+          retention-days: 1
+          if-no-files-found: error
+      - name: Request app signature
+        if: inputs.sign
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.stage-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1200
+          output-artifact-directory: Unified/signed-app
+      - name: Verify app before use
+        if: inputs.sign
+        env:
+          EXPECTED_SIGNER: ${{ vars.SIGNPATH_CERT_SHA256 }}
+        run: |
+          ./installer/check-release.ps1 -Path 'signed-app/NaranhiUnified.exe' -Signed
+          Copy-Item -LiteralPath 'signed-app/NaranhiUnified.exe' -Destination 'build/bin/NaranhiUnified.exe' -Force
+      - name: Build Windows installer
+        run: ./installer/build.ps1
+      - name: Check setup version resources
+        run: ./installer/check-release.ps1 -Path 'build/bin/Naranhi-Unified-Windows-x64.exe'
+      - name: Stage setup for signing
+        if: inputs.sign
+        id: stage-setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-setup
+          path: Unified/build/bin/Naranhi-Unified-Windows-x64.exe
+          retention-days: 1
+          if-no-files-found: error
+      - name: Request setup signature
+        if: inputs.sign
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.stage-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1200
+          output-artifact-directory: Unified/signed-setup
+      - name: Verify setup before use
+        if: inputs.sign
+        env:
+          EXPECTED_SIGNER: ${{ vars.SIGNPATH_CERT_SHA256 }}
+        run: |
+          ./installer/check-release.ps1 -Path 'signed-setup/Naranhi-Unified-Windows-x64.exe' -Signed
+          Copy-Item -LiteralPath 'signed-setup/Naranhi-Unified-Windows-x64.exe' -Destination 'build/bin/Naranhi-Unified-Windows-x64.exe' -Force
+      - name: Verify in-place update and automatic restart
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP ('Upgrade-' + [guid]::NewGuid())
+          $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:APPDATA 'WebView2'
+          $config = Join-Path $env:APPDATA 'NaranhiUnified'
+          New-Item -ItemType Directory -Path $config -Force | Out-Null
+          Set-Content (Join-Path $config 'settings.json') '{"private":true}' -Encoding utf8NoBOM
+          $setup = (Resolve-Path 'build/bin/Naranhi-Unified-Windows-x64.exe').Path
+          $first = Start-Process -FilePath $setup -ArgumentList '/S' -PassThru -Wait
+          if ($first.ExitCode) { throw 'Initial install failed' }
+          $dir = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NaranhiUnified').InstallLocation
+          $exe = Join-Path $dir 'NaranhiUnified.exe'
+          Set-Content (Join-Path $dir 'keep.txt') 'keep'
+          Set-Content $exe 'old binary marker'
+          $lock = [System.IO.File]::Open($exe, 'Open', 'Read', 'Read')
+          try {
+            $blocked = Start-Process -FilePath $setup -ArgumentList '/S' -PassThru
+            if (!$blocked.WaitForExit(20000) -or !$blocked.ExitCode) { throw 'Locked file was not protected' }
+          } finally { $lock.Dispose() }
+          if ((Get-Content $exe) -ne 'old binary marker') { throw 'Locked executable changed' }
+          $old = Start-Process -FilePath pwsh -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 4"' -WindowStyle Hidden -PassThru
+          $upgrade = Start-Process -FilePath $setup -ArgumentList "/S /UPDATEPID=$($old.Id)" -PassThru
+          if (!$upgrade.WaitForExit(90000) -or $upgrade.ExitCode -or !$old.HasExited) { throw 'Upgrade failed' }
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash 'build/bin/NaranhiUnified.exe').Hash) { throw 'Wrong executable' }
+          if ((Get-Content (Join-Path $dir 'keep.txt')) -ne 'keep' -or (Get-ChildItem $dir -Recurse -Filter previous.exe)) { throw 'Unexpected files' }
+          Start-Sleep -Seconds 5
+          $reader = Get-Process NaranhiUnified | Where-Object { $_.Path -eq $exe } | Select-Object -First 1
+          if (!$reader -or !$reader.CloseMainWindow() -or !$reader.WaitForExit(30000)) { throw 'Restart failed' }
+      - name: Save verified signed installer
+        if: inputs.sign
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: signed-windows
+          path: Unified/build/bin/Naranhi-Unified-Windows-x64.exe
+          if-no-files-found: error
+          retention-days: 7

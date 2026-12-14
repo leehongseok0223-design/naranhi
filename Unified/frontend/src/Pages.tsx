@@ -56,6 +56,7 @@ function CopyButton({content}: {content: () => string}) {
 
 interface Props {
   view: View
+  spread?: boolean
   flow?: Flow
   mode: Mode
   large: boolean
@@ -78,7 +79,7 @@ interface Props {
   turn(step: number,prepared?:Page): Promise<boolean>|void
 }
 
-export default function Pages({view, flow, mode, large, toggleLarge, notesVisible, toggleNotes, result, preview, pending, loading, busy, provider, target, region, queue, privacy, formats, changeFormat, onTranslate, turn}: Props) {
+export default function Pages({view, spread, flow:windowFlow, mode, large, toggleLarge, notesVisible, toggleNotes, result, preview, pending, loading, busy, provider, target, region, queue, privacy, formats, changeFormat, onTranslate, turn}: Props) {
   const [zoom, setZoom] = useState(100)
   const [sync, setSync] = useState(true)
   const left = useRef<HTMLDivElement>(null)
@@ -90,7 +91,10 @@ export default function Pages({view, flow, mode, large, toggleLarge, notesVisibl
   const wheelTarget = useRef<{id:string,number:number,direction:number,left:boolean,extra:number}|null>(null)
   const {paper, page} = view
   const [radius,setRadius]=useState(1)
-  const rows=useReadingWindow(flow,view,result,radius)
+  const flow=spread?undefined:windowFlow
+  const first=spread?page.number-(page.number-1)%2:page.number
+  const buffered=useReadingWindow(windowFlow,view,result,spread?1:radius)
+  const rows=spread?buffered.filter(row=>row.number===first||row.number===first+1):buffered
   const continuous=useContinuousScroll(!!flow,view,left,right,sync,loading,setRadius,
     d=>turn(d,rows.find(row=>row.number===page.number+d)?.page))
   const active=rows.find(row=>row.number===page.number)!
@@ -142,7 +146,7 @@ export default function Pages({view, flow, mode, large, toggleLarge, notesVisibl
         for(const el of panes)if(el && (sync || el===scroller))follow(el)
       }
     }
-  }, [paper.id,page.number,!!flow])
+  }, [paper.id,first,spread,!!flow])
 
   useLayoutEffect(()=>{
     // A failed read must not affect a later button or keyboard jump.
@@ -219,7 +223,7 @@ export default function Pages({view, flow, mode, large, toggleLarge, notesVisibl
         pending.extra=0
       }
       const excess=edgeDelta(dy,remaining)
-      const number=page.number+direction
+      const number=first+direction*(spread?2:1)
       const canTurn=!!excess && !loading && !pending && number>=1 && number<=paper.pages
       const shouldTurn=wheel.current.shouldTurn(excess||dy,canTurn,performance.now())
       if (remaining>1 && !shouldTurn) {
@@ -236,7 +240,7 @@ export default function Pages({view, flow, mode, large, toggleLarge, notesVisibl
       wheelTarget.current=next
       // An immediate rejection can be batched with setTurning(true), so
       // loading may never change in the DOM. Do not trap subsequent ticks.
-      void Promise.resolve(turn(direction)).then(ok=>{
+      void Promise.resolve(turn(number-page.number)).then(ok=>{
         if(ok===false && wheelTarget.current===next){
           wheelTarget.current=null
           wheel.current=new WheelPaging()
@@ -258,14 +262,14 @@ export default function Pages({view, flow, mode, large, toggleLarge, notesVisibl
     const textMode=partial?formats[side]:format==='text'
     const frames=rows.map(row=>{
       const selected=row.number===page.number
-      const activate=()=>continuous.activate(row.number)
+      const activate=()=>spread?turn(row.number-page.number,row.page):continuous.activate(row.number)
       if(!row.page)return <div key={row.number} data-page={row.number} className="page-frame waiting-sheet"
-        style={{width:zoom+'%',aspectRatio:page.width+'/'+page.height}}>
+        style={{width:(spread?100:zoom)+'%',aspectRatio:page.width+'/'+page.height}}>
         {row.failed?<button onClick={activate}>{row.number}쪽 다시 열기</button>:<span>{row.number}쪽 불러오는 중</span>}
       </div>
       const translated=selected?text:demo?sampleText(row.number):row.body
       return <PageFrame key={paper.id+'/'+row.number} page={row.page} id={paper.id}
-        text={translated} korean={demo||target==='한국어'} zoom={zoom}
+        text={translated} korean={demo||target==='한국어'} zoom={spread?100:zoom}
         layout={selected?layout:sheetLayout(row.page,translated,original,false,formats[side])}
         active={selected} activate={activate} angle={selected?angle:0}
         previewing={selected && previewing} partial={selected && partial}
@@ -306,7 +310,7 @@ export default function Pages({view, flow, mode, large, toggleLarge, notesVisibl
       </div>
       <div className={flow?'scroll continuous':'scroll'} ref={original ? left : right}
         onPointerDownCapture={()=>{wheelSource.current=null}} onScroll={flow?continuous.onScroll:align}>
-        {flow?<div className="flow-stack">{frames}</div>:frames}
+        {spread?<div className="spread-stack" style={{width:zoom+'%'}}>{frames}</div>:flow?<div className="flow-stack">{frames}</div>:frames}
       </div>
     </section>
   }

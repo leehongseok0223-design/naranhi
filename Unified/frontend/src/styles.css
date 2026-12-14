@@ -354,6 +354,7 @@ main.compact .scroll { padding:6px }
 .pager .flow-switch { gap:5px; color:var(--sub); font-size:12px }
 .pager .flow-switch.on { background:var(--tint); color:var(--pine) }
 .pager .flow-switch span { color:inherit }
-@container (max-width:520px){ .pager .flow-switch span {display:none} }
+.spread-stack { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:start; margin:auto }
+@container (max-width:840px){ .pager .flow-switch span {display:none} }
 .flow-stack { min-height:var(--flow-length); display:flow-root }
 .flow-stack::before { content:''; display:block; height:var(--flow-before,0px) }

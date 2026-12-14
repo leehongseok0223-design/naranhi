@@ -7,6 +7,12 @@ Var Stage
 !define PRODUCT "나란히 통합판"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\NaranhiUnified"
 Name "${PRODUCT}"
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT}"
+VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
+VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
+VIAddVersionKey /LANG=1033 "FileDescription" "${PRODUCT} 설치"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "Naranhi contributors"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\NaranhiUnified"
 RequestExecutionLevel user
@@ -55,7 +61,8 @@ FunctionEnd
 Function ValidateFolder
   IfFileExists "$INSTDIR\NaranhiUnified.exe" done
   IfFileExists "$INSTDIR\Uninstall.exe" conflict
-  IfFileExists "$INSTDIR\THIRD-PARTY-NOTICES.txt" conflict done
+  IfFileExists "$INSTDIR\THIRD-PARTY-NOTICES.txt" conflict
+  IfFileExists "$INSTDIR\Naranhi-LICENSE.txt" conflict done
   conflict:
     MessageBox MB_ICONEXCLAMATION "다른 프로그램의 파일이 있습니다. 나란히 전용 폴더를 선택해 주세요."
     Abort
@@ -124,6 +131,7 @@ Section "Install"
   ${EndIf}
   File "/oname=NaranhiUnified.exe" "${BINARY}"
   File "..\THIRD-PARTY-NOTICES.txt"
+  File "/oname=Naranhi-LICENSE.txt" "..\LICENSE"
   ${If} $UpdatePID != ""
     SetOutPath "$INSTDIR"
     ClearErrors
@@ -137,8 +145,10 @@ Section "Install"
     IfErrors restartFailed
     WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
     CopyFiles /SILENT "$Stage\THIRD-PARTY-NOTICES.txt" "$INSTDIR"
+    CopyFiles /SILENT "$Stage\Naranhi-LICENSE.txt" "$INSTDIR"
     Delete "$Stage\previous.exe"
     Delete "$Stage\THIRD-PARTY-NOTICES.txt"
+    Delete "$Stage\Naranhi-LICENSE.txt"
     RMDir "$Stage"
     Goto doneUpdate
     restartFailed:
@@ -175,6 +185,7 @@ Section "Uninstall"
     MessageBox MB_ICONSTOP "나란히를 닫은 뒤 다시 제거해 주세요."
     Abort
   Delete "$INSTDIR\THIRD-PARTY-NOTICES.txt"
+  Delete "$INSTDIR\Naranhi-LICENSE.txt"
   Delete "$SMPROGRAMS\나란히 통합판.lnk"
   Delete "$DESKTOP\나란히 통합판.lnk"
   DeleteRegKey HKCU "${KEY}"

@@ -12,6 +12,8 @@ import {entries,parseEvidence} from './researchData'
 import {ResearchQueue} from './researchQueue'
 import LibraryChat,{type Threads} from './LibraryChat'
 import type {Batch} from './organize'
+import BibliographyDialog from './BibliographyDialog'
+import type {Proposal} from './bibliography'
 import {destinations} from './folderCommand'
 import type {ServiceID} from './bridge'
 import './catalog.css'
@@ -95,6 +97,7 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
   },[layout])
   const [query,setQuery]=useState('')
   const [searching,setSearching]=useState(false)
+  const [importing,setImporting]=useState(false)
   const [checked,check]=useState<string[]>([])
   const [primary,setPrimary]=useState('')
   const [loading,load]=useState(true)
@@ -199,6 +202,24 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
       if(patch[key])store(key,id,patch[key])
     }
     setData(items=>items.map(p=>p.id===id?{...p,...patch,title:patch.meta?.title??p.title}:p))
+  }
+
+  async function importReferences(rows:Proposal[]){
+    const edits=rows.map(({item,next})=>{
+      const {id,meta,memo,organization}=item
+      const before={meta,memo,organization}
+      return {id,before,after:{...before,meta:next}}
+    })
+    await queue.flush()
+    await trackWrite(reader.ApplyOrganization({before:folders,after:folders,edits}))
+    const updated=new Map(rows.map(r=>[r.item.id,r.next]))
+    for(const {item,source} of rows){
+      editedMetadata.current.add(item.id)
+      edit(item.id,{evidence:{...item.evidence,bibSource:source,bibDate:new Date().toISOString()}})
+    }
+    setData(items=>items.map(p=>updated.has(p.id)?{...p,meta:updated.get(p.id)!}:p))
+    changed.current=true
+    notify(rows.length+'편의 서지를 저장했습니다.')
   }
 
   async function applyPlan(batch:Batch,request?:string){
@@ -321,6 +342,7 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
           <h3>{name}</h3><span>{rows.length}편</span>
           {selectedTag&&<button className="ct-tag-filter" onClick={()=>setTag('')}>{selectedTag}<X/></button>}
           <div className="grow"/>
+          <button className="ct-soft" disabled={!rows.length||loading||failure} onClick={()=>setImporting(true)}>서지 가져오기</button>
         </div>
         <div className="ct-row ct-filters">
           <div className="ct-row ct-search"><Search/>
@@ -394,6 +416,7 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
         remove={()=>finish(()=>onRemove(item))} status={state} notify={notify} saveFile={saveFile}/>:
         <div className="ct-empty"><FileText/>논문을 선택해 주세요.</div>}
     </div>}
+    {importing&&<BibliographyDialog items={rows} privacy={privacy} close={()=>setImporting(false)} save={importReferences}/>}
     {searching&&<CatalogDialog title="본문 검색" close={()=>setSearching(false)}><FullText rows={rows} open={open}/></CatalogDialog>}
     {notice&&<button className="ct-notice" role="status" onClick={()=>notify('')}>{notice}<X/></button>}
   </div>

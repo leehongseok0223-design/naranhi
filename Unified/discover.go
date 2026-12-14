@@ -303,13 +303,23 @@ type workFetch func(string, int64) ([]byte, error)
 
 const arxivPrefix = "10.48550/arxiv."
 
-// arXiv DOIs are registered by DataCite. Use this endpoint only for an
-// explicit arXiv identifier, never to broadcast ordinary search terms.
+// Only send explicit identifiers to DataCite, never a search phrase.
 func lookupPreprint(id string, fetch workFetch) (Work, error) {
 	if !arxivID.MatchString(id) {
 		return Work{}, errors.New("arXiv 식별자 형식을 확인해 주세요.")
 	}
-	value := arxivPrefix + id
+	w, err := lookupDataCite(arxivPrefix+id, fetch)
+	if err == nil {
+		w.Source, w.Metadata.Journal = "DataCite · arXiv", "arXiv"
+		w.PDF, w.URL = "https://arxiv.org/pdf/"+id, "https://arxiv.org/abs/"+id
+	}
+	return w, err
+}
+
+func lookupDataCite(value string, fetch workFetch) (Work, error) {
+	if value == "" || doi(value) != value {
+		return Work{}, errors.New("DOI 형식을 확인해 주세요.")
+	}
 	b, err := fetch("https://api.datacite.org/dois/"+url.PathEscape(value), 4<<20)
 	if err != nil {
 		return Work{}, err
@@ -322,15 +332,21 @@ func lookupPreprint(id string, fetch workFetch) (Work, error) {
 				Titles          []struct{ Title string }
 				Creators        []struct{ Name string }
 				PublicationYear int
+				Container       struct{ Title, Volume, Issue, FirstPage, LastPage string }
 			}
 		}
 	}
 	if json.Unmarshal(b, &result) != nil || !strings.EqualFold(result.Data.ID, value) ||
 		!strings.EqualFold(result.Data.Attributes.DOI, value) || len(result.Data.Attributes.Titles) == 0 {
-		return Work{}, errors.New("일치하는 arXiv 논문을 찾을 수 없습니다.")
+		return Work{}, errors.New("DataCite에서 일치하는 논문을 찾을 수 없습니다.")
 	}
 	fields := result.Data.Attributes
-	meta := library.Metadata{Title: flatten(fields.Titles[0].Title), Journal: "arXiv", DOI: fields.DOI}
+	c := fields.Container
+	meta := library.Metadata{Title: flatten(fields.Titles[0].Title), Journal: flatten(c.Title), DOI: fields.DOI,
+		Volume: c.Volume, Issue: c.Issue, Pages: c.FirstPage}
+	if c.FirstPage != "" && c.LastPage != "" && c.FirstPage != c.LastPage {
+		meta.Pages += "–" + c.LastPage
+	}
 	if meta.Title == "" {
 		return Work{}, errors.New("논문 제목을 확인할 수 없습니다.")
 	}
@@ -344,7 +360,7 @@ func lookupPreprint(id string, fetch workFetch) (Work, error) {
 		}
 	}
 	meta.Authors = strings.Join(names, "\n")
-	return Work{Source: "DataCite · arXiv", Metadata: meta, PDF: "https://arxiv.org/pdf/" + id, URL: "https://arxiv.org/abs/" + id}, nil
+	return Work{Source: "DataCite", Metadata: meta, URL: "https://doi.org/" + value}, nil
 }
 
 func lookupWork(needle string, fetch workFetch) (Work, error) {

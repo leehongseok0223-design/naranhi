@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  PanelLeft, ChevronLeft, ChevronRight, Check, Library, Sparkles, GalleryVertical,
+  PanelLeft, ChevronLeft, ChevronRight, Check, Library, Sparkles, GalleryVertical, BookOpen,
   FileText, Search, FolderOpen, Languages, NotebookPen, Trash2, X, LoaderCircle,
   Columns2, FilePlus2, AlignLeft, StickyNote, CircleAlert, Maximize2, Minimize2, NotepadText, Columns2 as Split, CheckCheck, BookOpenCheck, MessagesSquare, ScanSearch, ListTree
 } from 'lucide-react'
@@ -10,6 +10,7 @@ import { reader, flushWrites } from './bridge'
 import { MarkProvider, MarkTools, MarkList, readerSelection, SelectionMenu } from './Marks'
 import Insights, {type Focus} from './Insights'
 import UpdateNotice from './UpdateNotice'
+import {autoReference} from './DataPanel'
 import { useRegion } from './Region'
 import { useTranslation } from './Settings'
 import Research from './Research'
@@ -114,13 +115,19 @@ function App() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [turning,setTurning] = useState(false)
-  const [continuous,setContinuous]=useState(()=>{
-    try{return localStorage.getItem(scrollKey)!=='off'}catch{return true}
+  const [readingMode,setReadingMode]=useState(()=>{
+    try{return localStorage.getItem(scrollKey)||'on'}catch{return 'on'}
   })
   const canScroll=typeof reader.ReadingPreview==='function' && !!view && view.paper.pages>1
-  function toggleScroll(){
-    setContinuous(!continuous)
-    try{localStorage.setItem(scrollKey,continuous?'off':'on')}catch{ /* Session only. */ }
+  const spread=canScroll && readingMode==='spread'
+  const continuous=readingMode==='on'
+  const first=spread?view.page.number-(view.page.number-1)%2:view?.page.number??0
+  const previous=first-(spread?2:1)
+  const following=first+(spread?2:1)
+  function toggleReading(mode:string){
+    const next=readingMode===mode?'off':mode
+    setReadingMode(next)
+    try{localStorage.setItem(scrollKey,next)}catch{ /* Session only. */ }
   }
   const pageRead=useRef<Promise<boolean>|null>(null)
   const [deleting, setDeleting] = useState<Paper|null>(null)
@@ -278,6 +285,11 @@ function App() {
       if (newFile && next) {
         setAttached(next.paper.id)
         setDrawer('')
+        if(!privacy && autoReference() && !list.some(p=>p.id===next.paper.id)){
+          void reader.CompleteNewReference(next.paper.id).then(async updated=>{
+            if(updated)setList(await reader.List())
+          }).catch(()=>{/* Opening and translating a PDF must work offline. */})
+        }
       }
       if (next || remove) {
         // An earlier turn may have failed while the picker was queued.
@@ -374,8 +386,8 @@ function App() {
       }
       if ((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='m'){e.preventDefault();toggleNotes();return}
       if (deleting || loading || (e.target as HTMLElement).matches('input, textarea, [contenteditable]')) return
-      if (e.key==='ArrowRight' || e.key==='PageDown') jump((paper?.page??0)+1)
-      else if (e.key==='ArrowLeft' || e.key==='PageUp') jump((paper?.page??0)-1)
+      if (e.key==='ArrowRight' || e.key==='PageDown') jump(following)
+      else if (e.key==='ArrowLeft' || e.key==='PageUp') jump(previous)
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='o') void navigate(reader.Pick,false,true)
       else return
       e.preventDefault()
@@ -555,7 +567,7 @@ function App() {
 
       <div ref={workspace} className="workspace">
         {view && paper ? <Pages view={view} mode={mode} large={large} toggleLarge={()=>wideView(!large)} result={tr.result} preview={tr.preview} target={tr.target}
-          flow={canScroll && continuous ? tr : undefined}
+          spread={spread} flow={canScroll && (continuous||spread) ? tr : undefined}
           notesVisible={notesVisible} toggleNotes={toggleNotes}
           region={region} formats={formats} changeFormat={changeFormat}
           queue={tr} privacy={privacy} pending={tr.pending} loading={loading||turning} busy={tr.busy} provider={tr.provider} onTranslate={tr.translate}
@@ -582,14 +594,17 @@ function App() {
                 tr.action==='retry'||tr.action==='paused'?'이어서 번역':'전체 번역'}</button>}
           </div>
           <div className="pager" aria-busy={turning}>
-            <button aria-label="이전 쪽" aria-disabled={turning||loading||paper.page<=1} disabled={loading || paper.page<=1} onClick={()=>jump(paper.page-1)}><ChevronLeft/></button>
+            <button aria-label="이전 쪽" aria-disabled={turning||loading||previous<1} disabled={loading || previous<1} onClick={()=>jump(previous)}><ChevronLeft/></button>
             <input aria-label="쪽 번호" inputMode="numeric" value={input} onChange={e=>setInput(e.target.value)}
               onKeyDown={e=>{if (e.key==='Enter') e.currentTarget.blur()}} onBlur={()=>jump(Number(input))}/>
             <span>/</span>{paper.pages}
-            <button aria-label="다음 쪽" aria-disabled={turning||loading||paper.page>=paper.pages} disabled={loading || paper.page>=paper.pages} onClick={()=>jump(paper.page+1)}><ChevronRight/></button>
+            <button aria-label="다음 쪽" aria-disabled={turning||loading||following>paper.pages} disabled={loading || following>paper.pages} onClick={()=>jump(following)}><ChevronRight/></button>
             {canScroll && <button className={'flow-switch'+(continuous?' on':'')} aria-pressed={continuous}
               aria-label="연속 스크롤" title={continuous?'연속 스크롤 켜짐 · 한 쪽씩 보기로 전환':'연속 스크롤 켜기 · 앞뒤 쪽을 이어서 읽기'}
-              onClick={toggleScroll}><GalleryVertical/><span>연속 스크롤</span></button>}
+              onClick={()=>toggleReading('on')}><GalleryVertical/><span>연속 스크롤</span></button>}
+            {canScroll && <button className={'flow-switch'+(spread?' on':'')} aria-pressed={spread}
+              aria-label="두 쪽 보기" title={spread?'한 쪽씩 보기':'두 쪽 보기 · 좌우로 펼쳐 두 쪽씩 넘기기'}
+              onClick={()=>toggleReading('spread')}><BookOpen/><span>두 쪽 보기</span></button>}
           </div>
           <div className="status end">
             <Tools paper={paper} tr={tr} jump={jump} report={report}/>

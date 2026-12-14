@@ -41,7 +41,7 @@ try{
       'review:c':{decision:'unsure',reason:'',fullTextReviewed:false}
     }
     window.go={main:{App:{
-      LookupDOI:async doi=>({doi,year:'2024',pages:'56',journal:'Crossref journal'}),
+      LookupBibliography:async doi=>({source:'Crossref',meta:{doi,year:'2024',pages:'56',journal:'Crossref journal'}}),
       SearchWorks:async c=>[{meta:{title:c.title,doi:'10.1234/found',authors:'Lee',year:'2024'}}],
       Metadata:async id=>({title:papers.find(p=>p.id===id).title,authors:id==='a'?'김나리; 이수아':'Smith, Ava',
         year:id==='b'?'2023':'2025',journal:id==='b'?(window.repaired||'Education'):'Journal of Learning',volume:'2',issue:'1',pages:'10–20',doi:'ab'.includes(id)?'10.1234/edu':'10.1234/'+id}),
@@ -269,6 +269,56 @@ try{
   assert.equal(await rows.count(),4)
   assert.equal(await page.evaluate(()=>stored['folders:'].length),2)
   console.log('PASS direct chat folder filing, membership, undo, conflict, stale answer and multi-paper reopening')
+  await page.evaluate(()=>{
+    window.papers=[{id:'z',title:'Study of learning',pages:5,page:1,memo:''}]
+    Object.assign(window.go.main.App,{
+      Metadata:async()=>({title:'Study of learning',authors:'Kim',doi:'10.1234/test',year:'',issue:'',volume:'',journal:'',pages:''}),
+      ZoteroPage:async()=>[{title:'Study of learning',authors:'Doe',doi:'10.1234/test',year:'2024'}],
+      ApplyOrganization:async b=>{window.importBatch=b},
+    })
+    window.showPapers(4)
+  })
+  await page.locator('tbody').getByText('Study of learning').first().waitFor()
+  await click('서지 가져오기')
+  for(const [name,data] of [
+    ['items.ris','TY  - JOUR\nTI  - Study of learning\nDO  - 10.1234/test\nPY  - 2020\nER  - \n'],
+    ['items.bib','@article{learn, title={Study of learning}, year={2021}, doi={10.1234/test}}'],
+    ['items.xml','<xml><records><record><titles><title>Study of learning</title></titles><dates><year>2022</year></dates><electronic-resource-num>10.1234/test</electronic-resource-num></record></records></xml>'],
+    ['items.json','[{"title":"Study of learning","DOI":"10.1234/test","issued":{"date-parts":[[2023]]}}]']
+  ]){
+    await page.locator('.ct-import input[type=file]').setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from(data)})
+    await page.locator('.ct-proposals').getByText(new RegExp('발행 연도.*'+data.match(/202./)[0])).waitFor()
+  }
+  await click('Zotero 연결')
+  await page.locator('.ct-proposals').getByText(/발행 연도.*2024/).waitFor()
+  if(process.env.IMPORT_SHOT)await page.locator('dialog[open]').last().screenshot({path:process.env.IMPORT_SHOT})
+  await click('1편 서지 저장')
+  await page.getByText(/최근 가져오기 · Zotero/).waitFor()
+  const meta=await page.evaluate(()=>window.importBatch.edits[0].after.meta)
+  assert.equal(meta.year,'2024')
+  assert.equal(meta.authors,'Kim')
+  await page.evaluate(()=>{
+    window.papers=[{id:'t',title:'Journal reading habits',pages:4,page:1,memo:''}]
+    Object.assign(window.go.main.App,{
+      Metadata:async()=>({title:'Journal reading habits',authors:'',year:'',issue:'',volume:'',pages:'',journal:'',doi:''}),
+      SearchWorks:async ({title})=>[{source:'Crossref',meta:{title,doi:'10.1234/test',year:'2025',authors:'Kim'}}],
+    })
+    window.showPapers(5)
+  })
+  await page.locator('tbody').getByText('Journal reading habits').first().waitFor()
+  await click('서지 가져오기')
+  assert.ok(await button('공개 DB에서 서지 조회').isDisabled())
+  await page.getByLabel(/DOI 없는 논문 제목/).check()
+  await click('공개 DB에서 서지 조회')
+  const pick=page.locator('.ct-proposals input')
+  await pick.waitFor()
+  assert.equal(await pick.isChecked(),false)
+  await pick.check()
+  if(process.env.TITLE_SHOT)await page.locator('dialog[open]').last().screenshot({path:process.env.TITLE_SHOT})
+  await click('1편 서지 저장')
+  await page.getByText(/최근 가져오기 · Crossref/).waitFor()
+  assert.equal(await page.evaluate(()=>window.importBatch.edits[0].after.meta.doi),'10.1234/test')
+  console.log('PASS local RIS, BibTeX, EndNote XML, CSL JSON, Zotero review and save')
   assert.deepEqual(errors,[])
   console.log('PASS: catalog columns, sort, pointer/keyboard resize and reorder, restored settings, responsive view, search, metadata, memo, marks, duplicates and retained old data')
 }finally{await browser.close()}

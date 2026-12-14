@@ -65,9 +65,11 @@ function MetadataEditor({initial,close,save,privacy,update}:{initial:Metadata,cl
         report(results.length?'제목과 저자를 확인하고 일치하는 논문을 선택하세요.':'DOI가 있는 결과가 없습니다. 제목을 수정하거나 DOI를 입력하세요.')
         return
       }
-      const found=normalize(await reader.LookupDOI(doi))
+      const result=await reader.LookupBibliography(doi)
+      const found=normalize(result.meta)
       if(found.doi.toLowerCase()!==doi.toLowerCase())throw Error()
       compare({...found,doi})
+      report(text=>result.source+' · '+text)
     }catch{report('서지를 불러오지 못했습니다. 제목, DOI와 연결 상태를 확인한 뒤 다시 조회하세요.')}
     finally{setBusy(false)}
   }
@@ -80,7 +82,7 @@ function MetadataEditor({initial,close,save,privacy,update}:{initial:Metadata,cl
         <button type="button" disabled={privacy||busy||!(current.doi||current.title)} onClick={fill}>
           <RefreshCw/>{current.doi?'DOI 재조회':'제목으로 DOI 찾기'}
         </button>
-        <small>{privacy?'비공개 모드에서는 직접 입력하세요.':current.doi?'Crossref에 DOI만 전송합니다.':'외부 학술 검색에 제목을 전송합니다.'}</small>
+        <small>{privacy?'비공개 모드에서는 직접 입력하세요.':current.doi?'Crossref → DataCite → OpenAlex 순으로 DOI만 조회합니다.':'외부 학술 검색에 제목을 전송합니다.'}</small>
       </div>
       {message&&<p role="status">{message}</p>}
       <div className="ct-results">
@@ -178,6 +180,7 @@ export default function CatalogInspector(props:Props){
       {tab==='서지'&&<>
         <div className="ct-row ct-heading"><b>서지 정보</b><div className="grow"/>
           <button className="ct-soft" disabled={props.privacy} title={props.privacy?'개인정보 보호 모드에서 조회할 수 없습니다.':p.meta.doi?'DOI 재조회':'제목으로 DOI 찾기'} onClick={()=>setDialog('update')}><RefreshCw/>서지 업데이트</button><button className="ct-plain" onClick={()=>setDialog('metadata')}><PenLine/>서지 편집</button></div>
+        {p.evidence.bibSource&&p.evidence.bibDate&&<small>최근 가져오기 · {p.evidence.bibSource} · {new Date(p.evidence.bibDate).toLocaleDateString('ko-KR')}</small>}
         <dl className="ct-facts">
           {entries(labels).filter(([k])=>k!=='title'&&k!=='authors').map(([k,label])=>
             <div key={k}><dt>{k==='pages'?'쪽수':label}</dt><dd>{p.meta[k]||'—'}</dd></div>)}
