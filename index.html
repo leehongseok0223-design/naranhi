@@ -241,7 +241,7 @@
         </svg>
         나란히
       </span>
-      <small>Windows 2.0.16 · Mac 2.0.11</small>
+      <small>Windows 2.0.17 · Mac 2.0.11</small>
     </div>
     <nav aria-label="페이지 안내">
       <a href="#video">소개 영상</a>
@@ -256,7 +256,7 @@
       <h1 id="headline">원문과 번역을 <span class="accent">나란히<svg aria-hidden="true" viewBox="0 0 222 15" preserveAspectRatio="none"><path d="M2 9Q92 -4 219 4L215 10Q104 6 5 15Z" fill="#f6d774"/></svg></span></h1>
       <p class="intro">이미 구독 중인 ChatGPT나 Claude로 논문을 번역하세요.<br>원문 옆에서 번역을 읽고, 필요한 그림과 문장을 메모와 함께 모으세요.</p>
       <div class="choices">
-      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.16/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements">
+      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.17/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements">
         <svg width="19" height="19" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 0h8.5v8.5H0zm10.5 0H19v8.5h-8.5zM0 10.5h8.5V19H0zm10.5 0H19V19h-8.5z"/></svg>
         Windows 설치 EXE 다운로드
       </a>
@@ -383,7 +383,7 @@
           <li><h3>설치한 나란히 열기</h3><p>Microsoft Edge WebView2 런타임이 필요합니다. 보관함에서 Reading Time and Recall을 열면 구독 연결 없이 예제를 읽을 수 있습니다.</p>
           <details open><summary>Windows 보안 경고가 뜰 때</summary>
           <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 설치 EXE의 SHA-256을 비교합니다.</p>
-          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'ae77204990e425c8ca997932584be0946127b7ccb85507fca6ab936114f3cc3a'</pre>
+          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '6c6c712954b43474a42aa023bcaf5ecbea35ee5203c351793b484cc67da9ab5a'</pre>
           <p><b>True</b>는 배포 파일과 일치한다는 뜻입니다. 파일이 다르거나 악성 코드 경고가 뜨면 실행하지 마세요. 보안 기능은 켜 두세요. 조직에서 실행을 제한한 경우 관리자에게 문의하세요.</p></details></li>
           <li><h3>내 논문 준비</h3><p>새 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p></li>
         </ol>
@@ -431,7 +431,7 @@
             <div><dt>Markdown 저장</dt><dd>번역 저장에서 Markdown을 선택하면 인식한 표와 그림, 문헌별로 정리한 참고문헌을 함께 저장합니다.</dd></div>
             <div><dt>서지 가져오기</dt><dd>공개 학술 DB를 조회하거나 내 컴퓨터의 Zotero와 서지 파일에서 빈 정보를 채울 수 있습니다.</dd></div>
             <div><dt>서지 업데이트</dt><dd>보관함에서 논문을 선택하고 ‘서지 업데이트’를 누르세요. DOI로 다시 조회하거나 제목으로 후보를 찾은 다음 검토한 내용을 저장할 수 있습니다.</dd></div>
-            <div><dt>Windows 설치</dt><dd>2.0.5 이하에서는 앱을 종료하고 2.0.16을 기존 폴더에 한 번 직접 설치하세요. 이후에는 새 버전 알림에서 ‘업데이트하기’를 누르면 설치 파일을 검증하고 앱을 교체한 뒤 다시 엽니다. 보관함과 번역 기록은 유지됩니다.</dd></div>
+            <div><dt>Windows 설치</dt><dd>2.0.5 이하에서는 앱을 종료하고 2.0.17을 기존 폴더에 한 번 직접 설치하세요. 이후에는 새 버전 알림에서 ‘업데이트하기’를 누르면 설치 파일을 검증하고 앱을 교체한 뒤 다시 엽니다. 보관함과 번역 기록은 유지됩니다.</dd></div>
             <div><dt>지금 확인</dt><dd><strong>설정 → 개인정보 및 업데이트 → 새 버전 알림</strong>에서 ‘지금 확인’을 누르거나 알림을 끌 수 있습니다. 앱을 종료하거나 개인정보 보호 모드를 켜면 확인을 중단합니다.</dd></div>
             <div><dt>버그 신고</dt><dd><strong>설정 → 버그 신고</strong>에서 로그인 없이 비공개로 신고할 수 있습니다. <a href="privacy.html">전송 항목과 보관 기간 확인</a></dd></div>
             <div><dt>이전 버전</dt><dd><a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v1.15">나란히 1.15 다운로드</a>　·　<a href="https://github.com/leehongseok0223-design/naranhi/releases">전체 릴리스 보기</a></dd></div>
