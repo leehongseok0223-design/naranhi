@@ -217,6 +217,62 @@ type Position=(p:Page,t:string)=>Box[]
 const asPage=(page:Page,rows:ReadingRow[]):Page=>({...page,text:rows.map(r=>r.source).join('\n'),
   lines:rows.flatMap(r=>r.runs),originalRows:rows.map(r=>r.preserve)})
 
+// Recover wrapped cells only for numbered tables with aligned header and body.
+function wrappedTables(page:Page,lines:string[],source:string[]){
+  const found=new Map<number,{start:number,end:number,rows:string[][]}>()
+  if(page.scanned || !source.some(s=>tableLabel.test(s.trim())))return found
+  const positions=columnPositions(page,lines.map(cells),source)
+  const at=(i:number)=>positions[i]?.map((p,j)=>({...p,value:cells(lines[i])[j].trim()}))
+  for(let i=0;i<positions.length;i++){
+    if(!/^ *(?:table|표)\s*\d+[.:]?(?:\s|$)/i.test(source[i]))continue
+    for(const start of [i+1,i+2]){
+      const header=at(start)
+      if(!header?.length)continue
+      const em=header[0].size
+      let end=start+1
+      while(at(end)?.length && Math.abs(at(end)![0].y-header[0].y)<em*.6)header.push(...at(end++)!)
+      header.sort((a,b)=>a.x-b.x)
+      if(header.length<3 || header.some((h,k)=>k && h.x-header[k-1].x<4*em))continue
+      const first=at(end)?.[0]
+      if(!first || first.y<header[0].y+em*.6 || first.y>header[0].y+4*em)continue
+      const body:typeof header=[]
+      let bottom=first.y
+      while(end<lines.length){
+        const group=at(end)
+        if(!group?.length || caption.test(source[end].trim()) || /^(?:note[s]?\.|주[:.])/i.test(source[end]) ||
+          group.some(p=>p.y<first.y-em*.65 || p.y>bottom+5*em || p.runs.some(r=>r.vertical) ||
+            (p.x<header[1].x-2*em && p.end>header[1].x+em)))break
+        body.push(...group)
+        bottom=Math.max(bottom,group[0].y)
+        end++
+      }
+      const anchors=body.filter(p=>Math.abs(p.y-first.y)<em*.65).sort((a,b)=>a.x-b.x)
+      if(anchors.length===header.length-1 && anchors.every((a,k)=>Math.abs(a.x-header[k].x)<em*3)){
+        const last=body.find(p=>p.x>anchors.at(-1)!.x+4*em && p.x>=header.at(-1)!.x-2*em)
+        if(last)anchors.push(last)
+      }
+      if(anchors.length!==header.length || anchors.some((p,k)=>k && p.x-anchors[k-1].x<4*em))continue
+      const rows=[header.map(p=>p.value)]
+      let valid=true
+      for(const p of body.sort((a,b)=>Math.abs(a.y-b.y)<em*.5?a.x-b.x:a.y-b.y)){
+        const col=anchors.reduce((n,a,k)=>a.x<=p.x+em*1.25?k:n,-1)
+        if(col<0 || (col+1<anchors.length && p.end>anchors[col+1].x+em)){valid=false;break}
+        if(!col && Math.abs(p.x-first.x)<em*.75 && (rows.length===1 || rows.at(-1)!.slice(1).every(Boolean)))
+          rows.push(header.map(()=> ''))
+        if(rows.length===1)rows.push(header.map(()=> ''))
+        const row=rows.at(-1)!
+        const value=p.value.replace(/^\u0001\s*/,'• ')
+        row[col]+=(row[col]?(/^[•▪]/.test(value)?'\n':' '):'')+value
+      }
+      if(!valid || rows.length<3 || rows.slice(1).some(r=>r.some(c=>!c)))continue
+      found.set(i,{start,end,rows})
+      i=end-1
+      break
+    }
+  }
+  return found
+}
+
 export function readingDocument(page:Page,text:string,position:Position):DocumentText {
   text=keywordBreak(page.text,text)
   const lines=text.split(/\r?\n/)
@@ -239,6 +295,18 @@ export function readingDocument(page:Page,text:string,position:Position):Documen
       else prose(doc.blocks,words(lines[i]))
     }
     return doc
+  }
+  const wrapped=wrappedTables(page,lines,source)
+  if(wrapped.size){
+    const doc:DocumentText={title:'',author:'',info:[],blocks:[]}
+    let cursor=0
+    for(const [i,table] of wrapped){
+      flow(lines.slice(cursor,i),doc)
+      doc.blocks.push({kind:'caption',text:words(lines.slice(i,table.start).join(' '))})
+      doc.blocks.push({kind:'table',rows:table.rows})
+      cursor=table.end
+    }
+    return flow(lines.slice(cursor),doc)
   }
   const rows=orderedColumns(page,lines)
   const ordered=rows?asPage(page,rows):page
@@ -362,7 +430,11 @@ export function exportReading(doc:DocumentText,markdown:boolean){
   for(const block of doc.blocks){
     if(block.kind==='table'){
       const rows=block.rows.map(row=>row.join('\t')).join('\n')
-      parts.push(markdown?'~~~\n'+rows+'\n~~~':rows)
+      if(!markdown){parts.push(rows);continue}
+      const width=Math.max(...block.rows.map(r=>r.length))
+      const render=(row:string[])=>'| '+Array.from({length:width},(_,i)=>
+        (row[i]??'').replace(/[\\|]/g,'\\$&').replace(/\r?\n/g,'<br>')).join(' | ')+' |'
+      parts.push([render(block.rows[0]),render(Array(width).fill('---')),...block.rows.slice(1).map(render)].join('\n'))
     }else if(block.kind==='contents')parts.push(block.text+'\t'+block.number)
     else parts.push((markdown && block.kind==='heading'?'### ':'')+block.text)
   }

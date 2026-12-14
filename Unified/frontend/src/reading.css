@@ -37,3 +37,7 @@
 @container (max-width:440px) {
   .doc-reading h1 { font-size:1.38em }
 }
+
+.doc-reading .doc-figure {margin:1.4em 0;break-inside:avoid}
+.doc-reading .doc-figure canvas:not([hidden]) {display:block;max-width:100%;height:auto;margin:0 auto .55em}
+.doc-reading .text-table td {vertical-align:top;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}

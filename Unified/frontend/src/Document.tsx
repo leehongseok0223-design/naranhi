@@ -1,3 +1,4 @@
+import {figureArea} from './figure'
 import { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react'
 import {readingTurn,uprightGeometry,uprightPage} from './sideways'
 import {rotatedSheet} from './rotation'
@@ -12,6 +13,42 @@ import type {Placement} from './Scan'
 import { isScannedCover } from './cover'
 
 declare const __EXAMPLE_HASH__: string
+
+function Figure({page,caption}:{page:Page,caption:string}){
+  const ref=useRef<HTMLCanvasElement>(null)
+  useLayoutEffect(()=>{
+    const canvas=ref.current,area=figureArea(page,caption)
+    if(!canvas || !area)return
+    const image=new Image()
+    image.onload=()=>{
+      const ctx=canvas.getContext('2d')
+      if(!ctx)return
+      const sx=image.naturalWidth/page.width,sy=image.naturalHeight/page.height
+      const scale=Math.min(sx,1600/area.width,1800/area.height)
+      const w=canvas.width=Math.ceil(area.width*scale),h=canvas.height=Math.ceil(area.height*scale)
+      ctx.drawImage(image,area.x*sx,area.y*sy,area.width*sx,area.height*sy,0,0,w,h)
+      // Ignore blank gaps and trim the surrounding paper.
+      const pixels=ctx.getImageData(0,0,w,h)
+      let left=w,right=0,top=h,bottom=0,count=0
+      for(let i=0;i<w*h;i++){
+        const j=i*4,d=pixels.data
+        if(d[j+3]<100 || Math.min(d[j],d[j+1],d[j+2])>208)continue
+        const x=i%w,y=Math.floor(i/w)
+        left=Math.min(left,x);right=Math.max(right,x)
+        top=Math.min(top,y);bottom=Math.max(bottom,y);count++
+      }
+      if(count<w*h*.002 || bottom-top<h*.16 || right-left<w*.15)return
+      canvas.width=right-left+9
+      canvas.height=bottom-top+9
+      ctx.putImageData(pixels,4-left,4-top)
+      canvas.hidden=false
+    }
+    image.src=page.image
+    return ()=>{image.onload=null;canvas.hidden=true}
+  },[page,caption])
+  return <figure className="doc-figure"><canvas ref={ref} hidden aria-hidden="true"/>
+    <figcaption className="doc-caption">{caption}</figcaption></figure>
+}
 
 export function TextPage({text,page}:{text:string,page:Page}) {
   const doc=useMemo(()=>readingDocument(uprightGeometry(page,readingTurn(page)),text,layout),[page,text])
@@ -36,6 +73,7 @@ export function TextPage({text,page}:{text:string,page:Page}) {
       if(b.kind==='contents')return <p className="doc-contents" key={i}>
         <span>{b.text}</span><i aria-hidden="true"/><span>{b.number}</span>
       </p>
+      if(b.kind==='caption' && figureArea(page,b.text))return <Figure key={i} page={page} caption={b.text}/>
       const list=/^\s*(?:\d+[.)]|[•▪])\s+/.test(b.text)
       return <p className={'doc-'+b.kind+(list?' doc-item':'')} key={i}>{b.text}</p>
     })}

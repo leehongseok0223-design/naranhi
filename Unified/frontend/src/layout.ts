@@ -274,7 +274,8 @@ function join(a:Row,b:Row,previous?:Row) {
       /[,;]$/.test(a.text.trim()) && Math.abs(a.x-b.x)<em*.5 && !a.tab
   }
   if(listItem(a.text)&&b.x-a.x>em*.68&&b.x-a.x<=em*2.3&&Math.abs(end(a)-end(b))<em*2)return true
-  if(Math.abs(a.x-b.x)>em*2.3 || b.x-a.x>em*.68 || a.width+em*2.3<b.width) return false
+  const indent=a.x>b.x && a.x-b.x<=em*3.5 && !a.tab && !b.tab && a.width>18*em && Math.abs(end(a)-end(b))<1.25*em
+  if(!indent && (Math.abs(a.x-b.x)>em*2.3 || b.x-a.x>em*.68 || a.width+em*2.3<b.width)) return false
   // A consistently loose line spacing is not a new paragraph.
   if(previous && !a.bold && dy>Math.max(em*1.32,(a.y-previous.y)*1.18) &&
      /[.!?。]$/.test(a.text.trim()) && a.width>=em*12)return false
@@ -564,7 +565,7 @@ export function layout(page:Page,translation:string):Box[] {
       Math.abs(q.y-r.y)<r.size*2.2 && Math.abs(q.y-r.y)>r.size*.65 &&
       Math.abs(middle(q)-middle(r))<r.size*.55 && Math.abs(q.x-r.x)>r.size*.3)
     if(peer)centers.set(r,(middle(peer)+middle(r))/2)
-    else if(r.bold || r.italic || (page.number===1 && r.y<page.height*.4))
+    else if(r.bold || r.italic || /^(?:study|experiment|chapter|section|연구|실험)\s*\d+/i.test(r.text.trim()) || (page.number===1 && r.y<page.height*.4))
       centers.set(r,middle(r))
   })
   const isolated=new Set(centers.keys())
@@ -621,7 +622,7 @@ export function layout(page:Page,translation:string):Box[] {
     const hanging=listItem(first.text)&&b.rows.length>1?Math.max(0,b.rows[1].x-b.x):0
     const center=centers.get(first)
     const width=center===undefined?Math.max(b.width,Math.min(limit-b.x,expanded))-hanging:
-      Math.max(b.width,Math.min(expanded,2*(limit-center),2*(center-margin)))
+      Math.max(b.width,Math.min(2*(limit-center),2*(center-margin)))
     const translation=(translated[i]||'').replace(/[\u0000-\u0008\u000b-\u001f]/g,'').trim()
     const bullet=page.sidewaysTable && (/^\s*[\u0001•▪]/.test(first.text) || /^\s*\u0001/.test(translated[i]??'')) && !/^[•▪]/.test(translation)
     return {...b,translation:bullet?'• '+translation:translation,width,centered:center!==undefined,

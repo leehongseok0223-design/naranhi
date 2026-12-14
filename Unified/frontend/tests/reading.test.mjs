@@ -273,3 +273,24 @@ test('Two columns after a mid-page bibliography resume in reading order',()=>{
     '교사들은 짧은 과제를 준비해 나눠 줬다.','학생들은 각 과제를 면담 전에 마쳤다.'
   ])
 })
+
+import {figureArea} from '../src/figure.ts'
+test('figure uses clear space above its own caption only',()=>{
+  const p={...sheet([line('Some text',100),line('Figure 1. Test',420)]),image:'data:'}
+  const area=figureArea(p,'그림 1. 결과')
+  assert.ok(area.y>110 && area.y+area.height<420)
+  assert.equal(figureArea(p,'그림 2. 결과'),undefined)
+  assert.equal(figureArea(p,'표 1. 결과'),undefined)
+  p.lines.push(line('more text',380))
+  assert.equal(figureArea(p,'Figure 1. Test'),undefined)
+})
+
+test('captioned table keeps continuation lines in cells and escapes pipes',()=>{
+  const rows=['Table 1','Diary prompts','Stage\tActivity\tQuestions','Problem\tGenerate','questions','What is','needed?','Design\tEvaluate\tCriteria']
+  const coords=[[60],[60],[60,180,310],[60,180],[190],[310],[320],[60,180,310]]
+  const lines=rows.flatMap((r,i)=>r.split('\t').map((t,j)=>({...line(t,50+i*12),x:coords[i][j],width:70})))
+  const p={...sheet(lines),text:rows.join('\n')}
+  const d=readingDocument(p,'표 1\n안내 문항\n단계\t활동\t질문\n문제\t안내\n생성\n무엇이\n필요한가?\n설계\t평가\tA|B',layout)
+  assert.deepEqual(d.blocks[1].rows,[['단계','활동','질문'],['문제','안내 생성','무엇이 필요한가?'],['설계','평가','A|B']])
+  assert.ok(exportReading(d,true).includes('| --- | --- | --- |\n| 문제 | 안내 생성 | 무엇이 필요한가? |\n| 설계 | 평가 | A\\|B |'))
+})

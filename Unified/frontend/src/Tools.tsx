@@ -1,3 +1,4 @@
+import {readingTurn,uprightGeometry} from './sideways'
 import { useRef, useState } from 'react'
 import { Download, FileCheck, RotateCw, X } from 'lucide-react'
 import { reader } from './bridge'
@@ -58,7 +59,7 @@ export default function Tools({paper,tr,jump,report}:{
         if(kind!=='pdf')for(const [n,t] of entries){
           setStatus('문단 정리 중 '+(pages.length+1)+' / '+entries.length)
           const page=await reader.Preview(paper.id,n).catch(()=>null)
-          const content=page?exportReading(readingDocument(page,t,layout),kind==='md'):t
+          const content=page?exportReading(readingDocument(uprightGeometry(page,readingTurn(page)),t,layout),kind==='md'):t
           pages.push((kind==='md'?'## '+n+'쪽\n\n':'['+n+'쪽]\n')+(content||t))
         }
         const body=kind==='pdf'? await translatedPDF(paper.id,entries,demo||tr.options.target==='ko',
