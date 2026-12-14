@@ -151,21 +151,6 @@ export function Sources({ study, credit = study, open, insert, edit, cite, getEx
       <button className="rs-soft" onClick={cite}>인용 삽입 {formatAPA(credit.meta).citation}</button>
     </> : <p className="rs-help">서지 편집에서 저자와 연도 등을 입력하고 원문 대조를 확인하면 인용할 수 있습니다.</p>}
     <hr/>
-    <div className="rs-line rs-apart">
-      <h3><FileSearch/>원문 발췌</h3>
-      <select aria-label="발췌할 절" value={selected} onChange={e => setSection(Number(e.target.value))}>
-        {excerpts.map((label, i) => <option key={label} value={i}>{label}</option>)}
-      </select>
-    </div>
-    {error ? <p className="rs-warning">원문을 불러오지 못했습니다.</p> :
-      value ? <>
-        <p className="rs-copyable">{value}</p>
-        <div className="rs-line rs-wrap">
-          <button className="rs-soft" onClick={() => insert(value)}>발췌 삽입</button>
-          <button onClick={() => open(page ? Number(page) : undefined)}><ArrowUpRight/>원문 대조</button>
-        </div>
-      </> : <p className="rs-help">{values ? '이 절에서 추출한 문장이 없습니다.' : '원문에서 절을 찾는 중…'}</p>}
-    <hr/>
     <div className="rs-line rs-apart"><h3>내 연구 메모</h3>
       {!!study.memo && <button onClick={() => insert(study.memo)}>메모 삽입</button>}</div>
     <p className="rs-copyable">{study.memo || '저장된 메모가 없습니다.'}</p>
@@ -179,6 +164,24 @@ export function Sources({ study, credit = study, open, insert, edit, cite, getEx
       {m.image && <img loading="lazy" src={m.image} alt={m.page + '쪽 선택 영역'}/>}
       {!!m.text && <p className="rs-copyable">{m.text}</p>}
     </div>)}
+    <hr/>
+    <details className="rs-excerpts">
+      <summary><FileSearch/>원문 발췌 보기</summary>
+      <div className="rs-line rs-apart">
+        <span>논문 구역</span>
+        <select aria-label="발췌할 절" value={selected} onChange={e => setSection(Number(e.target.value))}>
+          {excerpts.map((label, i) => <option key={label} value={i}>{label}</option>)}
+        </select>
+      </div>
+      {error ? <p className="rs-warning">원문을 불러오지 못했습니다.</p> :
+        value ? <>
+          <p className="rs-copyable">{value}</p>
+          <div className="rs-line rs-wrap">
+            <button className="rs-soft" onClick={() => insert(value)}>발췌 삽입</button>
+            <button onClick={() => open(page ? Number(page) : undefined)}><ArrowUpRight/>{page ? page + '쪽 열기' : '원문 열기'}</button>
+          </div>
+        </> : <p className="rs-help">{values ? '이 절에서 추출한 문장이 없습니다.' : '원문에서 절을 찾는 중…'}</p>}
+    </details>
     {(marksError || error) && <button className="rs-outline" onClick={() => setRetry(retry + 1)}>다시 불러오기</button>}
   </>
 }

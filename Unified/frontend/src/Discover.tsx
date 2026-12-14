@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
-import {BookOpen, ExternalLink, Search, Sparkles, X, FileSearch, SlidersHorizontal, Copy, LoaderCircle} from 'lucide-react'
-import {reader,type Metadata,type ServiceID,type View} from './bridge'
+import {BookOpen, ExternalLink, Search, X, FileSearch, SlidersHorizontal, Copy, LoaderCircle} from 'lucide-react'
+import {reader,type Metadata,type View} from './bridge'
 import './discover.css'
 
 export type Work={meta:Metadata,pdf:string,url:string,source:string}
@@ -16,14 +16,13 @@ declare module './bridge' {
   interface Reader {
     SearchWorks(c:Criteria):Promise<Work[]>
     HasPaperSearch():Promise<boolean>
-    Suggest(service:string,query:string):Promise<string>
     Visit(url:string):Promise<void>
     DownloadWork(work:Work):Promise<View>
   }
 }
 
-export default function Discover({close,service,privacy,navigate}:{
-  close:()=>void,service:ServiceID,privacy:boolean,navigate:(open:()=>Promise<View>,fail:(e:unknown)=>void)=>Promise<void>
+export default function Discover({close,privacy,navigate}:{
+  close:()=>void,privacy:boolean,navigate:(open:()=>Promise<View>,fail:(e:unknown)=>void)=>Promise<void>
 }){
   const ref=useRef<HTMLDialogElement>(null)
   const [filter,setFilter]=useState<Criteria>(initial)
@@ -54,28 +53,23 @@ export default function Discover({close,service,privacy,navigate}:{
       await navigate(()=>reader.DownloadWork(w),e=>setMessage(String(e)))
     }finally{setBusy(false)}
   }
-  async function run(input:Criteria,suggest=false){
+  async function run(input:Criteria){
     if(busy||privacy||!keywords(input))return
     setBusy(true);setWorks([]);setLast(null);setCopied(undefined)
-    setMessage(suggest?'검색어 추천 중':'학술 자료를 찾고 있습니다…')
+    setMessage('학술 자료를 찾고 있습니다…')
     try{
-      if(suggest){
-        const query=await reader.Suggest(service,input.query)
-        setFilter({...filter,query});setMessage('추천 검색어를 확인하고 검색해 주세요.')
-      }else{
         const data=await reader.SearchWorks(input)??[]
         setLast(input);setWorks(data)
         setMessage(data.length?'검색 결과 '+data.length+'편':
           input.open?'직접 열 수 있는 PDF가 없습니다.':'조건에 맞는 논문이 없습니다.')
-      }
-    }catch(e){if(!suggest)setLast(input);setMessage(String(e))}
+    }catch(e){setLast(input);setMessage(String(e))}
     finally{setBusy(false)}
   }
   function reset(){
     setFilter(initial);setScope('auto');setMore(false);setLast(null);setMessage('');setWorks([]);setOrder('relevance')
     ref.current?.querySelector('input')?.focus()
   }
-  function searchExample(query:string,keyword=false){
+  function retryWithoutFilters(query:string,keyword=false){
     const next={...initial,query,keyword}
     setScope(keyword?'keyword':'auto');setFilter(next);setMore(false);void run(next)
   }
@@ -107,7 +101,6 @@ export default function Discover({close,service,privacy,navigate}:{
               onChange={e=>setFilter({...filter,query:e.target.value})}/>
             <button type="button" disabled={busy} className={more?'on':''} onClick={()=>setMore(!more)} aria-expanded={more}><SlidersHorizontal/>상세 검색</button>
             <button className="primary" disabled={busy||!keywords(criteria)}><Search/>검색</button>
-            {free&&<button disabled={busy||!filter.query.trim()} type="button" onClick={()=>run(criteria,true)}><Sparkles/>AI 검색어 추천</button>}
           </div>
           {more && <div className="search-fields">{(Object.keys(fields) as (keyof typeof fields)[]).filter(key=>key!==scope).map(key=>
             <input key={key} disabled={busy} aria-label={fields[key]} placeholder={fields[key]} value={filter[key]}
@@ -133,10 +126,7 @@ export default function Discover({close,service,privacy,navigate}:{
         {!busy&&!works.length&&<div className="search-intro">
           <FileSearch size={36}/><strong>{last?'다른 조건으로 찾아보세요.':'어떤 연구를 찾으시나요?'}</strong>
           {last&&(last.open||last.title||last.journal||last.author||last.from||last.to)&&
-            <button className="primary" onClick={()=>searchExample(last.query.trim()||last.title.trim()||last.author.trim()||last.journal.trim(),last.keyword)}>조건을 풀고 다시 검색</button>}
-          <div className="row">{['학습 분석','기후변화','인공지능','self-regulated learning'].map(q=>
-            <button className="on" key={q} onClick={()=>searchExample(q)}>{q}</button>)}</div>
-          <small>국내 학술지와 학회는 한국연구재단 KCI 목록에서 찾습니다. 논문은 Crossref·OpenAlex·DataCite에서 검색합니다.<br/>AI 추천을 누르면 {service==='claude'?'Claude':'ChatGPT'}에 검색어를 보냅니다.</small>
+            <button className="primary" onClick={()=>retryWithoutFilters(last.query.trim()||last.title.trim()||last.author.trim()||last.journal.trim(),last.keyword)}>조건을 풀고 다시 검색</button>}
         </div>}
         {works.length>0&&<div className="result-list" key={JSON.stringify(last)}>
           {sorted.map((w,i)=><section key={i} className="work-result">

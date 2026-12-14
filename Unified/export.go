@@ -96,7 +96,11 @@ func exportWithImages(ctx context.Context, filename, body string, images []strin
 	case ".pdf", ".png":
 		data, err = exportBinary(ext, body)
 	case ".docx", ".hwpx":
-		data, err = officeDocument(ctx, ext, body)
+		if ext == ".docx" && strings.HasPrefix(body, draftSignature) {
+			data, err = draftWord(strings.TrimPrefix(body, draftSignature))
+		} else {
+			data, err = officeDocument(ctx, ext, body)
+		}
 	default:
 		data = []byte(body)
 	}

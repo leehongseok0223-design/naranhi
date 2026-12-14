@@ -1,3 +1,4 @@
+import DraftEditor, {type Insert} from './DraftEditor'
 import { useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, BookOpen, CheckCheck, Download, Minus, Plus, Trash2 } from 'lucide-react'
 import { link, newDraft, renderDraft, sourceFor, templates, verified, type Draft, type Section, type Study } from './researchData'
@@ -38,7 +39,7 @@ export default function ResearchWriting({ drafts, save, studies, study, credit =
   const [audit, setAudit] = useState(false)
   const [confirm, setConfirm] = useState<'원고'|'절'>()
   const [query, setQuery] = useState('')
-  const editor = useRef<HTMLTextAreaElement>(null)
+  const editor = useRef<Insert>(null)
   const draft = drafts[draftIndex]
   const section = draft.sections[index]
   const rendered = renderDraft(draft)
@@ -81,18 +82,11 @@ export default function ResearchWriting({ drafts, save, studies, study, credit =
   }
   function insert(value: string, citation = false) {
     if (preview) { notify('편집으로 전환한 뒤 삽입할 위치를 선택하세요.'); return }
-    const input = editor.current
-    if (!input) return
-    const start = input.selectionStart, end = input.selectionEnd
-    const prefix = section.body.slice(0, start)
-    const suffix = section.body.slice(end)
-    const text = citation ? value : (prefix && !prefix.endsWith('\n') ? '\n' : '') + value + (suffix && !suffix.startsWith('\n') ? '\n' : '')
-    const next = { ...draft, sections: draft.sections.map((s, i) => i === index ? { ...s, body: prefix + text + suffix } : s) }
-    update(citation && credit ? link(next, sourceFor(credit)) : next)
-    requestAnimationFrame(() => {
-      input.focus()
-      input.setSelectionRange(start + text.length, start + text.length)
-    })
+    editor.current?.(value,citation)
+  }
+  function edited(section:Section,citation:boolean) {
+    const next={...draft,sections:draft.sections.map((s,i)=>i===index?section:s)}
+    update(citation && credit ? link(next,sourceFor(credit)) : next)
   }
   function download(format: string) {
     if (rendered.invalid) {
@@ -101,7 +95,7 @@ export default function ResearchWriting({ drafts, save, studies, study, credit =
       return
     }
     const name = draft.title.trim().replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) || '원고'
-    output(name + '.' + format, renderDraft(draft, format === 'md').output)
+    output(name + '.' + format, format === 'docx' ? 'NARANHI-DOCX/1\n'+JSON.stringify(rendered.blocks) : renderDraft(draft, format === 'md').output)
   }
   return <>
     <div className="rs-side rs-left">
@@ -147,13 +141,14 @@ export default function ResearchWriting({ drafts, save, studies, study, credit =
           <option value="md">Markdown</option><option value="txt">텍스트</option>
         </select></label>
       </div>
-      {preview ? <article className="rs-preview rs-copyable" style={{ fontSize: size }}>{rendered.output}</article> :
+      {preview ? <article className="rs-preview rs-copyable" style={{ fontSize: size }}>{rendered.blocks.map((block,i)=>
+        <div key={i} className={block.heading?'rs-heading':''}>{block.runs.map((r,j)=>
+          <span key={j} style={{fontWeight:r.bold?700:undefined,fontStyle:r.italic?'italic':undefined}}>{r.text}</span>)}</div>)}</article> :
         <div className="rs-editor">
           <input aria-label="원고 제목" placeholder="원고 제목" value={draft.title} onChange={e => update({ ...draft, title: e.target.value })}/>
           <input aria-label="절 제목" placeholder="절 제목" value={section.title} onChange={e => changeSection({ ...section, title: e.target.value })}/>
           <p className="rs-help">{guidance[section.title] || '이 절의 핵심 생각을 먼저 적고, 문단마다 근거와 해석을 구분하세요.'}</p>
-          <textarea key={draftIndex + '-' + index} ref={editor} aria-label="원고 본문" style={{ fontSize: size }} value={section.body}
-            onChange={e => changeSection({ ...section, body: e.target.value })} placeholder="여기에 본문을 작성하세요."/>
+          <DraftEditor key={draftIndex + '-' + index} section={section} size={size} insert={editor} change={edited}/>
         </div>}
       <div className="rs-line rs-writing-status">
         <small>작성한 절 {count} / {draft.sections.length}　{section.body.length.toLocaleString()}자</small>

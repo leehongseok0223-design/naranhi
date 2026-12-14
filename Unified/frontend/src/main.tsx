@@ -650,7 +650,7 @@ function App() {
         void openPaper(id).then(()=>{showNotes();setWhole(false);setExpanded(false);setTab('memo');if(!compact&&innerWidth<1250)setLibrary(false)})
       }} research={research} onRemove={setDeleting} onPick={()=>{close();void navigate(reader.Pick,false,true)}}/>}
     {panel==='research' && <Research papers={list} current={activeID} close={close} refresh={refresh} openPaper={openPaper}/>}
-    {(panel==='search'||searchOverCatalog) && <Discover close={searchOverCatalog?()=>searchOverlay(false):close} service={tr.service} privacy={privacy}
+    {(panel==='search'||searchOverCatalog) && <Discover close={searchOverCatalog?()=>searchOverlay(false):close} privacy={privacy}
       navigate={(open,fail)=>navigate(async()=>{const next=await open();close();return next},false,true,fail)}/>}
     {panel==='find' && paper && <Find close={close} paper={paper} jump={n=>{close();setMode('both');jump(n)}}/>}
     {error && <div className="error" role="alert"><CircleAlert/>{error}

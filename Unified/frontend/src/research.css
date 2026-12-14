@@ -115,6 +115,11 @@
 .rs-candidate, .rs-source { padding:12px 14px; border:var(--rs-border); border-radius:10px; background:white; }
 .rs-candidate { display:grid; margin-top:14px; gap:8px; line-height:1.6; overflow-wrap:anywhere; }
 .rs-candidate small { margin-right:7px; }
+.rs-excerpts summary { display:flex; align-items:center; gap:7px; color:var(--pine); font-size:13px; font-weight:600; cursor:pointer; min-height:34px; }
+.rs-excerpts summary svg { width:16px; height:16px; }
+.rs-excerpts summary::after { content:""; margin:0 6px 3px auto; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+.rs-excerpts[open] summary::after { transform:rotate(225deg); margin-bottom:-3px; }
+.rs-excerpts .rs-copyable { font-size:13px; line-height:1.65; text-align:left; }
 .rs-source img { width:100%; display:block; margin-top:8px; }
 .rs-source .rs-copyable { font-size:13px; line-height:1.65; }
 .rs-source .rs-line { margin:0 0 5px; }
@@ -128,9 +133,9 @@
 .rs-editor,.rs-preview { padding:clamp(20px, 3.5vw, 65px); padding-bottom:10px; flex:1; min-height:0; margin:0 auto; width:100%; max-width:960px; }
 .rs-editor input { width:100%; padding:4px 0; font-weight:670; letter-spacing:-.5px; font-size:18px; margin-bottom:7px; outline:none; }
 .rs-editor input:first-child { font-size:clamp(20px, 2vw, 32px); font-weight:770; margin-bottom:13px; }
-.rs-editor textarea,.rs-preview { font-family:"휴먼명조","HumanMyungjo","H2mjsM","AppleMyungjo",Batang,serif; line-height:1.9; overflow:auto; }
-.rs-editor textarea { margin-top:20px; min-height:120px; flex:1; resize:none; border-top:var(--rs-border); padding:20px 0 0; outline:none; }
-.rs-editor textarea:focus { border-color:var(--pine); }
+.rs-editor .rs-rich,.rs-preview { font-family:"휴먼명조","HumanMyungjo","H2mjsM","AppleMyungjo",Batang,serif; line-height:1.9; overflow:auto; }
+.rs-editor .rs-rich { margin-top:20px; min-height:120px; flex:1; resize:none; border-top:var(--rs-border); padding:20px 0 0; outline:none; }
+.rs-editor .rs-rich:focus { border-color:var(--pine); }
 .rs-writing-status { padding:8px 18px; border-top:var(--rs-border); }
 .rs-writing-status button { padding:0 6px; height:28px; }
 .rs-empty,.rs-confirm { display:flex; align-items:center; justify-content:center; color:var(--sub); gap:13px; }
@@ -170,7 +175,16 @@
   .rs-right .rs-switch button { flex:auto; font-size:12px; padding-inline:4px; }
   .rs-writing-tools { padding:7px 12px; }
   .rs-editor { padding:12px; overflow:auto; }
-  .rs-editor textarea { margin-top:10px; padding-top:10px; }
+  .rs-editor .rs-rich { margin-top:10px; padding-top:10px; }
   .rs-writing-status { padding:6px 10px; }
   .rs-writing-status small { flex-basis:100%; }
 }
+
+.rs-format { display:flex; gap:4px; border-block:var(--rs-border); padding:4px 0; margin-top:8px; }
+.rs-editor .rs-rich { border:0; margin-top:0; padding-top:12px; overflow-wrap:anywhere; }
+.rs-rich .ProseMirror { min-height:100%; outline:none; user-select:text; cursor:text; }
+.rs-rich .ProseMirror:has(>br:only-child)::before { content:'여기에 본문을 작성하세요.'; color:#73827f; position:absolute; pointer-events:none; }
+.rs-rich strong { font-weight:700; }
+.rs-format button[aria-pressed=true] { background:#dcece6; color:var(--pine); }
+.rs-preview>div { margin-bottom:1em; }
+.rs-preview .rs-heading { font-weight:700; font-size:1.2em; }

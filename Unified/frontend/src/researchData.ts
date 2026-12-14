@@ -116,7 +116,35 @@ export const templates = {
   '연구 논문': ['국문 초록', '서론', '이론적 배경', '연구 방법', '연구 결과', '논의', '결론', 'Abstract'],
   '문헌 고찰': ['국문 초록', '서론', '문헌 선정', '주제별 분석', '논의', '결론', 'Abstract'],
 }
-export type Section = { title: string; body: string }
+export type Run = { text: string; bold?: boolean; italic?: boolean }
+export type Section = { title: string; body: string; runs?: Run[] }
+
+export function sectionRuns(s: Section): Run[] {
+  return Array.isArray(s.runs) && s.runs.every(r => typeof r?.text === 'string') &&
+    s.runs.map(r => r.text).join('') === s.body ? s.runs : [{ text: s.body }]
+}
+
+// Resolve citations even when a style change crosses the middle of a marker.
+function substitute(s: Section, replace: (marker: string) => string): Run[] {
+  const runs = sectionRuns(s)
+  const out: Run[] = []
+  let i = 0, start = 0, pos = 0
+  function advance(end: number, copy: boolean) {
+    while (pos < end && i < runs.length) {
+      const r = runs[i], stop = start + r.text.length
+      if (copy && stop > pos) out.push({ ...r, text: r.text.slice(pos - start, end - start) })
+      pos = Math.min(stop, end)
+      if (pos === stop) { i++; start = stop }
+    }
+  }
+  for (const m of s.body.matchAll(/⟦[^⟦⟧]+⟧/g)) {
+    advance(m.index!, true)
+    out.push({ ...runs[i], text: replace(m[0]) })
+    advance(m.index! + m[0].length, false)
+  }
+  advance(s.body.length, true)
+  return out
+}
 export type Source = { id: string; marker: string; reference: string; citation: string }
 export type Draft = { title: string; sections: Section[]; sources: Source[] }
 
@@ -155,7 +183,11 @@ export function link(draft: Draft, source: Source): Draft {
   const prev = draft.sources.find(s => s.id === source.id)
   return {
     ...draft,
-    sections: prev ? draft.sections.map(s => ({ ...s, body: s.body.replaceAll(prev.marker, () => source.marker) })) : draft.sections,
+    sections: prev ? draft.sections.map(s => {
+      if (prev.marker === source.marker || !s.body.includes(prev.marker)) return s
+      const runs = substitute(s, m => m === prev.marker ? source.marker : m)
+      return { ...s, runs, body: runs.map(r => r.text).join('') }
+    }) : draft.sections,
     sources: [...draft.sources.filter(s => s.id !== source.id), source],
   }
 }
@@ -164,17 +196,29 @@ export function renderDraft(draft: Draft, markdown = false) {
   const sources = new Map(draft.sources.map(s => [s.marker, s]))
   const used = new Set<Source>()
   const title = draft.title.trim() || '제목 없는 원고'
+  const blocks: { heading: boolean; runs: Run[] }[] = [{ heading: true, runs: [{text:title}] }]
   const sections = draft.sections.map(section => {
-    const body = section.body.replace(/⟦[^⟦⟧]+⟧/g, marker => {
+    const runs = substitute(section, marker => {
       const source = sources.get(marker)
       if (!source) return marker
       used.add(source)
       return source.citation
     })
+    if (section.title.trim()) blocks.push({heading:true, runs:[{text:section.title.trim()}]})
+    if (section.body.trim()) blocks.push({heading:false, runs})
+    const body = runs.map(r => {
+      if (!markdown || !(r.bold || r.italic)) return r.text
+      const token = (r.bold ? '**' : '') + (r.italic ? '*' : '')
+      return r.text.replace(/^([^\n]*?)$/gm, line => line.replace(/^(\s*)(\S(?:.*\S)?)(\s*)$/, (_, a, b, c) => a + token + b + token + c))
+    }).join('')
     return [(markdown ? '## ' : '') + section.title.trim(), body.trim()].filter(Boolean).join('\n\n')
   })
   const refs = [...used].sort((a, b) => a.reference.localeCompare(b.reference, 'ko'))
+  if (refs.length) {
+    blocks.push({heading:true,runs:[{text:'참고문헌'}]})
+    for (const ref of refs) blocks.push({heading:false,runs:[{text:ref.reference}]})
+  }
   if (refs.length) sections.push([(markdown ? '## ' : '') + '참고문헌', ...refs.map(s => s.reference)].join('\n\n'))
   const output = [(markdown ? '# ' : '') + title, ...sections].join('\n\n')
-  return { refs, output, invalid: /[⟦⟧]/.test(output) }
+  return { refs, output, blocks, invalid: /[⟦⟧]/.test(output) }
 }
