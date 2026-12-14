@@ -18,6 +18,7 @@ try {
     ?r.fulfill({contentType:'image/png',path:'public/brand.png'})
     :r.fulfill({contentType:'text/html',body:'<!doctype html><div id="root"></div>'}))
   await page.goto('http://localhost/')
+  await page.evaluate(()=>localStorage.setItem('naranhi.startScreen','reader'))
   await page.evaluate(()=>{
     const paper={id:'book',page:106,pages:242,title:'Learning in groups',memo:''}
     const lines=['Students shared their notes.','Teachers discussed the results.'].map((text,i)=>({

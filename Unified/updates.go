@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	unifiedVersion  = "2.0.8"
+	unifiedVersion  = "2.0.9"
 	releaseEndpoint = "https://api.github.com/repos/leehongseok0223-design/naranhi/releases?per_page=20"
 	releaseSite     = "https://github.com/leehongseok0223-design/naranhi/releases/"
 )

@@ -384,3 +384,28 @@ test('An uneven right column does not donate its indentation to the end of a lef
   const first=layout(p,p.text)[0]
   assert.ok(first.x+first.width<=292)
 })
+
+test('translated titles, subtitles and affiliations retain their centre',()=>{
+  const source={...page([
+    line('Teaching and Learning',160,60,270,{bold:true}),
+    line('In the classroom',190,73,210,{bold:true}),
+    line('University of Wisconsin',155,125,280,{italic:true}),
+    line('How useful was the support?',200,350,190),
+    line('Comparing two studies',165,363,260),
+    line('The students answered questions about the topic.',42,400,495)
+  ]),number:1}
+  const boxes=layout(source,'수업과 학습\n교실에서\n위스콘신대학교\n지원의 효과\n두 연구의 결과 비교\n학생들이 질문에 답했다.')
+  assert.equal(boxes.length,6)
+  for(const b of boxes.slice(0,5)){
+    assert.ok(b.centered)
+    assert.equal(b.x+b.width/2,295)
+  }
+  assert.equal(boxes[5].centered,false)
+})
+
+test('sideways table caption, headings and bullets stay distinct',()=>{
+  const p={...page([line('Title of the comparison',40,40,125),line('Design phase',40,53,60),
+    line('Activity',160,53,50),line('\x01 First question',160,70,100),line('\x01 Second question',160,82,105)]),sidewaysTable:true}
+  const boxes=layout(p,'비교표\n설계 단계\n지원 활동\n\x01 첫 질문\n\x01 둘째 질문')
+  assert.deepEqual(boxes.map(b=>b.translation),['비교표','설계 단계','지원 활동','• 첫 질문','• 둘째 질문'])
+})

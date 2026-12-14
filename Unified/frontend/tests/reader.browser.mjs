@@ -20,8 +20,12 @@ try{
  await page.route('**/*',r=>r.request().url().endsWith('/brand.png')?
    r.fulfill({contentType:'image/png',path:'public/brand.png'}):
    r.fulfill({contentType:'text/html',body:'<!doctype html><div id="root"></div>'}))
- const start=async(title="Reading Time and Recall")=>{
+ const start=async(title="Reading Time and Recall",screen='reader')=>{
    await page.goto('http://localhost/')
+   await page.evaluate(s=>{
+     if(s==='reader')localStorage.setItem('naranhi.startScreen',s)
+     window.resumes=0
+   },screen)
    await page.evaluate(({f,title})=>{
      const paper={title,id:'demo',page:1,pages:3,memo:''}
      const papers=[paper,{...paper,id:'b',title:'Learning by Reading'}]
@@ -29,7 +33,7 @@ try{
      const noop=async()=>{}
      window.writes=[]
      window.go={main:{App:{
-       InitializeLibrary:noop,List:async()=>papers,Resume:async()=>({paper,page:f[paper.page-1]}),Privacy:async()=>false,
+       InitializeLibrary:noop,List:async()=>papers,Resume:async()=>{window.resumes++;return {paper,page:f[paper.page-1]}},Privacy:async()=>false,
        Read:async(id,n)=>{paper.page=n;return {paper,page:f[n-1]}},Preview:async(_,n)=>f[n-1],
        PageText:async(_,n)=>f[n-1].text,RefreshMetadata:async()=>0,UpdateEnabled:async()=>false,
        Metadata:async id=>({title:papers.find(p=>p.id===id).title,authors:'Kim, Ara',year:'2025',journal:'Journal of Education',volume:'1',issue:'1',pages:'1–3',doi:''}),
@@ -47,9 +51,22 @@ try{
    },{f:fixtures,title})
    for(const f of app.outputFiles)if(f.path.endsWith('.css'))await page.addStyleTag({content:f.text})
    for(const f of app.outputFiles)if(f.path.endsWith('.js'))await page.addScriptTag({content:f.text})
-   await page.locator('.tr-page').first().waitFor()
+   if(screen==='catalog')await page.locator('.catalog').waitFor()
+   else await page.locator('.tr-page').first().waitFor()
  }
- await start()
+ await start(undefined,'catalog')
+ assert.equal(await page.evaluate(()=>window.resumes),0)
+ await page.getByRole('button',{name:'보관함 설정'}).click()
+ await page.getByText('보관함 및 백업',{exact:true}).click()
+ const startup=page.getByLabel('시작 화면',{exact:true})
+ assert.equal(await startup.inputValue(),'catalog')
+ await startup.selectOption('reader')
+ await page.getByLabel('설정 닫기',{exact:true}).click()
+ await page.getByText('이어 읽기',{exact:true}).click()
+ await page.locator('.tr-page').first().waitFor()
+ assert.equal(await page.evaluate(()=>window.resumes),1)
+ await start(undefined,'saved')
+ assert.equal(await page.locator('.catalog').count(),0)
  const button=(name,scope=page)=>scope.locator('button').filter({hasText:new RegExp('^'+name+'$')}).first()
  const click=async(name,scope=page)=>button(name,scope).click()
  const catalog=page.locator('.catalog')

@@ -1,4 +1,4 @@
-﻿# 나란히 Windows 통합판 2.0.8
+﻿# 나란히 Windows 통합판 2.0.9
 
 이 디렉터리의 Windows 통합판 자체 소스와 루트의 Resources/Example.pdf, Tests/GenerateExample.swift, Tests/GenerateIcon.swift는 GPL-3.0-only로 제공합니다. © 2026 Naranhi contributors. 법률이 허용하는 범위에서 무보증입니다. [GPL 전문](LICENSE) · [제3자 고지](THIRD-PARTY-NOTICES.txt)
 

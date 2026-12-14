@@ -58,7 +58,7 @@ function Paragraph({b,page}:{b:Box,page:Page}) {
   return <Tag className="tr-block" data-count={b.rows.length} data-font={labelSize}
     style={{top:unit(b.y-(b.leading-first.height)/2),left:unit(b.x),
       width:unit(b.width),fontSize:unit(labelSize),lineHeight:unit(b.leading),
-      textIndent:unit(b.indent),textAlign:b.right?'right':'left',
+      textIndent:unit(b.indent),textAlign:b.centered?'center':b.right?'right':'left',
       ...translatedInk(ink || '#17262d',first.bold),fontStyle:first.italic?'italic':'normal',
       wordBreak:multi && !first.tab && /[가-힣]/.test(b.translation)?'keep-all':undefined,
       whiteSpace:multi?'normal':'nowrap'}}

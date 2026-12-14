@@ -10,7 +10,7 @@ import { reader, flushWrites } from './bridge'
 import { MarkProvider, MarkTools, MarkList, readerSelection, SelectionMenu } from './Marks'
 import Insights, {type Focus} from './Insights'
 import UpdateNotice from './UpdateNotice'
-import {autoReference} from './DataPanel'
+import {autoReference,startScreen} from './DataPanel'
 import { useRegion } from './Region'
 import { useTranslation } from './Settings'
 import Research from './Research'
@@ -321,7 +321,12 @@ function App() {
       await Promise.all([reader.InitializeLibrary(),privacyCheck])
       const all=await reader.List()
       setList(all)
-      return all.length?reader.Resume(all[0].id):null
+      if(startScreen()==='catalog'||!all.length){
+        setPanel('catalog')
+        return null
+      }
+      try{return await reader.Resume(all[0].id)}
+      catch(e){setPanel('catalog');throw e}
     }).then(async()=>{
       if(!await reader.RefreshMetadata())return
       const all=await reader.List()
@@ -636,7 +641,11 @@ function App() {
         {!expanded && <MarkList/>}</>}
       </aside>}
     </main>
-    {panel==='catalog' && <Catalog conversations={threads.current} service={tr.service} privacy={privacy} papers={list} current={paper?.id??''} close={close} refresh={refresh} openPaper={openPaper}
+    {panel==='catalog' && <Catalog conversations={threads.current} service={tr.service} privacy={privacy} papers={list} current={paper?.id??list[0]?.id??''}
+      onSettings={tr.show} close={()=>{
+        close()
+        if(!paper && list.length)void navigate(()=>reader.Resume(list[0].id))
+      }} refresh={refresh} openPaper={openPaper}
       onSearch={()=>searchOverlay(true)} onAnnotate={id=>{
         void openPaper(id).then(()=>{showNotes();setWhole(false);setExpanded(false);setTab('memo');if(!compact&&innerWidth<1250)setLibrary(false)})
       }} research={research} onRemove={setDeleting} onPick={()=>{close();void navigate(reader.Pick,false,true)}}/>}

@@ -15,6 +15,7 @@ try{
   await tab.route('**/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><div id="root"></div>'}))
   async function start(){
     await tab.goto('http://localhost/')
+    await tab.evaluate(()=>localStorage.setItem('naranhi.startScreen','reader'))
     await tab.evaluate(()=>{
       const paper={id:'flow',page:1,pages:12,title:'Offline reading fixture',memo:'메모'}
       const image='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640"><rect width="480" height="640" fill="#fff"/></svg>')

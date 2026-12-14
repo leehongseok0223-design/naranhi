@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import type {PointerEvent} from 'react'
-import {ArrowUpRight,BookOpen,CopyCheck,FileSearch,FileText,FolderOpen,Highlighter,Library,Link2,LoaderCircle,RotateCcw,Search,Unlink,X} from 'lucide-react'
+import {ArrowUpRight,BookOpen,CopyCheck,FileSearch,FileText,FolderOpen,Highlighter,Library,Link2,LoaderCircle,RotateCcw,Search,Settings,Unlink,X} from 'lucide-react'
 import {reader,trackWrite,type Paper} from './bridge'
 import CatalogInspector,{type Change,type Tab} from './CatalogInspector'
 import CatalogTree,{CatalogDialog,dragPaper} from './CatalogTree'
@@ -19,6 +19,7 @@ import type {ServiceID} from './bridge'
 import './catalog.css'
 
 interface Props {
+  onSettings?:()=>void
   service?:ServiceID
   privacy?:boolean
   conversations?:Threads
@@ -75,7 +76,7 @@ function FullText({rows,open}:{rows:Entry[],open:(id:string,page:number)=>void})
   </div>
 }
 
-export default function Catalog({papers,current,close,refresh,openPaper,research,onRemove,onPick,onSearch,onAnnotate,service='chatgpt',privacy=true,conversations}:Props){
+export default function Catalog({papers,current,close,refresh,openPaper,research,onRemove,onPick,onSearch,onAnnotate,onSettings,service='chatgpt',privacy=true,conversations}:Props){
   const [receipt,setReceipt]=useState<Batch>()
   const [lastRequest,setLastRequest]=useState<string>()
   const threads=useRef<Threads>(new Map())
@@ -317,6 +318,7 @@ export default function Catalog({papers,current,close,refresh,openPaper,research
       </div>
       <div className="grow"/>
       {saving==='error'?<button className="ct-warning" onClick={()=>finish()}>저장 재시도</button>:<small>{state}</small>}
+      {onSettings&&<button className="icon" aria-label="보관함 설정" title="설정" onClick={()=>finish(onSettings)}><Settings/></button>}
       {onSearch&&<button className="ct-find" onClick={()=>finish(onSearch)}><Search/>논문 검색</button>}
       {onAnnotate&&<button className="ct-soft" disabled={!item||loading||failure}
         onClick={()=>finish(()=>onAnnotate(item.id))}><Highlighter/>메모·형광펜</button>}

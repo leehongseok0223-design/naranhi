@@ -2,7 +2,7 @@ import type { Page, Line } from './bridge'
 
 type Row = Line & {tab:boolean; runs: Line[]; preserve:boolean; cells:number}
 type Block = { rows:Row[]; text:string; x:number; y:number; width:number; height:number; size:number; keyword?:boolean }
-export type Box = Block & { translation:string; indent:number; leading:number; right:boolean }
+export type Box = Block & { translation:string; indent:number; leading:number; right:boolean; centered?:boolean }
 
 const compact=(s:string)=>s.replace(/\s/g,'')
 const numbers=(s:string):string[]=>s.match(/\d+(?:\.\d+)?/g) ?? []
@@ -296,7 +296,7 @@ export function keywordBreak(source:string,value:string){
   return value.replace(joinedKeyword,(_,end:string)=>end.trimEnd()+'\n')
 }
 
-function group(rows:Row[]) {
+function group(rows:Row[],isolated?:Set<Row>) {
   const blocks:Block[]=[]
   let keywordColumn:Row|undefined
   for(const source of rows) {
@@ -312,7 +312,7 @@ function group(rows:Row[]) {
         /^(?:1[.)]?)?(?:abstract|introduction|summary|초록|요약|서론)[:：]?$/i.test(compact(row.text)))keywordColumn=undefined
     }
     if(!row.tab && keywordTitle.test(compact(row.text)))keywordColumn=row
-    if(!b || keywordColumn || b.keyword || !join(b.rows.at(-1)!,row,b.rows.at(-2))){
+    if(!b || isolated?.has(row) || isolated?.has(b.rows[0]) || keywordColumn || b.keyword || !join(b.rows.at(-1)!,row,b.rows.at(-2))){
       b={rows:[row],text:row.text,x:row.x,y:row.y,width:row.width,height:row.height,size:row.size,keyword:!!keywordColumn}
       blocks.push(b)
     }else{
@@ -550,7 +550,26 @@ export function layout(page:Page,translation:string):Box[] {
   if(!rows.length)return []
   const text=rows.length===all.length?translation:withoutClipped(all,translation)
   const labels=keywordBreak(page.text,text).split(/[\n\t]+/).map(s=>s.trim()).filter(Boolean)
-  const blocks=group(rows)
+  // Keep independently centred lines on their own baselines. A shared
+  // centre with different left edges distinguishes a subtitle from prose.
+  const centers=new Map<Row,number>()
+  const middle=(r:Row)=>r.x+r.width/2
+  const candidate=(r:Row)=>!r.tab && !r.vertical && !r.preserve &&
+    r.width<page.width*.74 && r.width>r.size*3 &&
+    Math.abs(middle(r)-page.width/2)<Math.max(r.size,page.width*.025) &&
+    /\p{L}/u.test(r.text)
+  if(!page.sidewaysTable)rows.forEach((r,i)=>{
+    if(!candidate(r))return
+    const peer=[rows[i-1],rows[i+1]].find(q=>q && candidate(q) &&
+      Math.abs(q.y-r.y)<r.size*2.2 && Math.abs(q.y-r.y)>r.size*.65 &&
+      Math.abs(middle(q)-middle(r))<r.size*.55 && Math.abs(q.x-r.x)>r.size*.3)
+    if(peer)centers.set(r,(middle(peer)+middle(r))/2)
+    else if(r.bold || r.italic || (page.number===1 && r.y<page.height*.4))
+      centers.set(r,middle(r))
+  })
+  const isolated=new Set(centers.keys())
+  if(page.sidewaysTable)for(const row of rows)isolated.add(row)
+  const blocks=group(rows,isolated)
   // Adjacent PDF runs (superscripts, links) sometimes occupy two source
   // entries but render on one baseline. Keep both translated entries there.
   const translated=sectionTranslations(blocks,labels)
@@ -584,7 +603,7 @@ export function layout(page:Page,translation:string):Box[] {
           limit=Math.min(limit,line.x-b.size*.45)
       }
     }
-    const right=b.x>page.width*.5 && end(first)>page.width-margin-b.size && b.rows.length===1 &&
+    const right=!page.sidewaysTable && b.x>page.width*.5 && end(first)>page.width-margin-b.size && b.rows.length===1 &&
       b.width<page.width*.25 && !listItem(first.text)
     // Headings can use the unoccupied end of their column. Never widen
     // through a table cell or into the neighbouring column.
@@ -600,8 +619,13 @@ export function layout(page:Page,translation:string):Box[] {
       : b.rows.length===1 ? b.width+Math.max(b.size*2,b.width*.38)
       : b.width+b.size*(first.bold ? 2 : .15)
     const hanging=listItem(first.text)&&b.rows.length>1?Math.max(0,b.rows[1].x-b.x):0
-    const width=Math.max(b.width,Math.min(limit-b.x,expanded))-hanging
-    return {...b,translation:(translated[i]||'').replace(/[\u0000-\u0008\u000b-\u001f]/g,''),width,x:b.x+hanging,
+    const center=centers.get(first)
+    const width=center===undefined?Math.max(b.width,Math.min(limit-b.x,expanded))-hanging:
+      Math.max(b.width,Math.min(expanded,2*(limit-center),2*(center-margin)))
+    const translation=(translated[i]||'').replace(/[\u0000-\u0008\u000b-\u001f]/g,'').trim()
+    const bullet=page.sidewaysTable && (/^\s*[\u0001•▪]/.test(first.text) || /^\s*\u0001/.test(translated[i]??'')) && !/^[•▪]/.test(translation)
+    return {...b,translation:bullet?'• '+translation:translation,width,centered:center!==undefined,
+      x:center===undefined?b.x+hanging:center-width/2,
       indent:first.x-b.x-hanging,leading,right}
   })
 }

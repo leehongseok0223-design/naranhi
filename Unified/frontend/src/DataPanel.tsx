@@ -6,6 +6,10 @@ import {storage} from './catalogData'
 import './dataPanel.css'
 
 const referenceKey='naranhi.autoReference'
+const startKey='naranhi.startScreen'
+export function startScreen(){
+  try{return localStorage.getItem(startKey)==='reader'?'reader':'catalog'}catch{return 'catalog'}
+}
 export function autoReference(){
   try{return localStorage.getItem(referenceKey)==='yes'}catch{return false}
 }
@@ -98,6 +102,18 @@ export default function DataPanel({close,privacy,setPrivacy,refresh,section,onBu
   return <div className="storage-panel">
     <fieldset disabled={busy}>
       {section==='storage'?<>
+      <section>
+        <label className="row"><b>시작 화면</b><div className="grow"/>
+          <select aria-label="시작 화면" defaultValue={startScreen()} onChange={e=>{
+            try{localStorage.setItem(startKey,e.target.value)}
+            catch{e.target.value=startScreen();setMsg('시작 화면을 저장하지 못했습니다.')}
+          }}>
+            <option value="catalog">논문 보관함</option>
+            <option value="reader">마지막으로 읽은 논문</option>
+          </select>
+        </label>
+        <small>이 기기에 자동 저장되며 다음 실행부터 적용됩니다.</small>
+      </section>
       <section>
         <label className="row"><input type="checkbox" disabled={privacy} defaultChecked={autoReference()} onChange={e=>{
           try{localStorage.setItem(referenceKey,e.target.checked?'yes':'no')}
