@@ -1,13 +1,13 @@
-<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 2.0.3 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
+<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 Windows 2.0.5 · Mac 2.0.3 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
 
 <p align="center">
-  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
+  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.5/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
   <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.3/Naranhi-Unified-Mac.zip"><img src="media/readme/btn-mac.svg" width="280" alt="Mac용 다운로드"></a>
 </p>
 
 <p align="center">
   <sub>Windows 10·11 x64 또는 Apple Silicon Mac · macOS 13 이상</sub><br>
-  <a href="#문헌-분석과-정리">새 기능과 사용법</a> · <a href="#설치와-파일-확인">설치 안내</a> · <a href="#업데이트">새 버전 알림</a> · <a href="https://leehongseok0223-design.github.io/naranhi/">홈페이지</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.3">릴리스와 SHA-256</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases">모든 버전</a>
+  <a href="#문헌-분석과-정리">새 기능과 사용법</a> · <a href="#설치와-파일-확인">설치 안내</a> · <a href="#업데이트">새 버전 알림</a> · <a href="https://leehongseok0223-design.github.io/naranhi/">홈페이지</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.5">Windows 릴리스와 SHA-256</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases">모든 버전</a>
 </p>
 
 <h3 align="center">30초로 보는 나란히</h3>
@@ -27,12 +27,12 @@
 먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 위 릴리스의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 v2.0.3 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.5 및 Mac 2.0.3 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'de46a65917b5bf8bc3ebc5365350c03cb174bedf9d5d249838bf08e1a44ed169'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'f596b57db68657dcb695acd64ac0835fd1bf7acdcca8e76fffbb541c4195eae6'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
@@ -82,6 +82,8 @@
 스캔한 논문에서 단어가 잘리거나 문장이 표처럼 보이면 원문 쪽의 **영역 번역 및 문자 인식 → 이 쪽 전체 OCR**을 눌러 기기에서 글자를 다시 인식하세요. 두 단으로 된 논문은 **영역 드래그**로 한 단씩 선택해도 됩니다. 인식 결과를 원문과 대조하고, 외부 전송이 가능한 경우에만 **이 영역 번역**을 누르세요.
 
 ## 문헌 분석과 정리
+
+**Windows 2.0.5**에서는 PDF를 쪽 경계 너머로 이어서 읽을 수 있습니다. 보관함에서 **서지 편집 → DOI로 빈칸 채우기**를 누르면 Crossref에 DOI를 보내 빈 항목을 채웁니다. 내용을 검토하고 **서지 저장**을 누르세요. **번역 저장**에서는 Markdown도 선택할 수 있습니다.
 
 **2.0.3의 새 기능**은 문헌 분석, 초록 비교·분류, 채팅을 통한 폴더 정리입니다. 원본 양식에서 그림 영역 밖의 잘린 글자와 수식이 본문에 겹치는 현상도 줄였습니다.
 
@@ -143,7 +145,7 @@
 | 스캔 문서에서 글자가 겹치거나 표가 어긋납니다. | 원문은 **원본 양식**, 번역은 **텍스트**로 두고 대조하세요. 스캔 문자 인식과 복잡한 도표·수식에는 오류가 생길 수 있습니다. |
 | 보관함에서 원문을 열 수 없습니다. | 원본과 이전 보관함이 기존 위치에 있는지 확인하세요. 동기화 폴더를 사용한다면 파일이 기기에도 저장되어 있는지 확인하세요. |
 
-**설정 → 버그 신고**에서 앱 버전이 들어간 양식을 엽니다. GitHub에 로그인하고 직접 제출해야 공개됩니다. 문서 내용, 파일 경로, 로그는 자동 첨부되지 않습니다.
+Windows 2.0.5에서는 **설정 → 버그 신고**에서 GitHub 로그인 없이 비공개로 보낼 수 있습니다. [신고 정보와 보관 기간](https://leehongseok0223-design.github.io/naranhi/privacy.html)을 참고하세요. Mac 2.0.3에서 GitHub로 제출한 글은 공개됩니다.
 
 [문의와 문제 신고](https://github.com/leehongseok0223-design/naranhi/issues)에는 운영체제, 앱 버전, 재현 순서와 예상 결과를 적어 주세요. 공개 이슈에 개인 정보, 계정 정보, 비공개 논문을 올리지 마세요.
 
