@@ -62,6 +62,7 @@ interface Props {
   large: boolean
   toggleLarge(): void
   notesVisible: boolean
+  marksToggle?: ReactNode
   toggleNotes(): void
   result: string
   preview?: {page:number,body:string,complete?:boolean}
@@ -79,7 +80,7 @@ interface Props {
   turn(step: number,prepared?:Page): Promise<boolean>|void
 }
 
-export default function Pages({view, spread, flow:windowFlow, mode, large, toggleLarge, notesVisible, toggleNotes, result, preview, pending, loading, busy, provider, target, region, queue, privacy, formats, changeFormat, onTranslate, turn}: Props) {
+export default function Pages({view, spread, flow:windowFlow, mode, large, toggleLarge, notesVisible, toggleNotes, marksToggle, result, preview, pending, loading, busy, provider, target, region, queue, privacy, formats, changeFormat, onTranslate, turn}: Props) {
   const [zoom, setZoom] = useState(100)
   const [sync, setSync] = useState(true)
   const left = useRef<HTMLDivElement>(null)
@@ -288,6 +289,7 @@ export default function Pages({view, spread, flow:windowFlow, mode, large, toggl
     })
     return <section className="pane" key={label}>
       <div className="tools">
+        {(original || mode==='translated') && marksToggle}
         <strong>{label}</strong>
         <small title={previewing?'번역을 저장하면 복사와 메모를 사용할 수 있습니다.':undefined}>
           {original ? page.number + '쪽' : previewing ? partial?'번역 중':'미리보기' : cover ? format==='layout'?'표지 원본':'표지 OCR 번역' : scanText && page.scanned ? '스캔 번역' : reflow || scanText ? '겹침 방지' : demo ? '예제 번역' :

@@ -114,6 +114,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [openingPDF,setOpeningPDF]=useState(false)
   const [turning,setTurning] = useState(false)
   const [readingMode,setReadingMode]=useState(()=>{
     try{return localStorage.getItem(scrollKey)||'on'}catch{return 'on'}
@@ -272,6 +273,7 @@ function App() {
       return
     }
     lock.current = true
+    setOpeningPDF(newFile)
     setLoading(true)
     setError('')
     try {
@@ -304,7 +306,7 @@ function App() {
       }
       setList(await reader.List())
     } catch (e) { (onFailure??report)(e) }
-    finally { lock.current = false; setLoading(false) }
+    finally { lock.current = false; setOpeningPDF(false); setLoading(false) }
   }
 
   function jump(number:number,side?:Mark['side'],format?:Mark['format']){
@@ -511,6 +513,14 @@ function App() {
     setTab(t=>t==='insights'?'memo':t)
   },[paper?.id])
 
+  const marksToggle=<button className="icon marks-toggle" aria-label="표시 모음" title={libraryVisible?'표시 모음 닫기':'표시 모음 열기'} aria-expanded={libraryVisible}
+    onClick={()=>{
+      if(compact){setDrawer(libraryVisible?'':'library');setWhole(false);return}
+      if(large)wideView(false)
+      if(!library&&!wideReader.matches)setNotes(false)
+      setLibrary(large || !library)
+    }}><PanelLeft/></button>
+
   return <MarkProvider translationKey={isDemo(paper)?'demo':tr.result?JSON.stringify([tr.resultService,tr.options.source,tr.options.target,tr.result]):''} view={view} jump={jump}><div className="app">
     <UpdateNotice privacy={privacy} busy={tr.running||loading} prepare={async()=>{
       await flushWrites()
@@ -544,19 +554,13 @@ function App() {
     </header>
 
     <div className="second-bar" id="reader-tools" hidden={!!paper&&folded}>
-      {paper && <MarkTools sidebar={<button className={'icon' + (libraryVisible?' on':'')} aria-label="표시 모음" title="표시 모음" aria-pressed={libraryVisible}
-        onClick={()=>{
-          if(compact){setDrawer(libraryVisible?'':'library');setWhole(false);return}
-          if(large)wideView(false)
-          if(!library&&!wideReader.matches)setNotes(false)
-          setLibrary(large || !library)
-        }}><PanelLeft/><span>표시 모음</span></button>} find={<button className="icon" aria-label="본문 찾기" title="본문 찾기 및 목차" onClick={()=>begin('find')}><Search/></button>}/>}
+      {paper && <MarkTools find={<button className="icon" aria-label="본문 찾기" title="본문 찾기 및 목차" onClick={()=>begin('find')}><Search/></button>}/>}
     </div>
     <main className={[large?'wide-reader':'',whole?'half':'',compact?'compact':''].join(' ')}>
       {compact && drawer && !expanded && !whole &&
         <button className="drawer-shade" aria-label="사이드바 닫기" onClick={()=>setDrawer('')}/>}
       {(compact?libraryVisible:library) && <aside className="library" style={{width:libWidth}}>
-        {paper ? <MarkList key={paper.id} add={text=>{
+        {paper ? <MarkList key={paper.id} toggle={libraryVisible?marksToggle:null} add={text=>{
           if(loading)return
           appendMemo(text)
           setExpanded(false);setWhole(false);setTab('memo');showNotes()
@@ -588,10 +592,11 @@ function App() {
         <div className="grip" onPointerDown={e=>resize(e,true)}/>
       </aside>}
 
-      <div ref={workspace} className="workspace">
+      <div ref={workspace} className="workspace" aria-busy={openingPDF}>
+        {openingPDF && paper && <div className="opening-pdf" role="status"><LoaderCircle className="spin"/>PDF를 여는 중입니다…</div>}
         {view && paper ? <Pages view={view} mode={mode} large={large} toggleLarge={()=>wideView(!large)} result={tr.result} preview={tr.preview} target={tr.target}
           spread={spread} flow={canScroll && (continuous||spread) ? tr : undefined}
-          notesVisible={notesVisible} toggleNotes={toggleNotes}
+          marksToggle={libraryVisible?null:marksToggle} notesVisible={notesVisible} toggleNotes={toggleNotes}
           region={region} formats={formats} changeFormat={changeFormat}
           queue={tr} privacy={privacy} pending={tr.pending} loading={loading||turning} busy={tr.busy} provider={tr.provider} onTranslate={tr.translate}
           turn={(d,prepared)=>readPage(paper.id,paper.page+d,prepared)}/> :

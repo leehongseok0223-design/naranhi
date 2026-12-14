@@ -389,8 +389,6 @@ main.compact .scroll { padding:6px }
 .chat-start button { width:100%; }
 .chat .chat-composer { background:white; }
 .chat-composer .chat-selection { max-width:calc(100% - 38px); }
-.second-bar .mark-tools button[aria-label="표시 모음"] { width:auto; }
-@media(max-width:1480px) { .second-bar .mark-tools button[aria-label="표시 모음"] span { display:none; } }
 .second-bar .mark-tools { justify-content:safe center; margin-inline:auto }
 
 .second-bar[hidden] { display:none }
@@ -412,4 +410,20 @@ header .doc-title { max-width:26vw; min-width:0 }
 @media(max-width:790px) {
   header .reader-nav button svg { display:block; width:16px; height:16px }
   header .reader-nav button { font-size:0; gap:0 }
+}
+
+.library .aside-head .marks-toggle { margin-left:auto; color:var(--pine); background:var(--tint) }
+.library .aside-head .marks-toggle:hover { background:#d5e7e2 }
+.pane>.tools>.marks-toggle { display:inline-flex; color:var(--pine); flex:none; width:28px; padding:0 }
+@container (max-width:440px) {
+  .pane>.tools:has(.marks-toggle) { gap:3px; padding-inline:5px }
+  .pane>.tools:has(.marks-toggle)>small { display:none }
+}
+
+.workspace:has(>.opening-pdf) { position:relative }
+.opening-pdf {
+  position:absolute; z-index:4; top:56px; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:8px; padding:9px 14px; white-space:nowrap;
+  color:var(--deep); background:white; border:1px solid var(--line); border-radius:9px;
+  font-size:13px; box-shadow:0 3px 12px #183b3920; pointer-events:none
 }

@@ -4,15 +4,15 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.23) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.24) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.23 · Mac 2.0.11 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.24 · Mac 2.0.11 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '55d121aa0b10ce19c7a44345f50d2aef8ec8402d219f8495454cf57959f11995'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'undefined'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
@@ -38,7 +38,9 @@
 2. **2쪽에서 근거를 남기세요.** 두 집단의 평균 점수가 나온 문장을 드래그하고 **형광펜**이나 **밑줄**을 선택하세요. 메모에 “학생들이 읽기 속도를 직접 정했다. 사전 지식도 점수에 영향을 줬을까?”라고 적어 보세요.
 3. **3쪽에서 표와 본문을 대조하세요.** 4분 이상 읽은 집단은 평균 8.1문항, 4분 미만은 7.4문항을 맞혔습니다. 저장한 발췌를 누르면 2쪽의 근거로 돌아갑니다. 그림은 **영역 표시**로 드래그해 PNG로 저장할 수 있습니다.
 
-**큰 화면**을 누르면 보관함과 메모가 접히고 원문과 번역이 각 칸 너비에 맞춰집니다. 복사 옆의 **메모 사이드바**를 누르면 메모만 다시 열립니다. `Esc`로 큰 화면을 종료하세요.
+**표시 모음** · Windows에서는 왼쪽 ‘표시 모음’ 제목 옆 버튼으로 패널을 닫습니다. 다시 열려면 논문 왼쪽 위의 같은 아이콘을 누르세요. 위쪽 도구 모음을 접어도 사용할 수 있습니다.
+
+**큰 화면**을 누르면 표시 모음과 메모가 접히고 원문과 번역이 각 칸 너비에 맞춰집니다. 복사 옆의 **메모 사이드바**를 누르면 메모만 다시 열립니다. `Esc`로 큰 화면을 종료하세요.
 
 ## 내 PDF 번역하기
 
@@ -46,7 +48,7 @@
 
 1. **구독을 연결합니다.** 상단 톱니바퀴에서 **설정 → 구독 및 번역**을 여세요. ChatGPT([Codex CLI](https://developers.openai.com/codex/auth/)) 또는 Claude([Claude Code](https://code.claude.com/docs/en/cli-reference))를 고른 뒤 필요하면 **설치 → 로그인 → 다시 확인**을 누르세요. 해당 서비스를 이용할 수 있는 본인 계정과 인터넷 연결이 필요합니다.
 2. **원문 언어와 번역 언어를 선택합니다.** 원하는 번역이 있다면 **내 용어집 → 편집**에서 `learning analytics = 학습 분석`처럼 한 줄에 `원어 = 번역어` 한 쌍씩 입력하세요.
-3. **PDF 열기**로 논문을 고르세요. 하단에서 진행 상황을 확인하고 필요하면 **전체 번역** 또는 **이어서 번역**을 누르세요.
+3. **PDF 열기**로 논문을 고르세요. 다른 논문을 여는 동안에는 이전 문서 위에 진행 안내가 나타납니다. 제목과 본문이 바뀌면 새 논문을 읽을 수 있습니다. 하단에서 진행 상황을 확인하고 필요하면 **전체 번역** 또는 **이어서 번역**을 누르세요.
 4. **결과를 확인합니다.** **검수 → 숫자·분량 비교**에서 차이가 있는 쪽을 찾아 표, 수식, 단위와 인용을 원문과 대조하세요. **번역 저장**에서 완료된 쪽을 **원본 양식 PDF** 또는 텍스트로 내보낼 수 있습니다. 한 쪽만 필요하면 **현재 쪽만**을 선택하세요.
 
 전체 번역은 미번역 쪽을 처리합니다. 식별한 저자명과 학술지명은 원문을 유지하고 참고문헌은 건너뜁니다.
@@ -128,7 +130,7 @@
 
 직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.23 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.23/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.24 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.24/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. 설치 위치나 검증값을 확인할 수 없는 환경과 Mac에서는 배포 페이지에서 직접 설치합니다.
 
@@ -182,4 +184,4 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 설정 → 스킬에서 28개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문 또는 보관함 채팅에서 `/`나 `$`를 입력해 최대 세 개를 선택하세요. 예를 들어 `/peer-review 이 연구의 설계를 검토해 줘`라고 입력합니다.
 
-[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.23/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
+[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.24/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.

@@ -270,7 +270,7 @@ export function MarkProvider({view,children,jump,translationKey}:Props){
   </Context.Provider>
 }
 
-export function MarkTools({sidebar,find}:{sidebar?:ReactNode,find?:ReactNode}){
+export function MarkTools({find}:{find?:ReactNode}){
   const {view,ready,tool,color,setColor,choose,hasSelection,copy,undo}=useMarks()
   if(!view) return null
   function option(k:Tool){
@@ -278,7 +278,6 @@ export function MarkTools({sidebar,find}:{sidebar?:ReactNode,find?:ReactNode}){
     return <button key={k} title={labels[k]} aria-label={labels[k]} disabled={!ready&&k!=='hand'&&k!=='select'} aria-pressed={tool===k} onClick={()=>choose(k)}><Icon/><span>{labels[k]}</span></button>
   }
   return <div className="mark-tools" role="group" aria-label="논문 표시 도구" onMouseDown={e=>e.preventDefault()}>
-    {sidebar}{sidebar&&<div className="rule"/>}
     <div className="mark-modes">{option('hand')}{option('select')}</div>
     <div className="rule"/>
     {tools.filter(isPen).map(option)}
@@ -490,7 +489,7 @@ export function MemoAreas({memo}:{memo:string}){
   </section>
 }
 
-export function MarkList({add,disabled}:{add?:(text:string)=>void;disabled?:boolean}){
+export function MarkList({add,disabled,toggle}:{toggle?:ReactNode;add?:(text:string)=>void;disabled?:boolean}){
   const {view,scope,list,target,focus,copy,remove,notice}=useMarks()
   const [current,setCurrent]=useState(false)
   const [query,setQuery]=useState('')
@@ -522,7 +521,7 @@ export function MarkList({add,disabled}:{add?:(text:string)=>void;disabled?:bool
   }
   return <section className="mark-list" aria-label="저장한 표시">
     {add&&<>
-      <div className="aside-head"><Highlighter/><b>표시 모음</b><span>{list.length}</span></div>
+      <div className="aside-head"><Highlighter/><b>표시 모음</b><span>{list.length}</span>{toggle}</div>
       <label className="search"><Search/><input type="search" aria-label="표시 검색" placeholder="내용 또는 쪽수 검색" value={query} onChange={e=>setQuery(e.target.value)}/></label>
       <div className="mark-filter">
         <select aria-label="표시 종류" value={kind} onChange={e=>setKind(e.target.value)}>

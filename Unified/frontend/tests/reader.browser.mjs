@@ -61,6 +61,9 @@ try{
    await panel.waitFor()
    const clickButton=name=>page.getByRole('button',{name,exact:true}).first().click()
    if(process.env.MARK_SIDEBAR!=='before'){
+     const toggle=page.getByRole('button',{name:'표시 모음',exact:true})
+     assert.equal(await panel.locator('.aside-head .marks-toggle').count(),1)
+     assert.equal(await page.locator('.mark-tools .marks-toggle').count(),0)
      await panel.locator('.mark-card').first().waitFor()
      await page.evaluate(()=>{window.runtime={...window.runtime,ClipboardSetText:async t=>{window.clip=t;return true}}})
      assert.equal(await panel.locator('.mark-card').count(),3)
@@ -78,7 +81,12 @@ try{
      await page.locator('.memo-areas img').waitFor()
      await clickButton('표시 모음')
      assert.equal(await panel.isVisible(),false)
-     await clickButton('표시 모음')
+     await clickButton('도구 모음 접기')
+     assert.equal(await toggle.getAttribute('aria-expanded'),'false')
+     assert.ok(await page.locator('.pane .marks-toggle').isVisible())
+     await toggle.click()
+     assert.ok(await panel.isVisible())
+     await clickButton('도구 모음 펼치기')
    }
    if(!await page.locator('#reader-notes').isVisible())await clickButton('메모')
    await clickButton('논문 채팅')
@@ -555,7 +563,7 @@ try{
    const paper=(await api.List())[1]
    window.done=0
    api.Read=async(id,n)=>({paper:{...paper,page:n},page:await api.Preview(id,n)})
-   api.Pick=()=>api.Read(paper.id,1)
+   api.Pick=()=>new Promise(resolve=>{window.finishPick=()=>resolve(api.Read(paper.id,1))})
    window.bookStarts=0
    api.StartBookAuto=async()=>{window.bookStarts++}
    // A completed group is saved before the reader requests the next group.
@@ -577,6 +585,10 @@ try{
    },fixtures[n-1].image),'right pane should show the original for page '+n)
  }
  await click('PDF 열기')
+ await page.locator('.opening-pdf').waitFor()
+ await page.waitForFunction(()=>!!window.finishPick)
+ await page.evaluate(()=>window.finishPick())
+ await page.locator('.opening-pdf').waitFor({state:'detached'})
  await page.locator('footer').getByText('1~2쪽 번역 중 · 0쪽 번역 · 0쪽 제외').waitFor()
  await originalOnRight(1)
  await page.evaluate(()=>{
