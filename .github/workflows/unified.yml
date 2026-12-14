@@ -66,6 +66,8 @@ jobs:
           $config = Join-Path $env:APPDATA 'NaranhiUnified'
           New-Item -ItemType Directory -Path $config -Force | Out-Null
           Set-Content (Join-Path $config 'settings.json') '{"private":true}' -Encoding utf8NoBOM
+          # Isolated CI WebView only. The shipped application has no debug port.
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
           $app = Start-Process -FilePath $exe -PassThru
           try {
             # The schema alone doesn't prove the embedded WebView, JS bindings and
@@ -77,13 +79,38 @@ jobs:
           import {setTimeout as sleep} from 'node:timers/promises'
           const file = join(process.env.APPDATA, 'NaranhiUnified', 'library.db')
           const deadline = Date.now() + 90000
-          let problem = 'The PDF did not open'
+          async function openSample() {
+            const targets = await (await fetch('http://127.0.0.1:9222/json/list')).json()
+            const target = targets.find(t => t.type === 'page' && t.url.includes('wails.localhost'))
+            if (!target) return false
+            const ws = new WebSocket(target.webSocketDebuggerUrl)
+            try {
+              return await new Promise((resolve,reject)=>{
+                const timer = setTimeout(()=>resolve(false),3000)
+                timer.unref()
+                ws.onerror = () => reject(new Error('Cannot connect to test WebView'))
+                ws.onopen = () => ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{
+                  expression:"(()=>{const b=[...document.querySelectorAll('button.ct-title')].find(b=>b.textContent.trim()==='Reading Time and Recall');if(!b)return false;b.click();return true})()"
+                }}))
+                ws.onmessage = e => {
+                  const reply = JSON.parse(e.data)
+                  if(reply.id===1)resolve(reply.result?.result?.value===true)
+                }
+              })
+            } finally { ws.close() }
+          }
+          let clicked = false
+          let problem = 'The catalog did not open'
           while (Date.now() < deadline) {
             let db
             try {
               db = new DatabaseSync(file, {readOnly: true})
               const sample = db.prepare("SELECT title, page, pages, opened FROM papers WHERE id='demo'").get()
-              if (sample?.title === 'Reading Time and Recall' && sample.page === 1 &&
+              if (!clicked && sample?.opened === 1) {
+                clicked = await openSample()
+                problem = clicked ? 'The PDF did not open' : 'The catalog title is missing'
+              }
+              if (clicked && sample?.title === 'Reading Time and Recall' && sample.page === 1 &&
                   sample.pages === 3 && sample.opened >= 2) {
                 console.log('Embedded PDF opened on page 1 of 3')
                 problem = ''
