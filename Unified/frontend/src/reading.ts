@@ -1,4 +1,5 @@
 import type { Line, Page } from './bridge'
+import {paperContent} from './publisherNotice.ts'
 import type { Box } from './layout'
 import { headingTag, keywordBreak, keywordLine, sectionHeading as heading } from './layout.ts'
 
@@ -324,6 +325,9 @@ function references(doc:DocumentText,page:Page,text:string){
 }
 
 export function readingDocument(page:Page,text:string,position:Position):DocumentText {
+  const cleaned=paperContent(page,text)
+  page=cleaned.page
+  text=cleaned.text
   const doc=readBlocks(page,text,position)
   references(doc,page,text)
   if(page.number!==1){

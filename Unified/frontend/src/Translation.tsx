@@ -1,6 +1,7 @@
+import {frontLabel,openingBoxes} from './opening'
 import { useLayoutEffect, useMemo, useRef, useId } from 'react'
 import { layout, equations, headingTag } from './layout'
-import { uniqueLinks, needsReflow } from './fit'
+import { uniqueLinks, needsReflow, pageBody } from './fit'
 import { pageAngle } from './rotation'
 import type { Box } from './layout'
 import type { Page } from './bridge'
@@ -31,7 +32,10 @@ function Paragraph({b,page}:{b:Box,page:Page}) {
   const ink=Array.from(colors).sort((a,b)=>b[1]-a[1])[0]?.[0]
   const strong=original.filter(l=>l.text.includes("�") || l.bold!==first.bold || l.italic!==first.italic)
   const children=[]
-  let offset=0
+  const opening=page.number===1?frontLabel.exec(b.translation)?.[0]:undefined
+  const contact=page.number===1&&multi&&/\n(?:이메일|e-?mail)/i.test(b.translation)
+  if(opening)children.push(<span className="front-label" key="label" style={{fontWeight:700,color:'#214f48',fontStyle:'normal',paddingRight:'.32em'}}>{opening}</span>)
+  let offset=opening?.length??0
   for (const r of strong){
     const v=r.text.trim()
     if(/^�+$/.test(v)){
@@ -58,17 +62,17 @@ function Paragraph({b,page}:{b:Box,page:Page}) {
   return <Tag className="tr-block" data-count={b.rows.length} data-font={labelSize}
     style={{top:unit(b.y-(b.leading-first.height)/2),left:unit(b.x),
       width:unit(b.width),fontSize:unit(labelSize),lineHeight:unit(b.leading),
-      textIndent:unit(b.indent),textAlign:b.centered?'center':b.right?'right':'left',
+      textIndent:unit(opening||contact?0:b.indent),textAlign:contact?'left':b.centered?'center':b.right?'right':'left',
       ...translatedInk(ink || '#17262d',first.bold),fontStyle:first.italic?'italic':'normal',
       wordBreak:multi && b.width<=20*b.size && !first.tab && /[가-힣]/.test(b.translation)?'keep-all':undefined,
-      whiteSpace:multi?'normal':'nowrap'}}
+      whiteSpace:contact?'pre-line':multi?'normal':'nowrap'}}
     title={b.translation}>{children}</Tag>
 }
 
 export default function Translation({page,text,onConflict}:{page:Page,text:string,onConflict?:()=>void}) {
   const clip=useId().replace(/[^a-zA-Z0-9]/g,'')
   const {blocks,rects,kept}=useMemo(()=>{
-    const all=layout(page,text)
+    const all=openingBoxes(layout(page,text),page.number)
     const {rects,seen,fragments}=equations(all)
     const kept=all.flatMap((b,i)=>b.rows.filter(row=>row.preserve||fragments.has(i))
       .map(row=>({...row,label:b.translation!==b.text?b.translation:undefined})))
@@ -87,9 +91,11 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
       const height=(p:HTMLElement)=>p.getBoundingClientRect()[sideways?'width':'height']
       if(!scale)return
       const unit=(value:number)=>value*100/page.width+'cqw'
-      const body=blocks.map(b=>!b.rows[0].bold&&!b.rows[0].tab&&b.rows.length>=3&&b.width>b.size*12)
+      const group=pageBody(blocks)
+      const body=blocks.map(b=>group.body.has(b))
       for(const [i,p] of paragraphs.entries()){
         const b=blocks[i]
+        delete p.dataset.bodyOverflow
         p.style.transform=''
         p.style.fontSize=unit(b.size)
         p.style.lineHeight=unit(b.leading)
@@ -102,14 +108,14 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
       // especially when only the last word spills onto a new line.
       const available=blocks.map(b=>b.rows.length*b.leading*scale)
       const factors=blocks.map(()=>1),low=blocks.map(()=>0)
-      const high=blocks.map((b,i)=>body[i]?Math.max(1,Math.min(1.1,b.leading/(1.1*b.size))):1)
+      const high=blocks.map(()=>1)
       const font=(i:number,f:number)=>unit(blocks[i].size*f)
       for(let pass=0;pass<6;pass++){
         const heights=paragraphs.map(height)
         let changed=false
         for(const [i,p] of paragraphs.entries()){
           const b=blocks[i]
-          if(b.rows.length===1||high[i]-low[i]<.003)continue
+          if(body[i]||b.rows.length===1||high[i]-low[i]<.003)continue
           const fits=heights[i]<=available[i]+1
           if(fits)low[i]=factors[i]
           else high[i]=factors[i]
@@ -120,31 +126,37 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
         }
         if(!changed)break
       }
-      const groups=new Map<string,number>()
-      const keys=blocks.map((b,i)=>{
-        if(!body[i]||low[i]<.82)return ''
-        const key=[Math.round(b.size*4),Math.round(b.leading*2)].join('/')
-        groups.set(key,Math.min(low[i],groups.get(key)??1))
-        return key
-      })
-      const fitted=blocks.map((_,i)=>{
-        const shared=groups.get(keys[i])
-        if(shared===undefined)return low[i]||factors[i]
-        return shared>=1?Math.min(low[i],shared+.055):shared
-      })
-      for(const [i,p] of paragraphs.entries())if(blocks[i].rows.length>1)p.style.fontSize=font(i,fitted[i])
+      // Search once for the largest readable size that fits every body box.
+      // Short translations can add space between lines, never enlarge alone.
+      const indices=blocks.flatMap((b,i)=>body[i]&&b.rows.length>1?[i]:[])
+      let min=group.size*.8,max=group.size*1.05
+      for(let pass=0;indices.length&&pass<7;pass++){
+        const size=(min+max)/2
+        for(const i of indices)paragraphs[i].style.fontSize=unit(size)
+        const fits=indices.every(i=>{
+          const b=blocks[i]
+          const lines=Math.round(height(paragraphs[i])/(b.leading*scale))
+          return lines*size*1.1*scale<=available[i]+.5
+        })
+        if(fits)min=size
+        else max=size
+      }
+      for(const [i,p] of paragraphs.entries()){
+        if(body[i])p.style.fontSize=unit(min)
+        else if(blocks[i].rows.length>1)p.style.fontSize=font(i,low[i]||factors[i])
+      }
       const sizes=paragraphs.map(p=>[height(p),p.scrollWidth])
       paragraphs.forEach((p,i)=>{
         const b=blocks[i],[h,w]=sizes[i]
         // Distribute spare height between baselines. Keep the first line
         // anchored, and leave headings, equations, and table cells alone.
-        const lines=Math.round(h/(b.leading*scale))
-        if(body[i]&&lines>=2&&lines<b.rows.length&&lines/b.rows.length<.94){
-          const leading=Math.min(b.leading*(b.rows.length-1)/(lines-1),b.leading*1.24,b.size*fitted[i]*1.55)
-          if(leading>b.leading){
-            p.style.lineHeight=unit(leading)
-            p.style.top=unit(b.y-(leading-b.rows[0].height)/2)
-          }
+        const lines=Math.max(1,Math.round(h/(b.leading*scale)))
+        if(body[i]&&b.rows.length>1){
+          const leading=Math.max(min*1.1,Math.min(b.leading*b.rows.length/lines,b.leading*1.16,min*1.42))
+          if(leading*lines*scale>available[i]+1)p.dataset.bodyOverflow='true'
+          p.style.lineHeight=unit(leading)
+          p.style.top=unit(b.y-(leading-b.rows[0].height)/2)
+          return
         }
         if(b.rows.length===1&&w>b.width*scale+1)p.style.transform='scaleX('+b.width*scale/w+')'
         if(b.rows.length>1&&h>available[i]+1)p.style.transform='scaleY('+available[i]/h+')'

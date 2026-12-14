@@ -1,5 +1,6 @@
 import {readingTurn,uprightGeometry} from './sideways'
 import {collectFigures} from './figure'
+import {stripDownloadNotice} from './publisherNotice'
 import { useRef, useState } from 'react'
 import { Download, FileCheck, RotateCw, X } from 'lucide-react'
 import { reader } from './bridge'
@@ -69,8 +70,8 @@ export default function Tools({paper,tr,jump,report}:{
           }
           const figures=kind==='md'&&page&&doc?await collectFigures(page,t,doc.blocks,images):undefined
           prior=doc?{n,doc,figures}:undefined
-          const content=doc?exportReading(doc,kind==='md',figures):t
-          pages.push(kind==='md'?markdownPage(n,content||t):'['+n+'쪽]\n'+(content||t))
+          const content=(doc&&exportReading(doc,kind==='md',figures))||stripDownloadNotice(t)
+          pages.push(kind==='md'?markdownPage(n,content):'['+n+'쪽]\n'+content)
         }
         const body=kind==='pdf'? await translatedPDF(paper.id,entries,demo||tr.options.target==='ko',
           n=>setStatus('PDF 생성 중 '+n+' / '+entries.length)):pages.join('\n\n')

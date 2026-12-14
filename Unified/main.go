@@ -18,8 +18,9 @@ func main() {
 		runtime.EventsEmit(ctx, "translation-progress")
 	}}
 	var uiReady, saved atomic.Bool
+	width, height, state := startupWindow()
 	if err := wails.Run(&options.App{
-		Title: "나란히 통합판", Width: 1480, Height: 940, MinWidth: 500, MinHeight: 500,
+		Title: "나란히 통합판", Width: width, Height: height, WindowStartState: state, MinWidth: 500, MinHeight: 500,
 		BackgroundColour:   options.NewRGB(243, 246, 245),
 		AssetServer:        &assetserver.Options{Assets: assets},
 		SingleInstanceLock: &options.SingleInstanceLock{UniqueId: "7e826083-23ae-46b2-9077-dfe51273f01c"},

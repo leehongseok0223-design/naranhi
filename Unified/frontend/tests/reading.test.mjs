@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {appendContinuation,readingDocument,exportReading,markdownPage} from '../src/reading.ts'
 import {layout,previewParagraphs} from '../src/layout.ts'
 import {paperColumns} from '../src/paperColumns.ts'
+import {paperContent,stripDownloadNotice} from '../src/publisherNotice.ts'
 
 const line=(text,y,size=10,bold=false)=>({text,y,size,bold,x:60,width:320,height:size,color:'#111',italic:false})
 const sheet=(lines,originalRows=[])=>({lines,originalRows,number:1,text:lines.map(l=>l.text).join('\n'),width:600,height:800})
@@ -50,6 +51,29 @@ test('supplementary image reference stays attached to its unique caption',()=>{
   const md=exportReading(doc,true,new Map([[0,'naranhi-figure-1']]))
   assert.equal(md,'![그림 S1a. 측정 결과][naranhi-figure-1]\n\n**그림 S1a.** 측정 결과\n\n그림 S1a에서 두 집단을 비교한다.')
   assert.ok(!exportReading(doc,true).includes('!['))
+})
+
+test('Annual Reviews marginal downloads are excluded even across changed OCR breaks',()=>{
+  const cite='Annu. Rev. Psychol. 2001.52:1-26.'
+  const host='arjournals.annualreviews.org'
+  const source=cite+' Downloaded from '+host+'\nby Example University on 01/25/09. For personal use only.'
+  const notice=cite+' '+host+'에서 다운로드함\n다운로드 기관: Example University, 01/25/09. 개인적 용도로만 사용 가능.'
+  const p={...sheet([line('Thus people',500),...source.split('\n').map(s=>({...line(s,20),vertical:true})),line('choose.',520)]),
+    number:10,originalRows:[false,true,true,false]}
+  const text='따라서 사람들은\n'+notice+'\n선택한다.'
+  const clean=paperContent(p,text)
+  assert.equal(clean.page.text,'Thus people\nchoose.')
+  assert.equal(clean.text,'따라서 사람들은\n선택한다.')
+  assert.deepEqual(clean.page.lines,[p.lines[0],p.lines[3]])
+  assert.deepEqual(clean.page.originalRows,[false,false])
+  assert.ok(p.text.includes(host))
+  for(const target of [notice,notice.replace('\n',' '),source]){
+    const doc=readingDocument({...p,scanned:true},'따라서 사람들은\n'+target,layout)
+    for(const md of [true,false])assert.equal(exportReading(doc,md),'따라서 사람들은')
+  }
+  assert.equal(stripDownloadNotice('앞 문장. '+notice+' 다음 문장.').trim().replace(/ +/g,' '),'앞 문장. 다음 문장.')
+  for(const value of [cite,'논문 자료는 '+host+'에서 다운로드할 수 있다.',cite+' https://www.annualreviews.org/doi/10.1/example','개인적 용도로만 사용 가능.'])
+    assert.equal(stripDownloadNotice(value),value)
 })
 
 test('APA entries retain one paragraph per work and join split DOIs across rows',()=>{

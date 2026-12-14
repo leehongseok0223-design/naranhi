@@ -1,4 +1,5 @@
 import type { Page, Line } from './bridge'
+import {stripDownloadNotice} from './publisherNotice.ts'
 
 type Row = Line & {tab:boolean; runs: Line[]; preserve:boolean; cells:number}
 type Block = { rows:Row[]; text:string; x:number; y:number; width:number; height:number; size:number; keyword?:boolean }
@@ -421,14 +422,15 @@ function withoutClipped(rows:Row[],text:string) {
 }
 
 export function visibleText(page:Page,text:string) {
-  if(!page.lines?.some(l=>l.clipped))return text
-  return withoutClipped(physicalRows(page),text)
+  const visible=page.lines?.some(l=>l.clipped)?withoutClipped(physicalRows(page),text):text
+  return stripDownloadNotice(visible)
 }
 
 // A streamed prefix may end in the middle of the first column. Only use
 // source paragraph boundaries here. Aligning a prefix against the full page
 // would move earlier words to different paragraphs on every update.
 export function previewParagraphs(page:Page,text:string) {
+  text=stripDownloadNotice(text)
   const starts=new Set<number>()
   let matched=false
   if(!page.scanned && page.lines?.length && page.lines.length<=1500 && !page.text.includes('\t')){

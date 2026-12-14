@@ -1,5 +1,6 @@
 import {drawFigure,figureArea,figureSlots} from './figure'
 import {paperColumns,scanColumns} from './paperColumns'
+import {paperContent} from './publisherNotice'
 import { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react'
 import {readingTurn,uprightGeometry,uprightPage} from './sideways'
 import {rotatedSheet} from './rotation'
@@ -200,11 +201,15 @@ function Sideways({page,text,turn,onConflict}:{page:Page,text:string,turn:number
 export default function Document({page,text,id,korean=true,placement,onConflict}:{
   page:Page,text:string,id:string,korean?:boolean,placement?:Placement|null,onConflict?:()=>void
 }) {
+  const cleaned=useMemo(()=>paperContent(page,text),[page,text])
+  const lostGeometry=!!page.lines?.length&&!cleaned.page.lines?.length
+  page=cleaned.page
+  text=cleaned.text
   const cover=isScannedCover(page,text)
   const items=useMemo(()=>cover?undefined:positionedRows(page,text),[page,text,cover])
   if(cover)return <img className="scan" data-cover="true" alt="원본 표지" draggable={false} src={page.image}/>
   // The PDF exporter renders Document directly, without the reader toolbar.
-  if(needsCleanText(page))return <ScanText page={page} text={text}/>
+  if(lostGeometry||needsCleanText(page))return <ScanText page={page} text={text}/>
   const turn=readingTurn(page)
   if(turn)return <Sideways page={page} text={text} turn={turn} onConflict={onConflict}/>
   if(!page.lines?.length && text.trim())return <ScanPage key={id+'/'+page.number+'/'+text} page={page} text={text} id={id} placement={placement}/>

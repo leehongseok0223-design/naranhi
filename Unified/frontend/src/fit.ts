@@ -1,5 +1,17 @@
 import type {Box} from './layout'
 
+// Use the prevailing source size, weighted by line count so a collection
+// of short labels cannot outweigh a page of prose.
+export function pageBody(blocks:Box[]){
+  const prose=blocks.filter(b=>!b.rows[0].tab&&!b.rows[0].bold&&!b.keyword&&!b.centered&&!b.right&&
+    b.width>b.size*12 && !/^(?:fig(?:ure)?\.?|table|그림|표)\s*S?\d/i.test(b.text.trim()))
+  const sizes=prose.filter(b=>b.rows.length>1).flatMap(b=>b.rows.map(()=>b.size)).sort((a,b)=>a-b)
+  const size=sizes[Math.floor(sizes.length/2)]??0
+  const body=new Set(prose.filter(b=>Math.abs(b.size-size)<=size*.1 &&
+    (b.rows.length>1 || b.text.length>=30)))
+  return {size,body}
+}
+
 // Publishers may print both a link and the equivalent DOI at identical
 // coordinates. Suppress only exact duplicates in the positioned view.
 export function uniqueLinks(blocks:Box[]) {
@@ -50,6 +62,7 @@ export function needsReflow(root:HTMLElement,paragraphs:HTMLElement[],sideways:b
   if(!bounds.width || !bounds.height)return false
   const range=document.createRange(),lines:Ink[]=[]
   for(const [id,p] of paragraphs.entries()){
+    if(p.dataset.bodyOverflow==='true')return true
     // A long sentence squeezed into a short heading box may not collide
     // with any neighbour, but its letters are still unreadable.
     if(p.dataset.count==='1' && (p.textContent?.length??0)>=12 &&
