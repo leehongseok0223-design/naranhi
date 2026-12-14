@@ -143,3 +143,14 @@ jobs:
           Start-Sleep -Seconds 5
           $reader = Get-Process NaranhiUnified | Where-Object { $_.Path -eq $exe } | Select-Object -First 1
           if (!$reader -or !$reader.CloseMainWindow() -or !$reader.WaitForExit(30000)) { throw 'Restart failed' }
+          foreach ($pair in @(@('Naranhi-LICENSE.txt','LICENSE'),@('THIRD-PARTY-NOTICES.txt','THIRD-PARTY-NOTICES.txt'))) {
+            if ((Get-FileHash (Join-Path $dir $pair[0])).Hash -ne (Get-FileHash $pair[1]).Hash) { throw 'Installed notices differ' }
+          }
+      - name: Keep tested unsigned Windows installer
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Naranhi-Windows-Setup
+          path: Unified/build/bin/Naranhi-Unified-Windows-x64.exe
+          if-no-files-found: error
+          retention-days: 7
