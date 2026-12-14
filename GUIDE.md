@@ -4,21 +4,21 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.10) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.5)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.10 · Mac 2.0.5 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.11 · Mac 2.0.11 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'e69ba3001fc3173ecbdcbe025423561baa1117cf445a530634f911dbd3259c54'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '438e75d50fbb1775d2ccf58ec9dbceadf962b37b3e6fb0ec71dfc1138d7f7d34'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' '8a984efae477ee9c3821ee97723ef2712c2c4d6f99fae187cfe4edfe01f33d7c  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' 'e660e9398753806bf6d997e7973912d1b85abfbcee943df7d61b15190a84cdb5  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -26,15 +26,11 @@
 </details>
 
 - **[Windows 설치](https://leehongseok0223-design.github.io/naranhi/#install)** · 설치 EXE를 실행하고 설치 폴더를 선택하세요. Microsoft Edge WebView2 런타임이 필요합니다. 이 버전에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
-- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple 메뉴의 **이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요. ZIP을 풀어 앱을 응용 프로그램 폴더로 옮기세요. 이 버전은 Apple 공증을 받지 않아 처음 열 때 경고가 뜹니다. 터미널에 아래 한 줄을 붙여 넣으면 ZIP의 SHA-256이 일치할 때만 이 앱의 다운로드 격리 표시를 지우고 앱을 엽니다. `FAILED`가 표시되면 실행하지 말고 다시 내려받으세요. 터미널 대신 [Apple 안내](https://support.apple.com/ko-kr/102445)의 **그래도 열기**를 사용해도 됩니다.
-
-  ```sh
-  (cd "$HOME/Downloads" && printf '%s\n' '8a984efae477ee9c3821ee97723ef2712c2c4d6f99fae187cfe4edfe01f33d7c  Naranhi-Unified-Mac.zip' | shasum -a 256 -c - && xattr -dr com.apple.quarantine /Applications/NaranhiUnified.app && open /Applications/NaranhiUnified.app)
-  ```
+- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple 메뉴의 **이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요. ZIP을 풀고 naranhi.app을 응용 프로그램 폴더로 옮기세요. 이전 버전의 앱 이름은 NaranhiUnified.app입니다. 이 버전은 Apple 공증을 받지 않았습니다. 경고가 표시되면 [Apple 안내](https://support.apple.com/ko-kr/102445)를 확인하세요.
 
 ## 예제로 시작하기
 
-Windows 2.0.10에서는 보관함에서 **Reading Time and Recall**을 선택하세요. **이어 읽기**는 최근 논문을 마지막 쪽에서 엽니다. 보관함 상단의 **톱니바퀴 → 보관함 및 백업 → 시작 화면**에서 **마지막으로 읽은 논문**을 선택하면 다음 실행 때 적용됩니다.
+보관함에서 **Reading Time and Recall**을 선택하세요. **이어 읽기**는 최근 논문을 마지막 쪽에서 엽니다. 보관함 상단의 **톱니바퀴 → 보관함 및 백업 → 시작 화면**에서 **마지막으로 읽은 논문**을 선택하면 다음 실행 때 적용됩니다.
 
 예제를 열면 가상 논문 **「읽기 시간과 회상 능력」** 세 쪽과 한국어 번역이 열립니다. 구독을 연결하기 전에도 따라 할 수 있습니다.
 
@@ -59,25 +55,27 @@ Windows 2.0.10에서는 보관함에서 **Reading Time and Recall**을 선택하
 
 ### 표와 그림을 보면서 본문 읽기
 
-Windows 2.0.10의 **텍스트** 보기에서는 원본 그림 영역을 구분할 수 있으면 그림 설명 바로 위에 표시합니다. 그림 안의 글자는 원문으로 유지됩니다. 텍스트 보기와 Markdown·TXT 저장에서는 식별된 Wiley 다운로드 안내와 쪽 번호가 붙은 머리말을 제외합니다. 기존 번역도 다시 열면 적용됩니다. 행과 열을 인식한 표는 **번역 저장 → Markdown**에서도 표로 저장됩니다. 그림이 빠지거나 셀 경계가 모호하면 원본 양식에서 대조하세요.
+**번역 저장 → Markdown 저장**을 선택하면 인식된 표와 그림, 제목과 소제목을 함께 저장합니다. 참고문헌은 한 문헌씩 묶고 원문에서 확인한 기울임과 DOI 링크를 유지합니다. 번역 뒤에 이어지는 참고문헌은 원문으로 포함합니다. 나란히의 텍스트 보기에서 내어쓰기와 두 줄 간격을 확인하세요.
+
+통합판의 **텍스트** 보기에서는 원본 그림 영역을 구분할 수 있으면 그림 설명 바로 위에 표시합니다. 그림 안의 글자는 원문으로 유지됩니다. 텍스트 보기와 Markdown·TXT 저장에서는 식별된 Wiley 다운로드 안내와 쪽 번호가 붙은 머리말을 제외합니다. 기존 번역도 다시 열면 적용됩니다. 행과 열을 인식한 표는 **번역 저장 → Markdown**에서도 표로 저장됩니다. 그림이 빠지거나 셀 경계가 모호하면 원본 양식에서 대조하세요.
 
 왼쪽과 오른쪽에서 보기 방식을 따로 고를 수 있습니다. 표와 그림의 위치를 비교할 때는 양쪽을 **원본 양식**으로 두세요. 긴 문단을 편하게 읽으려면 원문은 그대로 두고 번역 쪽만 **텍스트**로 바꾸세요. **설정 → 글씨체**에서 번역 글꼴과 텍스트 보기의 글자 크기를 조절할 수 있습니다.
 
 스캔한 논문에서 단어가 잘리거나 문장이 표처럼 보이면 원문 쪽의 **영역 번역 및 문자 인식 → 이 쪽 전체 OCR**을 눌러 기기에서 글자를 다시 인식하세요. 두 단으로 된 논문은 **영역 드래그**로 한 단씩 선택해도 됩니다. 인식 결과를 원문과 대조하고, 외부 전송이 가능한 경우에만 **이 영역 번역**을 누르세요.
 
-**Windows 2.0.10에서 표 읽기** — 가로로 펼쳐 읽는 표가 옆으로 누워 있으면 **90도 회전** 버튼으로 돌려 보세요. 페이지 대부분을 차지하는 회전 표는 기존 번역도 다시 배치합니다. 그래프의 짧은 축 이름이나 그림에 포함된 글자는 원문으로 남을 수 있습니다.
+**통합판에서 표 읽기** — 가로로 펼쳐 읽는 표가 옆으로 누워 있으면 **90도 회전** 버튼으로 돌려 보세요. 페이지 대부분을 차지하는 회전 표는 기존 번역도 다시 배치합니다. 그래프의 짧은 축 이름이나 그림에 포함된 글자는 원문으로 남을 수 있습니다.
 
 **두 쪽 보기** — 하단 **연속 스크롤** 옆의 **두 쪽 보기**를 누르면 1·2쪽, 3·4쪽 순으로 펼쳐집니다. 연속 스크롤로 돌아가려면 **연속 스크롤**을 누르세요.
 
 ## 문헌 분석과 정리
 
-Windows 2.0.10에서 여러 논문의 서지를 채우려면 **보관함 → 서지 가져오기**를 여세요. **공개 DB에서 서지 조회**를 누르면 DOI를 Crossref에 보내고 실패하면 DataCite와 OpenAlex를 차례로 확인합니다. DOI 없는 논문은 제목 검색을 선택하고 전송 목록을 확인하세요. 후보를 검토한 뒤 선택한 문헌의 빈칸만 채울 수 있습니다.
+통합판에서 여러 논문의 서지를 채우려면 **보관함 → 서지 가져오기**를 여세요. **공개 DB에서 서지 조회**를 누르면 DOI를 Crossref에 보내고 실패하면 DataCite와 OpenAlex를 차례로 확인합니다. DOI 없는 논문은 제목 검색을 선택하고 전송 목록을 확인하세요. 후보를 검토한 뒤 선택한 문헌의 빈칸만 채울 수 있습니다.
 
 **Zotero 연결**은 같은 컴퓨터에서 실행 중인 Zotero의 로컬 API를 이용합니다. RIS, BibTeX, EndNote XML, CSL JSON 파일도 기기에서 읽습니다. **설정 → 보관함 및 백업 → 새 PDF 등록 시 DOI로 서지 빈칸 채우기**는 기본으로 꺼져 있습니다.
 
-**Windows 2.0.10**에서 논문을 선택하고 **서지 업데이트**를 누르세요. DOI가 있으면 Crossref에 DOI를 보내 다시 조회합니다. DOI가 없으면 외부 학술 검색에 논문 제목을 보내고, 일치하는 후보를 선택할 수 있습니다. 빈칸은 먼저 채우고 기존 값은 **변경 적용**을 선택한 항목만 바뀝니다. 검토 후 **서지 저장**을 누르세요. 개인정보 보호 모드에서는 직접 입력만 가능합니다.
+**통합판**에서 논문을 선택하고 **서지 업데이트**를 누르세요. DOI가 있으면 Crossref에 DOI를 보내 다시 조회합니다. DOI가 없으면 외부 학술 검색에 논문 제목을 보내고, 일치하는 후보를 선택할 수 있습니다. 빈칸은 먼저 채우고 기존 값은 **변경 적용**을 선택한 항목만 바뀝니다. 검토 후 **서지 저장**을 누르세요. 개인정보 보호 모드에서는 직접 입력만 가능합니다.
 
-**통합판 2.0.5부터** PDF를 쪽 경계 너머로 이어서 읽을 수 있습니다. Mac 2.0.5의 보관함에서 **서지 편집 → DOI로 빈칸 채우기**를 누르면 Crossref에 DOI를 보내 빈 항목을 채웁니다. 내용을 검토하고 **서지 저장**을 누르세요. **번역 저장**에서는 Markdown도 선택할 수 있습니다.
+**통합판 2.0.5부터** PDF를 쪽 경계 너머로 이어서 읽을 수 있습니다. Mac 보관함에서 **서지 편집 → DOI로 빈칸 채우기**를 누르면 Crossref에 DOI를 보내 빈 항목을 채웁니다. 내용을 검토하고 **서지 저장**을 누르세요. **번역 저장**에서는 Markdown도 선택할 수 있습니다.
 
 초록을 비교·분류하고 채팅으로 폴더를 정리할 수도 있습니다. 원본 양식에서 그림 영역 밖의 잘린 글자와 수식이 본문에 겹치는 현상도 줄였습니다.
 
@@ -130,7 +128,7 @@ Windows 2.0.10에서 여러 논문의 서지를 채우려면 **보관함 → 서
 
 직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.10 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.10/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.11 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.11/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. 설치 위치나 검증값을 확인할 수 없는 환경과 Mac에서는 배포 페이지에서 직접 설치합니다.
 

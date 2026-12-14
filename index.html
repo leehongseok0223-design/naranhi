@@ -241,7 +241,7 @@
         </svg>
         나란히
       </span>
-      <small>Windows 2.0.10 · Mac 2.0.5</small>
+      <small>Windows 2.0.11 · Mac 2.0.11</small>
     </div>
     <nav aria-label="페이지 안내">
       <a href="#video">소개 영상</a>
@@ -256,11 +256,11 @@
       <h1 id="headline">원문과 번역을 <span class="accent">나란히<svg aria-hidden="true" viewBox="0 0 222 15" preserveAspectRatio="none"><path d="M2 9Q92 -4 219 4L215 10Q104 6 5 15Z" fill="#f6d774"/></svg></span></h1>
       <p class="intro">이미 구독 중인 ChatGPT나 Claude로 논문을 번역하세요.<br>원문 옆에서 번역을 읽고, 필요한 그림과 문장을 메모와 함께 모으세요.</p>
       <div class="choices">
-      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.10/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements">
+      <a class="action windows" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.11/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements">
         <svg width="19" height="19" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 0h8.5v8.5H0zm10.5 0H19v8.5h-8.5zM0 10.5h8.5V19H0zm10.5 0H19V19h-8.5z"/></svg>
         Windows 설치 EXE 다운로드
       </a>
-      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.5/Naranhi-Unified-Mac.zip" download="Naranhi-Unified-Mac.zip" aria-describedby="requirements">
+      <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.11/Naranhi-Unified-Mac.zip" download="Naranhi-Unified-Mac.zip" aria-describedby="requirements">
         <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none">
           <path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
         </svg>
@@ -383,7 +383,7 @@
           <li><h3>설치한 나란히 열기</h3><p>Microsoft Edge WebView2 런타임이 필요합니다. 보관함에서 Reading Time and Recall을 열면 구독 연결 없이 예제를 읽을 수 있습니다.</p>
           <details open><summary>Windows 보안 경고가 뜰 때</summary>
           <p>이 파일은 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요. PowerShell에 아래 코드를 붙여 넣으면 다운로드 폴더에 있는 설치 EXE의 SHA-256을 비교합니다.</p>
-          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'e69ba3001fc3173ecbdcbe025423561baa1117cf445a530634f911dbd3259c54'</pre>
+          <button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '438e75d50fbb1775d2ccf58ec9dbceadf962b37b3e6fb0ec71dfc1138d7f7d34'</pre>
           <p><b>True</b>는 배포 파일과 일치한다는 뜻입니다. 파일이 다르거나 악성 코드 경고가 뜨면 실행하지 마세요. 보안 기능은 켜 두세요. 조직에서 실행을 제한한 경우 관리자에게 문의하세요.</p></details></li>
           <li><h3>내 논문 준비</h3><p>새 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p></li>
         </ol>
@@ -397,15 +397,14 @@
           </li>
           <li>
             <h3>나란히 설치</h3>
-            <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 NaranhiUnified.app을 응용 프로그램 폴더로 옮기세요.</p><p>이 버전은 Apple 공증을 받지 않아 처음 열 때 “확인되지 않은 개발자” 경고가 뜹니다. 아래 코드 한 줄로 파일을 확인하고 바로 열 수 있습니다.</p>
-            <details open><summary>터미널 코드 한 줄로 열기</summary>
-            <p>Spotlight(⌘ + Space)에서 ‘터미널’을 열고 아래 코드를 붙여 넣은 뒤 Return을 누르세요. 다운로드 폴더의 ZIP이 <a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.5">배포 파일의 SHA-256</a>과 일치할 때만 이 앱의 다운로드 격리 표시를 지우고 앱을 엽니다. 다른 앱과 Mac 보안 설정은 바뀌지 않습니다.</p>
-            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '8a984efae477ee9c3821ee97723ef2712c2c4d6f99fae187cfe4edfe01f33d7c  Naranhi-Unified-Mac.zip' | shasum -a 256 -c - &amp;&amp; xattr -dr com.apple.quarantine /Applications/NaranhiUnified.app &amp;&amp; open /Applications/NaranhiUnified.app)</pre>
-            <p><b>OK</b>가 표시되고 앱이 열리면 끝입니다. <b>FAILED</b>가 표시되면 앱은 그대로 막혀 있으니 실행하지 말고 다시 내려받으세요. ZIP을 다른 곳에 저장했거나 이름을 바꿨다면 코드의 경로도 맞춰 주세요. 터미널 대신 시스템 설정 → 개인정보 보호 및 보안 → ‘그래도 열기’를 눌러도 됩니다(<a href="https://support.apple.com/ko-kr/102445">Apple 안내</a>).</p></details>
+            <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 naranhi.app을 응용 프로그램 폴더로 옮기세요.</p><p>이전 버전의 앱 이름은 NaranhiUnified.app입니다. 이 버전은 Apple 공증을 받지 않았습니다. 경고가 표시되면 <a href="https://support.apple.com/ko-kr/102445">Apple 안내</a>를 확인하세요.</p>
+            <details open><summary>다운로드 파일 확인</summary>
+            <p>터미널에서 아래 명령으로 ZIP의 SHA-256을 확인하세요. FAILED가 표시되면 실행하지 말고 파일을 다시 내려받으세요.</p>
+            <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' 'e660e9398753806bf6d997e7973912d1b85abfbcee943df7d61b15190a84cdb5  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></details>
           </li>
           <li>
             <h3>첫 논문 열기</h3>
-            <p>처음에는 가상 논문 3쪽과 번역이 함께 열립니다. 직접 가져온 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p>
+            <p>보관함에서 Reading Time and Recall을 선택하면 예제 논문과 번역이 열립니다. 직접 가져온 논문을 번역하려면 먼저 <a href="#connect">구독과 자동 번역 설정</a>을 확인하세요.</p>
           </li>
         </ol>
       </section>
@@ -427,11 +426,12 @@
         <div>
           <p>앱을 열 때와 실행 중 하루 한 번 GitHub를 확인합니다. 사용 중인 운영체제에 맞는 새 정식 버전이 있으면 앱 안에서 알려드립니다. 설치 시점은 직접 선택하세요.</p>
           <dl>
-            <div><dt>시작 화면</dt><dd>Windows에서는 논문 보관함이 먼저 열립니다. 보관함 상단 톱니바퀴 → 보관함 및 백업 → 시작 화면에서 마지막 논문을 먼저 열도록 바꿀 수 있습니다.</dd></div>
-            <div><dt>두 쪽 보기</dt><dd>Windows에서 ‘연속 스크롤’ 옆의 ‘두 쪽 보기’를 선택하세요. 옆으로 누운 표는 90도 회전해 번역과 대조할 수 있습니다.</dd></div>
+            <div><dt>시작 화면</dt><dd>Mac과 Windows 모두 논문 보관함이 먼저 열립니다. 보관함 상단 톱니바퀴 → 보관함 및 백업 → 시작 화면에서 마지막 논문을 먼저 열도록 바꿀 수 있습니다.</dd></div>
+            <div><dt>두 쪽 보기</dt><dd>‘연속 스크롤’ 옆의 ‘두 쪽 보기’를 선택하세요. 옆으로 누운 표는 90도 회전해 번역과 대조할 수 있습니다.</dd></div>
+            <div><dt>Markdown 저장</dt><dd>번역 저장에서 Markdown을 선택하면 인식한 표와 그림, 문헌별로 정리한 참고문헌을 함께 저장합니다.</dd></div>
             <div><dt>서지 가져오기</dt><dd>공개 학술 DB를 조회하거나 내 컴퓨터의 Zotero와 서지 파일에서 빈 정보를 채울 수 있습니다.</dd></div>
-            <div><dt>서지 업데이트</dt><dd>Windows 2.0.10에서는 보관함에서 논문을 선택하고 ‘서지 업데이트’를 누르세요. DOI로 다시 조회하거나 제목으로 후보를 찾은 다음 검토한 내용을 저장할 수 있습니다.</dd></div>
-            <div><dt>Windows 설치</dt><dd>2.0.5 이하에서는 앱을 종료하고 2.0.10을 기존 폴더에 한 번 직접 설치하세요. 이후에는 새 버전 알림에서 ‘업데이트하기’를 누르면 설치 파일을 검증하고 앱을 교체한 뒤 다시 엽니다. 보관함과 번역 기록은 유지됩니다.</dd></div>
+            <div><dt>서지 업데이트</dt><dd>보관함에서 논문을 선택하고 ‘서지 업데이트’를 누르세요. DOI로 다시 조회하거나 제목으로 후보를 찾은 다음 검토한 내용을 저장할 수 있습니다.</dd></div>
+            <div><dt>Windows 설치</dt><dd>2.0.5 이하에서는 앱을 종료하고 2.0.11을 기존 폴더에 한 번 직접 설치하세요. 이후에는 새 버전 알림에서 ‘업데이트하기’를 누르면 설치 파일을 검증하고 앱을 교체한 뒤 다시 엽니다. 보관함과 번역 기록은 유지됩니다.</dd></div>
             <div><dt>지금 확인</dt><dd><strong>설정 → 개인정보 및 업데이트 → 새 버전 알림</strong>에서 ‘지금 확인’을 누르거나 알림을 끌 수 있습니다. 앱을 종료하거나 개인정보 보호 모드를 켜면 확인을 중단합니다.</dd></div>
             <div><dt>버그 신고</dt><dd><strong>설정 → 버그 신고</strong>에서 로그인 없이 비공개로 신고할 수 있습니다. <a href="privacy.html">전송 항목과 보관 기간 확인</a></dd></div>
             <div><dt>이전 버전</dt><dd><a href="https://github.com/leehongseok0223-design/naranhi/releases/tag/v1.15">나란히 1.15 다운로드</a>　·　<a href="https://github.com/leehongseok0223-design/naranhi/releases">전체 릴리스 보기</a></dd></div>
