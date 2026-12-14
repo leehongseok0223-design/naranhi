@@ -133,6 +133,10 @@ export default function Pages({view, spread, flow:windowFlow, mode, large, toggl
     const edge = arrived && next.direction<0?1:0
     position.current = {x:0,y:edge}
     for (const el of [left.current,right.current]) if (el) follow(el)
+    // A fitted page has no native scroll range to absorb momentum.
+    // Start its gesture gap at arrival so PDF decoding time cannot trigger a skip.
+    if(arrived && [left.current,right.current].every(el=>!el || el.scrollHeight-el.clientHeight<=1))
+      wheel.current.at=performance.now()
     if(arrived && next.extra){
       const panes=[left.current,right.current]
       const source=panes[next.left?0:1]
