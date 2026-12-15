@@ -25,7 +25,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://api.github.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <title>나란히 · 원문과 번역을 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=2">
+  <link rel="stylesheet" href="site.css?v=3">
   <script defer src="copy.js?v=201b"></script>
   <script defer src="downloads.js?v=1"></script>
   <script defer src="releases.js?v=2"></script>
@@ -81,70 +81,53 @@
         <div class="actions">
           <a class="btn" href="#mac" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-term"/></svg>Mac에 설치하기</a>
           <a class="btn" href="#windows" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Windows 설치 안내</span></a>
+          <a class="btn" href="#example">실제 논문 읽어보기 ↓</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
         <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.35</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.35</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
       </div>
 
-      <div class="hero-shot">
-        <svg aria-hidden="true" width="0" height="0" style="position:absolute">
-          <defs>
-            <g id="chart">
-              <path d="M38 17H394M38 56H394M38 95H394M38 134H394" stroke="#dce5e1" stroke-width="1"/>
-              <path d="M38 8V134H396" stroke="#91a69f" fill="none"/>
-              <g fill="currentColor" text-anchor="end"><text x="29" y="21">30</text><text x="29" y="60">20</text><text x="29" y="99">10</text><text x="29" y="138">0</text></g>
-              <g fill="currentColor" text-anchor="middle"><text x="60" y="154">1</text><text x="122" y="154">2</text><text x="184" y="154">3</text><text x="246" y="154">4</text><text x="308" y="154">5</text><text x="370" y="154">6</text></g>
-              <path d="M60 103 122 75.5 184 87 246 40.4 308 56 370 29V133H60Z" fill="#e3f1ec" fill-opacity=".76"/>
-              <path d="M60 103 122 75.5 184 87 246 40.4 308 56 370 29" fill="none" stroke="#207d69" stroke-width="3.4" stroke-linejoin="round"/>
-              <g fill="#207d69" stroke="white" stroke-width="2"><circle cx="60" cy="103" r="5"/><circle cx="122" cy="75.5" r="5"/><circle cx="184" cy="87" r="5"/><circle cx="246" cy="40.4" r="5"/><circle cx="308" cy="56" r="5"/><circle cx="370" cy="29" r="5"/></g>
-            </g>
-          </defs>
-        </svg>
-        <figure class="stage" id="example" aria-label="나란히 화면 예시: 왼쪽 보관함, 가운데 영문 원문과 한국어 번역, 오른쪽 메모">
-          <div class="window" aria-hidden="true">
-            <div class="bar"><span class="lights"><i></i><i></i><i></i></span><span class="file">읽기 시간 연구.pdf</span><span class="page">3 / 8</span></div>
-            <div class="work">
-              <div class="rail">
-                <strong>논문 보관함<span>＋ 새 폴더</span></strong>
-                <div class="row active">전체 논문<span>12</span></div>
-                <div class="row">▱　읽기 연구<span>7</span></div>
-                <div class="row">▱　학습 분석<span>5</span></div>
-                <small>최근 열어 본 순</small>
-                <article class="selected"><b>읽기 시간 연구</b><small>✓ 8쪽 번역 완료</small></article>
-                <article><b>문단 길이와 이해도</b><small>6 / 12쪽 완료</small></article>
-                <article><b>독자의 시선 이동</b><small>✓ 15쪽 번역 완료</small></article>
-              </div>
-              <div class="spread">
-                <div class="pane">
-                  <div class="pane-label">영문 원문</div>
-                  <div class="sheet" lang="en">
-                    <div class="folio">2 &nbsp; Methods</div>
-                    <h3>Reading at your own pace</h3>
-                    <p class="copy">Readers moved through six paragraphs at their own pace. We recorded <mark>reading time</mark> for each paragraph and plotted the results in Figure 1.</p>
-                    <svg class="plot" viewBox="0 0 414 169"><use href="#chart"/></svg>
-                    <div class="caption"><b>Fig. 1</b> Reading time per paragraph (seconds)</div>
-                  </div>
-                </div>
-                <div class="pane">
-                  <div class="pane-label">한국어 번역</div>
-                  <div class="sheet" lang="ko">
-                    <div class="folio">2 &nbsp; 연구 방법</div>
-                    <h3>자기 속도에 맞춰 읽기</h3>
-                    <p class="copy">독자들은 각자의 속도에 맞춰 여섯 문단을 읽었다. 문단별 <mark>읽기 시간</mark>을 기록하고 그 결과를 그림 1에 나타냈다.</p>
-                    <svg class="plot" viewBox="0 0 414 169"><use href="#chart"/></svg>
-                    <div class="caption"><b>그림 1</b> 문단별 읽기 시간(초)</div>
-                  </div>
-                </div>
-              </div>
-              <div class="rail">
-                <strong>메모장<span>✓ 저장됨</span></strong>
-                <article class="memo">6번째 문단에서 읽기 시간이 가장 길었다.<br><br>문단 길이와도 관련이 있을까?<i></i></article>
-                <small>3쪽에서 저장한 표시</small>
-                <article><mark>읽기 시간</mark> · 형광펜</article>
-                <article>그림 1 · 영역 저장<svg class="plot" viewBox="0 0 414 169"><use href="#chart"/></svg></article>
-              </div>
-            </div>
+      <div class="hero-shot" id="example">
+        <figure class="paper-demo" aria-label="실제 논문으로 나란히 읽기">
+          <figcaption><b>실제 논문 읽기</b><span>Drummond 외 4인 · PLOS ONE 7(4) · 2012</span>
+            <a href="https://doi.org/10.1371/journal.pone.0035653" target="_blank" rel="noopener">원문 전체 보기 ↗</a>
+          </figcaption>
+          <div class="sample-grid">
+            <aside aria-label="논문 질문 예시">
+              <h2><svg aria-hidden="true"><use href="#i-chat"/></svg> 논문에 질문하기</h2>
+              <p>질문을 눌러 준비된 답변과 근거를 확인하세요.</p>
+              <details name="demo-question" class="ask-capacity" open><summary>밤을 새면 기억 용량이 줄었나요?</summary>
+                <p>이 실험에서는 두 수면 부족 조건 모두 시각 작업기억 용량의 감소가 관찰되지 않았습니다.</p><small>근거 · 초록 ①</small>
+              </details>
+              <details name="demo-question" class="ask-filter"><summary>방해 자극은 잘 걸러냈나요?</summary>
+                <p>밤을 꼬박 새운 조건에서는 방해 자극을 걸러내는 수행이 저하됐습니다. 기억 용량과 구분해 볼 결과입니다.</p><small>근거 · 초록 ②</small>
+              </details>
+              <details name="demo-question" class="ask-group"><summary>두 집단은 어떻게 나눴나요?</summary>
+                <p>건강한 젊은 성인 44명을 무작위로 배정했습니다. 23명은 하룻밤을 새웠고, 21명은 나흘 동안 매일 침대에 머무는 시간을 4시간으로 제한했습니다.</p><small>근거 · 초록 및 표 1</small>
+              </details>
+            </aside>
+            <article lang="en">
+              <small>English · Abstract excerpts</small>
+              <h3>Visual working memory</h3>
+              <p class="capacity">① … neither type of sleep deprivation reduced visual working memory capacity.</p>
+              <p class="filtering">② Total sleep deprivation, on the other hand, did impair performance in the filtering task.</p>
+              <table><caption>Table 1 · Selected data</caption>
+                <thead><tr><th>Group</th><th>N</th><th>Age (years)</th></tr></thead>
+                <tbody><tr><th>TSD</th><td>23</td><td>25.2 ± 5.12</td></tr><tr><th>PSD</th><td>21</td><td>24.5 ± 5.57</td></tr><tr><th>Total</th><td>44</td><td>24.9 ± 5.29</td></tr></tbody>
+              </table>
+            </article>
+            <article>
+              <small>한국어 · 초록 발췌 번역</small>
+              <h3>시각 작업기억</h3>
+              <p class="capacity">① 두 유형의 수면 부족 모두 시각 작업기억 용량을 감소시키지 않았다.</p>
+              <p class="filtering">② 반면, 완전 수면 박탈은 방해 자극을 걸러내는 과제의 수행을 저하시켰다.</p>
+              <table><caption>표 1 · 참여자 특성 발췌</caption>
+                <thead><tr><th>집단</th><th>인원</th><th>나이(세)</th></tr></thead>
+                <tbody><tr><th>완전 박탈</th><td>23</td><td>25.2 ± 5.12</td></tr><tr><th>부분 박탈</th><td>21</td><td>24.5 ± 5.57</td></tr><tr><th>전체</th><td>44</td><td>24.9 ± 5.29</td></tr></tbody>
+              </table>
+            </article>
           </div>
+          <footer>원자료 <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ko">CC0 1.0</a> · 나란히에서 초록 두 문장과 표 일부를 발췌해 번역하고 재구성했습니다. 질문 선택 시 외부로 정보가 전송되지 않습니다.</footer>
         </figure>
       </div>
     </section>
