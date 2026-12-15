@@ -4,21 +4,21 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.37) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.37)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.38) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.38)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.37 · Mac 2.0.37 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.38 · Mac 2.0.38 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '2e5b579f2f705016ea7c811c6302606d3bf614fb56853fc1e7a7df3a106ea670'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'c060f3add8275c23cd56cdc5d48cd2369bf1910c46f7d9e3797e29fae431dbc6'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' 'e71b2798bfd7efd8cb8fe538d5286269d73973c73048df714a422e86f4258da3  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' '07552ed0e8cc956a70ed958b072c0bce728b762b69863cedac41c49a1146442d  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -174,7 +174,7 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 **설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.37 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.37/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.38 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
@@ -224,16 +224,28 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 </details>
 
-## Windows 학술 스킬
+## Windows와 Mac에서 논문 읽기와 스킬 사용하기
 
-Windows에서 **설정 → 스킬**을 열고 `paper-`로 검색하세요. 새 지침은 다단 본문, 쪽 경계, 단별 여백, 여러 줄 제목, 그래프와 설명, 참고문헌 원문, 손상된 문자층의 7가지입니다. 기본값은 스스로 쓰기입니다. 스위치는 AI에 전달하는 지침을 제어합니다. 화면 배치와 문자 인식은 앱에서 별도로 동작합니다.
+**원본 양식**에서는 스캔한 두 단 논문의 초록과 본문을 구분하고 문단 단위로 줄을 바꿉니다. 글꼴을 바꾸면 양쪽 단의 본문 크기와 자간을 다시 맞춥니다. 그림, 표, 캡션이 있는 곳은 비워 둡니다. 번역문이 짧으면 쪽 아래에 여백이 남을 수 있습니다. 보관함에서 기존 번역을 열어도 적용되며, 이 기능에는 별도 스킬이나 재번역이 필요 없습니다.
+
+글자가 작으면 한국어 번역 창에서 **텍스트**를 선택하세요. 축소하면 본문 폭은 유지되고 한 줄에 더 많은 글자가 보입니다. 번역 내용 자체를 바꾸려면 회전 옆 **현재 쪽 재번역** 버튼을 사용하세요. 취소하거나 실패하면 기존 번역이 유지됩니다.
+
+### 논문 채팅에 지침 추가하기
+
+| 필요한 작업 | 내려받을 파일 | 채팅에서 부를 이름 |
+| --- | --- | --- |
+| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/paper-reflow.md) | `/paper-reflow` |
+| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/paper-layout.md) | `/paper-layout` |
+
+1. **설정 → 스킬 → 추가**에서 내려받은 파일을 열고 지침을 확인합니다.
+2. 새 스킬은 **저장**을 누르면 ‘부를 때만’으로 시작합니다. 같은 이름의 내 스킬이 있으면 **기존 지침 확인**을 펼쳐 비교하세요. **기존 지침 교체**를 누르면 제목과 지침이 바뀌고 적용 방식과 자동 적용 단어는 유지됩니다. 취소하면 원래 설정이 남습니다.
+3. 논문이나 보관함 채팅에서 `/` 또는 `$`를 입력하고 스킬을 골라 질문을 보냅니다. 예를 들어 `/paper-reflow 첫 쪽의 초록 마지막 문장과 왼쪽 단 첫 문장이 섞였는지 확인해 줘.`처럼 요청하세요. 지침은 채팅에 적용될 때 선택한 AI에 전달됩니다. 저장한 번역과 화면 설정은 바뀌지 않습니다.
+
+**기본 스킬 35개**는 설정에서 관리합니다. `paper-`로 검색하면 다단 본문, 쪽 경계, 단별 여백, 여러 줄 제목, 그래프와 설명, 참고문헌 원문, 손상된 문자층 관련 지침을 찾을 수 있습니다. ‘스스로 쓰기’는 관련 작업에서 자동으로 적용하고 ‘부를 때만’은 직접 선택할 때 적용합니다.
+
+논문과 보관함 채팅에서는 /근거찾기, /선택설명, /논문비교, /연구표, /후속연구, /문헌고찰, /논문요약, /핵심구절, /유사연구, /검색전략을 쓸 수 있습니다. /후속연구는 선택한 자료에서 근거를 찾고 부족하면 검색어를 제안합니다. 외부 자료는 논문 검색에서 찾으세요.
 
 논문 채팅에서 질문을 보낸 뒤 다른 탭이나 논문으로 이동해도 답변이 이어집니다. 원래 논문과 질문 범위로 돌아오면 결과를 확인할 수 있습니다. 특정 쪽에 질문했다면 해당 쪽으로 돌아가세요. 대화는 앱을 종료하면 사라집니다.
-
-설정 → 스킬에서 35개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문과 보관함 채팅에서 / 또는 $를 입력하면 질문 메뉴가 열립니다. /근거찾기, /선택설명, /논문비교, /연구표, /후속연구, /문헌고찰, /논문요약, /핵심구절, /유사연구, /검색전략 중 하나를 고르고 원하는 질문을 덧붙이세요. /후속연구는 선택한 자료에서 근거를 찾고 부족하면 검색어를 제안합니다. 외부 자료는 논문 검색에서 찾으세요.
-
-[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.37/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
-
 
 ## 텍스트 크기와 너비 맞춤
 

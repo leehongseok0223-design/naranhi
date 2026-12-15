@@ -1,4 +1,4 @@
 interface:
   display_name: "논문 Markdown 정리"
-  short_description: "번역 논문의 본문과 표를 정리하고 그림과 캡션을 원문 위치에 맞춥니다"
-  default_prompt: "$paper-markdown으로 번역된 논문의 본문과 표를 정리하고 원문에 맞춰 그림과 캡션을 배치해 주세요."
+  short_description: "스캔·2단 논문의 문단을 복원하고 표와 그림을 Markdown으로 정리합니다"
+  default_prompt: "$paper-markdown으로 번역된 논문의 초록과 본문을 구분하고 단별 문단과 표를 정리한 뒤 원문에 맞춰 그림과 캡션을 배치해 주세요."
