@@ -52,7 +52,7 @@ main() {
   say "SHA-256 확인: $actual"
 
   ditto -x -k "$tmp/$ASSET" "$tmp/unzipped" || fail "ZIP을 풀지 못했습니다."
-  [ -d "$tmp/unzipped/$APP" ] || fail "ZIP 안에서 $APP을 찾지 못했습니다."
+  [ -d "$tmp/unzipped/$APP" ] || fail "ZIP 안에서 ${APP}을 찾지 못했습니다."
   codesign --verify --strict "$tmp/unzipped/$APP" 2>/dev/null || fail "앱 서명 확인에 실패했습니다."
 
   if [ -w /Applications ]; then
@@ -73,13 +73,15 @@ main() {
   fi
   if ! ditto "$tmp/unzipped/$APP" "$dest/$APP"; then
     [ -e "$tmp/previous.app" ] && mv "$tmp/previous.app" "$dest/$APP"
-    fail "$dest에 설치하지 못했습니다."
+    fail "${dest}에 설치하지 못했습니다."
   fi
   xattr -dr com.apple.quarantine "$dest/$APP" 2>/dev/null || true
 
   installed="$(plutil -extract CFBundleShortVersionString raw "$dest/$APP/Contents/Info.plist" 2>/dev/null || echo '?')"
-  say "나란히 $installed을 $dest/$APP에 설치했습니다. 보관함과 설정은 그대로 유지됩니다."
-  open "$dest/$APP"
+  say "나란히 ${installed}을 ${dest}/${APP}에 설치했습니다. 보관함과 설정은 그대로 유지됩니다."
+  if ! open "$dest/$APP"; then
+    say "자동으로 열리지 않았습니다. Finder에서 ${dest}/${APP}을 열어 주세요."
+  fi
 }
 
 main "$@"
