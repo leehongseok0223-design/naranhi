@@ -82,3 +82,5 @@ description: 번역이 끝난 논문, OCR 텍스트, 나란히의 저장된 번�
 그림이 있는 경우 원문과 렌더링 결과를 나란히 놓고 그림 번호별 위치, 패널 순서, 캡션 중복, 잘린 축과 범례를 확인한다. Markdown 파일이 있는 폴더를 기준으로 모든 로컬 이미지가 열리는지 검사한다. 폭이 좁아지면 이미지 비율을 유지하고 캡션이 다른 그림에 붙지 않도록 한다.
 
 나란히에서 자동화할 때는 Unified/frontend/src/reading.ts의 readingDocument와 exportReading을 공유한다. figure.ts의 figureSlots와 figureArea로 화면의 캡션 위치와 추출 영역을 확인한다. Document.tsx의 캔버스 표시와 Tools.tsx의 파일 저장을 따로 검증한다. 내보낸 Markdown과 실제 이미지 파일을 열어 보기 전에는 이미지 저장 성공으로 판단하지 않는다. tests/reading.test.mjs에 해당 사례를 추가한다.
+
+대화록, 왼쪽 위가 빈 표, 여러 줄 높이의 첫 글자가 있으면 [대화록과 표 머리글](assets/paper-layout.md#대화록과-표-머리글)을 따른다. 원본 양식에서 번역 중인 문단은 원문 좌표가 확인된 곳에만 표시한다. 키워드와 초록이 나란히 있는 경우 두 열의 시작 위치를 각각 확인한다.
