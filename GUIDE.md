@@ -4,21 +4,21 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.34) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.34)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.35) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.35)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.34 · Mac 2.0.34 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.35 · Mac 2.0.35 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '3530fa254e31139c99886e3b3070a9029da20603a57f5b4a81103bd21c86d97c'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '8a1cd2f55bbea856db4af8a9b2c2d3b84ab4c4de1a71c9bf8df29142784c87cb'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' '3c5da8295127a88bc88a79060593872be1bd213bf5b334b8e0c922f6194865ac  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' 'e55bbbb6e06906f6eeda2948f9895fb132c9212d803e60063832c0314951bad8  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -26,7 +26,7 @@
 </details>
 
 - **[Windows 설치](https://leehongseok0223-design.github.io/naranhi/#install)** · 설치 EXE를 실행하고 설치 폴더를 선택하세요. Microsoft Edge WebView2 런타임이 필요합니다. 이 버전에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
-- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple Silicon Mac(macOS 13 이상)에서 **터미널**을 열고 아래 한 줄을 붙여 넣으세요. 최신 앱을 내려받아 릴리스의 SHA-256과 대조하고, 일치할 때만 응용 프로그램 폴더에 설치해 엽니다. 이렇게 설치하면 보안 경고 창 없이 열립니다. 같은 줄을 다시 실행하면 업데이트되고 보관함은 유지됩니다. 스크립트 내용은 [install.sh](install.sh)에서 볼 수 있습니다.
+- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple Silicon Mac(macOS 13 이상)에서 **터미널**을 열고 아래 한 줄을 붙여 넣으세요. 최신 앱을 내려받아 릴리스의 SHA-256과 대조하고, 일치할 때만 응용 프로그램 폴더에 설치해 엽니다. 이렇게 설치하면 보안 경고 창 없이 열립니다. 다음 업데이트는 앱 설정에서 확인하세요. 보관함은 유지됩니다. 스크립트 내용은 [install.sh](install.sh)에서 볼 수 있습니다.
 
   ```sh
   curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh
@@ -58,7 +58,7 @@
 
 > **PDF를 열기 전에 전송 범위를 확인하세요.** 구독을 연결한 상태에서 PDF를 열면 추출된 글자가 선택한 AI에 자동으로 전송될 수 있습니다. 구독 사용량이 차감될 수 있습니다. 외부 전송이 허용된 자료에만 사용하세요. 기밀 자료를 읽을 때는 먼저 **설정 → 개인정보 및 업데이트 → 개인정보 보호 모드**를 켜세요.
 
-1. **구독을 연결합니다.** 상단 톱니바퀴에서 **설정 → 구독 및 번역**을 여세요. ChatGPT([Codex CLI](https://developers.openai.com/codex/auth/)) 또는 Claude([Claude Code](https://code.claude.com/docs/en/cli-reference))를 고른 뒤 필요하면 **설치 → 로그인 → 다시 확인**을 누르세요. 해당 서비스를 이용할 수 있는 본인 계정과 인터넷 연결이 필요합니다.
+1. **구독을 연결합니다.** 상단 톱니바퀴에서 **설정 → 구독 및 번역**을 여세요. ChatGPT([Codex CLI](https://developers.openai.com/codex/auth/)) 또는 Claude([Claude Code](https://code.claude.com/docs/en/cli-reference))를 고른 뒤 필요하면 **설치 → 로그인 → 다시 확인**을 누르세요. 공식 도구의 로그인과 이용 권한을 따로 확인합니다. 무료 계정이거나 구독 확인이 안 되면 자동 번역을 시작하지 않습니다. 확인이 안 되면 인터넷 연결과 공식 도구 버전을 확인하세요.
 2. **원문 언어와 번역 언어를 선택합니다.** 원하는 번역이 있다면 **내 용어집 → 편집**에서 `learning analytics = 학습 분석`처럼 한 줄에 `원어 = 번역어` 한 쌍씩 입력하세요.
 3. **PDF 열기**로 논문을 고르세요. 다른 논문을 여는 동안에는 이전 문서 위에 진행 안내가 나타납니다. 제목과 본문이 바뀌면 새 논문을 읽을 수 있습니다. 하단에서 진행 상황을 확인하고 필요하면 **전체 번역** 또는 **이어서 번역**을 누르세요.
 4. **결과를 확인합니다.** **검수 → 숫자·분량 비교**에서 차이가 있는 쪽을 찾아 표, 수식, 단위와 인용을 원문과 대조하세요. **번역 저장**에서 완료된 쪽을 **원본 양식 PDF** 또는 텍스트로 내보낼 수 있습니다. 한 쪽만 필요하면 **현재 쪽만**을 선택하세요.
@@ -172,9 +172,9 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 **새 버전 알림**은 기본으로 켜져 있습니다. 앱을 열 때와 실행 중 하루 한 번 GitHub에서 운영체제에 맞는 정식 릴리스를 확인합니다. 이 요청에 논문과 메모는 포함되지 않습니다. 앱을 종료하거나 개인정보 보호 모드를 켜면 확인을 중단합니다.
 
-직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요.
+**설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.34 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.35 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.35/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
@@ -232,4 +232,4 @@ Windows에서 **설정 → 스킬**을 열고 `paper-`로 검색하세요. 새 �
 
 설정 → 스킬에서 35개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문과 보관함 채팅에서 / 또는 $를 입력하면 질문 메뉴가 열립니다. /근거찾기, /선택설명, /논문비교, /연구표, /후속연구, /문헌고찰, /논문요약, /핵심구절, /유사연구, /검색전략 중 하나를 고르고 원하는 질문을 덧붙이세요. /후속연구는 선택한 자료에서 근거를 찾고 부족하면 검색어를 제안합니다. 외부 자료는 논문 검색에서 찾으세요.
 
-[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
+[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.35/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.

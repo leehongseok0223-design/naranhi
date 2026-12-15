@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>설치 도움말 · 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=1">
+  <link rel="stylesheet" href="site.css?v=2">
   <script defer src="copy.js?v=201b"></script>
 </head>
 <body id="top">
@@ -42,6 +42,7 @@
         <h1>설치가 막혔을 때</h1>
         <p>나란히는 디지털 서명과 Apple 공증이 없는 무료 앱이라 처음 한 번 확인 창이 뜰 수 있습니다. 지금 보이는 화면을 고르면 누를 곳을 차례로 보여 드립니다.</p>
         <nav class="pick" aria-label="지금 보이는 화면 고르기">
+          <a href="#mac-safari"><small>Mac · Safari</small><span>“Safari는 파일을 열 수 없습니다”가 떠요</span></a>
           <a href="#mac-terminal"><small>Mac · 추천</small><span>터미널 한 줄로 경고 없이 설치하기</span></a>
           <a href="#mac-unverified"><small>Mac</small><span>“악성 코드가 없음을 확인할 수 없습니다”가 떠요</span></a>
           <a href="#mac-damaged"><small>Mac</small><span>“손상되었기 때문에 열 수 없습니다”가 떠요</span></a>
@@ -56,6 +57,29 @@
       </div>
     </header>
 
+    <section class="guide" id="mac-safari" aria-labelledby="mac-safari-title">
+      <div class="wrap guide-grid">
+        <div>
+          <p class="eyebrow">Mac · Safari</p>
+          <h2 id="mac-safari-title">“Safari는 파일을 열 수 없습니다”가 떠요</h2>
+          <p class="why">다운로드한 파일 이름이 <b>.exe</b>로 끝나면 Windows용 설치 파일입니다. Mac에서는 실행할 수 없습니다.</p>
+          <ol>
+            <li><span>Safari에서 <b>확인</b>을 눌러 창을 닫으세요.</span></li>
+            <li><span>이미 설치했다면 응용 프로그램에서 <b>naranhi</b>를 열고 <b>설정 → 개인정보 및 업데이트 → 지금 확인</b>을 선택하세요.</span></li>
+            <li><span>처음 설치한다면 <a href="./#mac">Mac용 설치 안내</a>에서 Mac을 선택하세요. ZIP 파일은 이름이 <b>Mac.zip</b>으로 끝납니다.</span></li>
+          </ol>
+          <a class="back" href="#top">↑ 다른 화면 고르기</a>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="dlg mac">
+            <h4>Safari는 파일을 열 수 없습니다.</h4>
+            <p>‘Naranhi-Unified-Windows-x64.exe’ 파일을 열 수 있는 응용 프로그램이 없기 때문에 Safari는 열 수 없습니다.</p>
+            <div class="btns"><div class="b blue">확인</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="guide" id="mac-terminal" aria-labelledby="mac-terminal-title">
       <div class="wrap guide-grid">
         <div>
@@ -68,15 +92,15 @@
             <li><span>“SHA-256 확인”과 “설치했습니다”가 나오면 나란히가 자동으로 열립니다.</span></li>
           </ol>
           <div class="code light-code"><button class="copycode">코드 복사</button><pre>curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh</pre></div>
-          <p class="note">새 버전이 나오면 같은 줄을 다시 실행하세요. 실행 중인 앱을 닫고 교체하며 보관함과 설정은 그대로 둡니다. 스크립트가 하는 일은 <a href="install.sh">install.sh</a>에서 먼저 읽어 볼 수 있습니다.</p>
+          <p class="note">다음부터는 응용 프로그램 폴더에서 나란히를 열고 <b>설정 → 업데이트 확인 → 업데이트하기</b>를 선택하세요. 실행 중인 앱을 닫고 교체하며 보관함과 설정은 그대로 둡니다. 스크립트가 하는 일은 <a href="install.sh">install.sh</a>에서 먼저 읽어 볼 수 있습니다.</p>
           <a class="back" href="#top">↑ 다른 화면 고르기</a>
         </div>
         <div class="mock" aria-hidden="true">
           <div class="dlg term"><div class="tbar"><i></i><i></i><i></i></div><pre><span class="dim">~ %</span> curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh
 나란히 최신 버전을 내려받는 중입니다…
 ######################################## 100.0%
-SHA-256 확인: 3c5da8295127a88bc88a…
-나란히 2.0.34을 /Applications/naranhi.app에 설치했습니다. 보관함과 설정은 그대로 유지됩니다.
+SHA-256 확인: e55bbbb6e06906f6eeda…
+나란히 2.0.35 버전을 /Applications/naranhi.app에 설치했습니다. 보관함과 설정은 그대로 유지됩니다.
 <span class="dim">~ %</span></pre></div>
         </div>
       </div>
@@ -261,7 +285,7 @@ SHA-256 확인: 3c5da8295127a88bc88a…
           <ol>
             <li><span>상단 톱니바퀴 → <b>설정 → 구독 및 번역</b>에서 서비스를 고릅니다.</span></li>
             <li><span>공식 도구가 없으면 <b>설치</b>, 그다음 <b>로그인</b>을 누릅니다. 브라우저에서 본인 계정으로 로그인을 끝냅니다.</span></li>
-            <li><span>나란히로 돌아와 <b>다시 확인</b>을 누릅니다.</span></li>
+            <li><span>나란히로 돌아와 <b>다시 확인</b>을 누릅니다. ‘구독 필요’가 보이면 구독 계정으로 변경하고, ‘구독 확인 불가’가 보이면 인터넷 연결과 공식 도구 버전을 확인하세요.</span></li>
           </ol>
           <p class="note">그래도 연결되지 않으면 ① 인터넷 연결 ② 해당 서비스의 구독 상태 ③ <b>설정 → 개인정보 및 업데이트 → 개인정보 보호 모드</b>가 꺼져 있는지 확인하세요. 보호 모드에서는 새 번역과 채팅이 멈춥니다.</p>
           <a class="back" href="#top">↑ 다른 화면 고르기</a>

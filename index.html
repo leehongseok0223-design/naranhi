@@ -25,8 +25,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://api.github.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <title>나란히 · 원문과 번역을 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=1">
+  <link rel="stylesheet" href="site.css?v=2">
   <script defer src="copy.js?v=201b"></script>
+  <script defer src="downloads.js?v=1"></script>
   <script defer src="releases.js?v=2"></script>
 </head>
 <body id="top">
@@ -74,15 +75,15 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <div class="wrap">
-        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.34</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
+        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.35</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
         <h1 id="headline">원문과 번역을,<br><em>나란히</em> 읽습니다.</h1>
         <p class="lead">PDF 논문을 열면 원문 옆에 번역이 펼쳐집니다. 이미 구독 중인 ChatGPT나 Claude로 번역하고, 스캔 논문은 기기에서 글자를 읽습니다. 근거 문장과 그림은 메모와 함께 논문별로 모입니다.</p>
         <div class="actions">
-          <a class="btn primary action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows용 내려받기</a>
-          <a class="btn" href="#mac"><svg aria-hidden="true"><use href="#i-term"/></svg>Mac에 설치하기</a>
+          <a class="btn" href="#mac" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-term"/></svg>Mac에 설치하기</a>
+          <a class="btn" href="#windows" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Windows 설치 안내</span></a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
-        <p class="req" id="requirements">Windows <span data-version="windows">2.0.34</span> · 10·11(64비트) · Mac <span data-version="mac">2.0.34</span> · Apple Silicon, macOS 13 이상 · <a href="install.html">설치가 막혔을 때</a></p>
+        <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.35</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.35</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
       </div>
 
       <div class="hero-shot">
@@ -266,31 +267,39 @@
         <div class="steps3">
           <div class="step" id="install">
             <h3>설치 파일 받기</h3>
-            <div class="os">
-              <b>Windows 10·11 (64비트)</b>
-              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/Naranhi-Unified-Windows-x64.exe">Naranhi-Unified-Windows-x64.exe</a>를 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
+            <div class="os-switch" role="group" aria-label="설치할 컴퓨터" hidden>
+              <button type="button" aria-controls="mac">Mac</button>
+              <button type="button" aria-controls="windows">Windows</button>
             </div>
-            <div class="os" id="mac">
+            <p id="choose-os" hidden>설치할 컴퓨터의 운영체제를 선택하세요.</p>
+            <div class="os" data-os="mac" id="mac">
               <b>Mac (Apple Silicon · macOS 13 이상)</b>
-              <p>터미널에 한 줄을 붙여 넣으면 SHA-256을 확인한 뒤 설치하고, 경고 창 없이 엽니다. 같은 줄을 다시 실행하면 업데이트됩니다.</p>
+              <p>이미 설치했다면 응용 프로그램에서 나란히를 열고 <strong>설정 → 업데이트 확인</strong>을 누르세요. 2.0.34에서는 <strong>개인정보 및 업데이트 → 지금 확인</strong>을 선택하세요.</p>
+              <p>처음 설치할 때는 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.35/Naranhi-Unified-Mac.zip">Mac용 ZIP 받기</a>를 눌러 압축을 풀고 <strong>naranhi</strong>를 응용 프로그램 폴더로 옮기세요.</p>
+              <p>터미널에 아래 한 줄을 붙여 넣으면 SHA-256 확인과 설치를 자동으로 진행합니다. <a href="install.sh">스크립트 내용 보기</a></p>
               <div class="code"><button class="copycode">코드 복사</button><pre>curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh</pre></div>
-              <p>터미널 대신 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/Naranhi-Unified-Mac.zip">ZIP으로 설치</a>할 수도 있습니다. <a href="install.sh">스크립트 내용 보기</a></p>
+            </div>
+            <div class="os" data-os="windows" id="windows">
+              <b>Windows 10·11 (64비트)</b>
+              <p id="windows-on-mac" hidden>이 파일은 Windows PC에서만 실행됩니다. 이 Mac에 설치하려면 위에서 Mac을 선택하세요.</p>
+              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.35/Naranhi-Unified-Windows-x64.exe">Windows용 설치 파일(.exe)</a>을 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
             </div>
           </div>
           <div class="step">
             <h3>경고가 뜨면 이렇게</h3>
             <p>디지털 서명과 Apple 공증이 없는 무료 앱이라 처음 한 번 확인 창이 뜰 수 있습니다. 지금 보이는 화면을 고르세요.</p>
             <nav class="symptoms" aria-label="설치하다 막힌 화면 고르기">
-              <a href="install.html#mac-unverified">Mac · “악성 코드가 없음을 확인할 수 없습니다”</a>
-              <a href="install.html#mac-damaged">Mac · “손상되었기 때문에 열 수 없습니다”</a>
-              <a href="install.html#pc-protect">Windows · “Windows의 PC 보호”</a>
-              <a href="install.html#smart-app-control">Windows · “스마트 앱 컨트롤이 차단했습니다”</a>
+              <a data-os="mac" href="install.html#mac-safari">Safari · “파일을 열 수 없습니다”</a>
+              <a data-os="mac" href="install.html#mac-unverified">Mac · “악성 코드가 없음을 확인할 수 없습니다”</a>
+              <a data-os="mac" href="install.html#mac-damaged">Mac · “손상되었기 때문에 열 수 없습니다”</a>
+              <a data-os="windows" href="install.html#pc-protect">Windows · “Windows의 PC 보호”</a>
+              <a data-os="windows" href="install.html#smart-app-control">Windows · “스마트 앱 컨트롤이 차단했습니다”</a>
               <a href="install.html">다른 화면 보기 →</a>
             </nav>
           </div>
           <div class="step">
             <h3>AI 연결하기</h3>
-            <p>예제 논문은 연결 없이 읽을 수 있습니다. 내 PDF를 번역하려면 <b>설정 → 구독 및 번역</b>에서 ChatGPT 또는 Claude를 고르고 ‘설치 → 로그인 → 다시 확인’을 누르세요.</p>
+            <p>예제 논문은 연결 없이 읽을 수 있습니다. 내 PDF를 번역하려면 <b>설정 → 구독 및 번역</b>에서 ChatGPT 또는 Claude를 고르고 ‘설치 → 로그인 → 다시 확인’을 누르세요. 구독 이용 권한이 확인되면 번역할 수 있습니다.</p>
             <p>구독을 연결하면 새 PDF를 열 때부터 본문이 고른 AI로 전송될 수 있습니다. 외부 전송이 허용된 자료에만 쓰세요.</p>
             <p><a href="install.html#connect">연결이 안 될 때</a> · <a href="#connect">AI 연결 자세히</a></p>
           </div>
@@ -299,8 +308,8 @@
         <details class="verify">
           <summary>내려받은 파일이 배포본과 같은지 확인하기 (SHA-256)</summary>
           <div class="verify-grid">
-            <div class="vbox"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '3530fa254e31139c99886e3b3070a9029da20603a57f5b4a81103bd21c86d97c'</pre></div></div>
-            <div class="vbox"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '3c5da8295127a88bc88a79060593872be1bd213bf5b334b8e0c922f6194865ac  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
+            <div class="vbox" data-os="windows"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '8a1cd2f55bbea856db4af8a9b2c2d3b84ab4c4de1a71c9bf8df29142784c87cb'</pre></div></div>
+            <div class="vbox" data-os="mac"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' 'e55bbbb6e06906f6eeda2948f9895fb132c9212d803e60063832c0314951bad8  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
           </div>
         </details>
       </div>
@@ -311,11 +320,12 @@
         <div>
           <p class="eyebrow">업데이트</p>
           <h2 id="updates-title">새 버전은 앱이 알려 줍니다.</h2>
-          <p class="sub">앱을 열 때와 실행 중 하루 한 번 GitHub에서 새 정식 버전을 확인합니다. Windows는 알림에서 ‘업데이트하기’를 누르면 설치 파일을 검증하고 교체합니다. Mac은 알림을 따르거나 설치할 때 쓴 터미널 한 줄을 다시 실행하면 됩니다. 보관함과 번역은 그대로 유지됩니다.</p>
+          <p class="sub">앱을 열 때와 실행 중 하루 한 번 GitHub에서 새 정식 버전을 확인합니다. Mac과 Windows에서 ‘업데이트하기’를 누르면 새 파일을 검증하고 앱을 교체한 뒤 다시 엽니다. 보관함과 번역은 그대로 유지됩니다.</p>
           <a class="more" href="updates.html">업데이트 소식 전체 보기 →</a>
         </div>
         <div id="release-history">
-          <details open><summary>Windows · Mac 2.0.34 · 설정에서 버전 확인</summary><p>설정 상단에서 현재 버전을 확인하고 업데이트 알림에서 새 버전과 비교할 수 있습니다. Mac 설치 후 앱이 자동으로 열리지 않던 문제도 수정했습니다.</p></details>
+          <details open><summary>Windows · Mac 2.0.35 · 앱 업데이트와 구독 확인</summary><p>설정 상단에서 최신판을 확인하고 설치하세요. AI 연결 시 로그인과 구독 이용 권한을 따로 확인합니다.</p></details>
+          <details><summary>Windows · Mac 2.0.34 · 설정에서 버전 확인</summary><p>설정 상단에서 현재 버전을 확인하고 업데이트 알림에서 새 버전과 비교할 수 있습니다. Mac 설치 후 앱이 자동으로 열리지 않던 문제도 수정했습니다.</p></details>
           <details><summary>Windows · Mac 2.0.33 · 복합 그림과 표</summary><p>공통 캡션을 쓰는 여러 패널을 한 장으로 묶습니다. 아래에 캡션이 있고 행 구조가 확인되는 표는 원본을 표시합니다.</p></details>
           <details><summary>Windows · Mac 2.0.32 · 그림과 스캔 소제목</summary><p>FIGURE 1 | 형식의 그림도 텍스트 보기와 Markdown에 표시합니다. 스캔 논문에서 제목 끝 단어만 작아지거나 본문이 제목에 섞이는 현상을 줄였습니다.</p></details>
           <details><summary>Windows · Mac 2.0.31 · 보관함과 OCR</summary><p>텍스트 보기 PDF를 저장하고 DOI가 없는 참고문헌도 원문에서 찾을 수 있습니다.</p></details>

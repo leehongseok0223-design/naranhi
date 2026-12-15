@@ -143,6 +143,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
 .step h3 { font-size:21px; letter-spacing:-.045em }
 .step p { margin-top:10px; font-size:15px; color:#c8e2da; line-height:1.75 }
 .step a { color:#fff; text-underline-offset:3px }
+.os-switch:not([hidden]) { display:flex; gap:5px; padding:4px; margin-top:16px; border-radius:12px; background:#06221f }
+.os-switch button { flex:1; cursor:pointer; background:none; border:0; border-radius:9px; padding:10px 8px; color:#e3f1ec; font:inherit; font-size:15px; font-weight:700 }
+.os-switch button[aria-pressed="true"] { color:var(--ink); background:var(--sun) }
+.os-switch button:focus-visible { outline-color:#fff; outline-offset:1px }
+#download [hidden] { display:none }
+#download .os { scroll-margin-top:245px }
+#download .os a { overflow-wrap:anywhere }
+#download #windows-on-mac { color:var(--sun) }
+#download[data-selected] .verify-grid { grid-template-columns:minmax(0,1fr) }
 .step .os { margin-top:18px; padding-top:16px; border-top:1px solid #ffffff1f }
 .step .os b { display:block; font-size:14px; color:var(--mint); margin-bottom:6px }
 .symptoms { display:grid; gap:8px; margin-top:14px }

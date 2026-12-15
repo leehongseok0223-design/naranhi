@@ -5,7 +5,7 @@
 #
 # 최신 정식 릴리스의 Mac ZIP을 내려받아 릴리스에 함께 올린 SHA-256과 대조한 뒤,
 # 일치할 때만 응용 프로그램 폴더에 설치하고 엽니다. 값이 다르면 아무것도 설치하지 않습니다.
-# 특정 버전을 설치하려면: curl -fsSL …/install.sh | NARANHI_VERSION=v2.0.33 sh
+
 
 set -eu
 
@@ -55,17 +55,30 @@ main() {
   [ -d "$tmp/unzipped/$APP" ] || fail "ZIP 안에서 ${APP}을 찾지 못했습니다."
   codesign --verify --strict "$tmp/unzipped/$APP" 2>/dev/null || fail "앱 서명 확인에 실패했습니다."
 
-  if [ -w /Applications ]; then
+  # Keep a per-user installation in place instead of creating a second app.
+  if [ -d "$HOME/Applications/$APP" ] && [ ! -e "/Applications/$APP" ]; then
+    dest="$HOME/Applications"
+  elif [ -w /Applications ]; then
     dest="/Applications"
   else
     dest="$HOME/Applications"
     mkdir -p "$dest"
   fi
 
+  if [ -e "$dest/$APP" ] || [ -L "$dest/$APP" ]; then
+    [ ! -L "$dest/$APP" ] && [ "$(plutil -extract CFBundleIdentifier raw "$dest/$APP/Contents/Info.plist" 2>/dev/null)" = "app.naranhi.unified" ] \
+      || fail "설치 위치에 다른 앱이나 링크가 있습니다. 기존 항목을 그대로 두었습니다."
+  fi
+
   if pgrep -xq NaranhiUnified; then
     say "실행 중인 나란히를 종료합니다…"
     osascript -e 'tell application id "app.naranhi.unified" to quit' >/dev/null 2>&1 || true
-    sleep 2
+    attempt=0
+    while pgrep -xq NaranhiUnified; do
+      [ "$attempt" -lt 30 ] || fail "나란히가 아직 실행 중입니다. 작업을 저장하고 종료한 뒤 다시 시도하세요."
+      attempt=$((attempt + 1))
+      sleep 1
+    done
   fi
 
   if [ -e "$dest/$APP" ]; then
