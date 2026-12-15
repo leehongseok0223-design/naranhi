@@ -4,15 +4,15 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.29) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.30) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.11)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.29 · Mac 2.0.11 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.30 · Mac 2.0.11 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'f5fb9ea15650cd98ae2b3950738f12af9bee8b551d7dd5b18c64702ba250a3ce'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '6771c3284c6bf78ad4fae8dde82e98444da24c41ea2ac2a77a764f7cf301075d'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
@@ -63,7 +63,7 @@
 
 왼쪽과 오른쪽에서 보기 방식을 따로 고를 수 있습니다. 표와 그림의 위치를 비교할 때는 양쪽을 **원본 양식**으로 두세요. 긴 문단을 편하게 읽으려면 원문은 그대로 두고 번역 쪽만 **텍스트**로 바꾸세요. **설정 → 글씨체**에서 번역 글꼴과 텍스트 보기의 글자 크기를 조절할 수 있습니다.
 
-**Windows 2.0.29에서 스캔 논문 읽기**
+**Windows 2.0.30에서 스캔 논문 읽기**
 
 영문 PDF에서 단어가 깨지고 대체 문자가 반복되면 내장 OCR로 다시 읽습니다. 인식된 영단어가 늘어난 경우에만 새 결과를 사용합니다. 이미 번역한 쪽에 잘못된 문장이 남아 있으면 원문을 확인한 뒤 해당 쪽을 다시 번역하세요. OCR은 기기 안에서 실행하며 번역은 선택한 서비스로 요청합니다.
 
@@ -75,11 +75,13 @@
 
 **두 쪽 보기** — 하단 **연속 스크롤** 옆의 **두 쪽 보기**를 누르면 1·2쪽, 3·4쪽 순으로 펼쳐집니다. 연속 스크롤로 돌아가려면 **연속 스크롤**을 누르세요.
 
+스캔 논문의 제목과 각주가 본문에 섞이면 원본과 대조하세요. 그림은 원본 쪽의 위치와 설명을 대조해 텍스트 보기와 Markdown에 한 번만 넣습니다. 같은 번호의 그림이 여럿이거나 위치가 불분명하면 생략할 수 있습니다.
+
 ## 문단별 번역과 논문 분석
 
-Windows 2.0.29에서 번역을 **텍스트**로 바꾸면 번호와 위치를 확인한 도식이 그림 설명 위에 표시됩니다. Markdown으로 저장하면 원본 그림이 포함됩니다. PDF의 그림 위치가 불분명하거나 같은 번호의 설명이 여러 개라면 원본 양식에서 확인하세요.
+Windows 2.0.30에서 번역을 **텍스트**로 바꾸면 번호와 위치를 확인한 도식이 그림 설명 위에 표시됩니다. Markdown으로 저장하면 원본 그림이 포함됩니다. PDF의 그림 위치가 불분명하거나 같은 번호의 설명이 여러 개라면 원본 양식에서 확인하세요.
 
-Windows 2.0.29에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 식별하면 본문 아래 각주로 정리합니다. Markdown은 작은 글씨 태그를 지원하는 뷰어에서 같은 방식으로 읽을 수 있습니다. 대화록은 발화 번호가 이어지면 화자별로 줄을 나눕니다.
+Windows 2.0.30에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 식별하면 본문 아래 각주로 정리합니다. Markdown은 작은 글씨 태그를 지원하는 뷰어에서 같은 방식으로 읽을 수 있습니다. 대화록은 발화 번호가 이어지면 화자별로 줄을 나눕니다.
 
 첫 쪽에서 구분한 논문 제목을 텍스트 보기에서 크게 표시합니다. 두 단 본문의 위치를 확인하면 왼쪽 단 위에서 아래로, 이어서 오른쪽 단 순으로 번역을 표시합니다.
 
@@ -148,7 +150,7 @@ Windows 2.0.29에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 직접 확인하려면 **설정 → 개인정보 및 업데이트 → 새 버전 알림 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.29 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.29/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.30 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.30/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. 설치 위치나 검증값을 확인할 수 없는 환경과 Mac에서는 배포 페이지에서 직접 설치합니다.
 
@@ -204,4 +206,4 @@ Windows에서 **설정 → 스킬**을 열고 `paper-`로 검색하세요. 새 �
 
 설정 → 스킬에서 35개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문 또는 보관함 채팅에서 `/`나 `$`를 입력해 최대 세 개를 선택하세요. 예를 들어 `/peer-review 이 연구의 설계를 검토해 줘`라고 입력합니다.
 
-[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.29/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
+[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.30/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
