@@ -11,7 +11,7 @@
 
 ## 처음 사용하기
 
-1. **설치** — Windows 10·11 x64에서는 EXE를 실행하고, Apple Silicon Mac(macOS 13 이상)에서는 ZIP을 풀어 앱을 응용 프로그램으로 옮기세요.
+1. **설치** — Windows 10·11 x64에서는 EXE를 실행하고, Apple Silicon Mac(macOS 13 이상)에서는 ZIP을 풀어 앱을 응용 프로그램으로 옮기세요. Mac에서 처음 열 때 경고가 뜨면 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**를 한 번 누르세요([Mac 설치 안내](https://leehongseok0223-design.github.io/naranhi/#mac)).
 2. **예제 읽기** — 보관함의 **Reading Time and Recall**을 여세요. 세 쪽짜리 예제에서 **나란히**를 누르세요. 로그인 없이 원문과 번역을 비교하고 형광펜과 메모를 써 볼 수 있습니다.
 3. **내 PDF 번역** — **설정 → 구독 및 번역**에서 ChatGPT 또는 Claude를 연결하고 **PDF 열기**를 누르세요.
 
