@@ -278,3 +278,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
 @media (max-width:1020px) { .features { grid-template-columns:1fr 1fr } }
 @media (max-width:620px) { .features { grid-template-columns:1fr } }
 html,body { overflow-x:clip }
+
+.sample-grid .experiment { display:none; grid-column:2/-1; grid-template-columns:1fr 1fr; align-content:start; background:white; border-radius:8px; min-width:0 }
+.sample-grid:has(.ask-task[open],.ask-chart[open])>article { display:none }
+.sample-grid:has(.ask-task[open]) .task-panel,.sample-grid:has(.ask-chart[open]) .chart-panel { display:grid }
+.expand-figure { grid-column:1/-1; display:grid; justify-items:center; gap:8px; padding:20px 16px 12px; border-bottom:1px solid var(--line); font-size:14px; font-weight:700 }
+.expand-figure img { width:100%; height:auto; max-height:360px; object-fit:contain }
+.sample-grid .experiment h3 { font-size:21px }
+@media(max-width:980px){.sample-grid .experiment { grid-column:1/-1 }}
+@media(max-width:690px){.sample-grid .experiment { grid-template-columns:minmax(0,1fr) }}
