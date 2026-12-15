@@ -25,7 +25,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://api.github.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <title>나란히 · 원문과 번역을 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="site.css?v=6">
+  <script defer src="gallery.js"></script>
   <script defer src="copy.js?v=201b"></script>
   <script defer src="downloads.js?v=1"></script>
   <script defer src="releases.js?v=2"></script>
@@ -81,88 +82,27 @@
         <div class="actions">
           <a class="btn" href="#mac" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-term"/></svg>Mac에 설치하기</a>
           <a class="btn" href="#windows" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Windows 설치 안내</span></a>
-          <a class="btn" href="#example">실제 논문 읽어보기 ↓</a>
+          <a class="btn" href="#example">실제 앱 화면 보기 ↓</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
         <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.35</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.35</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
       </div>
 
-      <div class="hero-shot" id="example">
-        <figure class="paper-demo" aria-label="실제 논문으로 나란히 읽기">
-          <figcaption><b>실제 논문 읽기</b><span>Drummond 외 4인 · PLOS ONE 7(4) · 2012</span>
-            <a href="https://doi.org/10.1371/journal.pone.0035653" target="_blank" rel="noopener">원문 전체 보기 ↗</a>
-          </figcaption>
-          <div class="sample-grid">
-            <aside aria-label="논문 질문 예시">
-              <h2><svg aria-hidden="true"><use href="#i-chat"/></svg> 논문에 질문하기</h2>
-              <p>질문을 눌러 준비된 답변과 근거를 확인하세요.</p>
-              <details name="demo-question" class="ask-task" open><summary>그림 2 · 두 과제는 어떻게 달라요?</summary>
-                <p>위쪽은 색이 바뀐 사각형을 알아보는 용량 과제입니다. 아래쪽에서는 방해 자극을 무시해야 합니다. 사각형과 비슷한 자극일수록 구별하기 어렵습니다.</p><small>근거 · 4쪽 그림 2와 본문</small>
-              </details>
-              <details name="demo-question" class="ask-chart"><summary>그림 3 · 막대와 오차선은 뭘 뜻하나요?</summary>
-                <p>흰색은 충분히 잔 뒤, 회색은 수면 부족 상태의 평균입니다. 오차선은 평균에서 위아래로 표준편차 한 개를 나타냅니다. 그래프는 작업기억 용량을 보여 줍니다.</p><small>근거 · 5쪽 그림 3과 논의</small>
-              </details>
-              <details name="demo-question" class="ask-capacity"><summary>밤을 새면 기억 용량이 줄었나요?</summary>
-                <p>이 실험에서는 두 수면 부족 조건 모두 시각 작업기억 용량의 감소가 관찰되지 않았습니다.</p><small>근거 · 초록 ①</small>
-              </details>
-              <details name="demo-question" class="ask-filter"><summary>방해 자극은 잘 걸러냈나요?</summary>
-                <p>밤을 꼬박 새운 조건에서는 방해 자극을 걸러내는 수행이 저하됐습니다. 기억 용량과 구분해 볼 결과입니다.</p><small>근거 · 초록 ②</small>
-              </details>
-              <details name="demo-question" class="ask-group"><summary>두 집단은 어떻게 나눴나요?</summary>
-                <p>건강한 젊은 성인 44명을 무작위로 배정했습니다. 23명은 하룻밤을 새웠고, 21명은 나흘 동안 매일 침대에 머무는 시간을 4시간으로 제한했습니다.</p><small>근거 · 초록 및 표 1</small>
-              </details>
-            </aside>
-            <div class="experiment task-panel">
-              <a class="expand-figure" href="media/vwm-task.png" target="_blank" rel="noopener"><img src="media/vwm-task.png" width="1933" height="1217" alt="그림 2. 위는 색 기억 과제, 아래는 방해 자극의 유사도를 달리한 필터링 과제"><span>그림 2 확대 ↗</span></a>
-              <article lang="en">
-                <small>Figure 2 · Methods</small><h3>VWM Capacity and Filtering Tasks</h3>
-                <p>Participants always took Task 1 (VWM Capacity) before Task 2 (Filtering).</p>
-                <p>… a filtering score equal to zero would reflect that performance for the “two targets plus four distractor” condition was the same as that for the “six targets” condition.</p>
-              </article>
-              <article>
-                <small>그림 2 · 연구 방법</small><h3>시각 작업기억 용량과 필터링 과제</h3>
-                <p>참가자들은 항상 과제 1(시각 작업기억 용량)을 먼저 수행한 뒤 과제 2(필터링)를 수행했다.</p>
-                <p>필터링 점수가 0이면 ‘표적 2개와 방해 자극 4개’ 조건에서의 수행이 ‘표적 6개’ 조건에서의 수행과 같다는 뜻이다.</p>
-              </article>
-            </div>
-            <div class="experiment chart-panel">
-              <a class="expand-figure" href="media/vwm-capacity.png" target="_blank" rel="noopener"><img src="media/vwm-capacity.png" width="1280" height="955" alt="그림 3. 부분 수면 박탈과 완전 수면 박탈 집단에서 충분히 잔 뒤와 수면 부족 상태의 작업기억 용량 비교"><span>그림 3 확대 ↗</span></a>
-              <article lang="en">
-                <small>Figure 3 · Discussion</small><h3>VWM Capacity</h3>
-                <p>Values are mean ± standard deviation.</p>
-                <p>While the effect on VWM capacity was similar in the two types of sleep deprivation, the impact on filtering efficiency differed across types of sleep deprivation.</p>
-              </article>
-              <article>
-                <small>그림 3 · 논의</small><h3>시각 작업기억 용량</h3>
-                <p>값은 평균 ± 표준편차로 표시했다.</p>
-                <p>두 수면 박탈 유형이 시각 작업기억 용량에 미친 영향은 비슷했지만, 필터링 효율에 미친 영향은 수면 박탈 유형에 따라 달랐다.</p>
-                <small>PSD 부분 수면 박탈 · TSD 완전 수면 박탈</small>
-              </article>
-            </div>
-            <article lang="en">
-              <small>English · Abstract excerpts</small>
-              <h3>Visual working memory</h3>
-              <p class="capacity">① … neither type of sleep deprivation reduced visual working memory capacity.</p>
-              <p class="filtering">② Total sleep deprivation, on the other hand, did impair performance in the filtering task.</p>
-              <table><caption>Table 1 · Selected data</caption>
-                <thead><tr><th>Group</th><th>N</th><th>Age (years)</th></tr></thead>
-                <tbody><tr><th>TSD</th><td>23</td><td>25.2 ± 5.12</td></tr><tr><th>PSD</th><td>21</td><td>24.5 ± 5.57</td></tr><tr><th>Total</th><td>44</td><td>24.9 ± 5.29</td></tr></tbody>
-              </table>
-            </article>
-            <article>
-              <small>한국어 · 초록 발췌 번역</small>
-              <h3>시각 작업기억</h3>
-              <p class="capacity">① 두 유형의 수면 부족 모두 시각 작업기억 용량을 감소시키지 않았다.</p>
-              <p class="filtering">② 반면, 완전 수면 박탈은 방해 자극을 걸러내는 과제의 수행을 저하시켰다.</p>
-              <table><caption>표 1 · 참여자 특성 발췌</caption>
-                <thead><tr><th>집단</th><th>인원</th><th>나이(세)</th></tr></thead>
-                <tbody><tr><th>완전 박탈</th><td>23</td><td>25.2 ± 5.12</td></tr><tr><th>부분 박탈</th><td>21</td><td>24.5 ± 5.57</td></tr><tr><th>전체</th><td>44</td><td>24.9 ± 5.29</td></tr></tbody>
-              </table>
-            </article>
-          </div>
-          <footer>원자료 <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ko">CC0 1.0</a> · 나란히에서 그림 2·3과 본문, 초록, 표 1 일부를 발췌해 번역하고 재구성했습니다. 질문 선택 시 외부로 정보가 전송되지 않습니다.</footer>
-        </figure>
-      </div>
+      <figure class="hero-shot" id="example" aria-label="나란히 앱 화면" tabindex="0">
+        <div class="shot-controls" hidden>
+          <button type="button" aria-label="이전 화면">←</button>
+          <span aria-live="polite">1 / 5</span>
+          <button type="button" aria-label="다음 화면">→</button>
+        </div>
+        <div class="shots">
+          <a href="media/reader-1.png" target="_blank" rel="noopener" aria-label="1번 화면 확대"><img width="2868" height="1646" src="media/reader-1.png" alt="원문과 번역으로 대조하는 논문 제목과 초록"></a>
+          <a href="media/reader-2.png" target="_blank" rel="noopener" aria-label="2번 화면 확대"><img width="2859" height="1323" src="media/reader-2.png" alt="두 단 본문과 참여자 특성 표"></a>
+          <a href="media/reader-3.png" target="_blank" rel="noopener" aria-label="3번 화면 확대"><img width="2750" height="1312" src="media/reader-3.png" alt="원문과 큰 글씨로 읽는 한국어 번역"></a>
+          <a href="media/reader-4.png" target="_blank" rel="noopener" aria-label="4번 화면 확대"><img width="2858" height="1283" src="media/reader-4.png" alt="실험 일정 그림과 두 단 번역"></a>
+          <a href="media/reader-5.png" target="_blank" rel="noopener" aria-label="5번 화면 확대"><img width="2880" height="1399" src="media/reader-5.png" alt="실험 일정과 텍스트 보기의 그림 설명"></a>
+        </div>
+        <figcaption>화면을 누르면 원본 크기로 열립니다. · <a href="https://doi.org/10.1371/journal.pone.0035653">Drummond 외, PLOS ONE (2012)</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ko">CC0</a></figcaption>
+      </figure>
     </section>
 
     <section class="section" id="video" aria-labelledby="video-title">
