@@ -4,21 +4,21 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.38) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.38)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.39) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.39)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.38 · Mac 2.0.38 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.39 · Mac 2.0.39 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'c060f3add8275c23cd56cdc5d48cd2369bf1910c46f7d9e3797e29fae431dbc6'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '104a48cdf6a0eaf660483d9e16884ca52a603fe62e5bc177d4cd7bb01e46c5cd'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' '07552ed0e8cc956a70ed958b072c0bce728b762b69863cedac41c49a1146442d  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' 'e12ebdb3a86b9d5567bc1ee6ef5e95b6593bed16ccd3f461502e9ae3d9e3b50f  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -174,7 +174,7 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 **설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.38 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.39 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
@@ -228,14 +228,30 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 **원본 양식**에서는 스캔한 두 단 논문의 초록과 본문을 구분하고 문단 단위로 줄을 바꿉니다. 글꼴을 바꾸면 양쪽 단의 본문 크기와 자간을 다시 맞춥니다. 그림, 표, 캡션이 있는 곳은 비워 둡니다. 번역문이 짧으면 쪽 아래에 여백이 남을 수 있습니다. 보관함에서 기존 번역을 열어도 적용되며, 이 기능에는 별도 스킬이나 재번역이 필요 없습니다.
 
-글자가 작으면 한국어 번역 창에서 **텍스트**를 선택하세요. 축소하면 본문 폭은 유지되고 한 줄에 더 많은 글자가 보입니다. 번역 내용 자체를 바꾸려면 회전 옆 **현재 쪽 재번역** 버튼을 사용하세요. 취소하거나 실패하면 기존 번역이 유지됩니다.
+글자가 작으면 한국어 번역 창에서 **텍스트**를 선택하세요. 축소하면 본문 폭은 유지되고 한 줄에 더 많은 글자가 보입니다.
+
+### 전체 다시 번역
+
+번역 창에서 회전 옆 **새로고침**을 누르세요. 범위를 고른 다음 아래 확인 버튼을 눌러야 요청이 시작됩니다.
+
+![현재 쪽만과 전체 다시 번역 중에서 전체 다시 번역을 선택한 화면](media/retry-all.png)
+
+| 원하는 작업 | 선택할 항목 | 처리 방식 |
+| --- | --- | --- |
+| 보고 있는 쪽만 고치기 | 현재 쪽만 → 다시 번역 | 해당 쪽의 새 번역이 완료되면 교체합니다. |
+| 변경한 설정을 문서 전체에 적용하기 | 전체 다시 번역 → 전체 다시 번역 | 이미 번역한 쪽과 미번역 쪽을 모두 현재 설정으로 다시 요청합니다. |
+| 기존 결과를 유지하고 나머지 쪽만 채우기 | 하단의 전체 번역 또는 이어서 번역 | 저장된 번역을 재사용하고 남은 본문만 요청합니다. |
+
+한 쪽짜리 문서는 현재 쪽 확인 창만 열립니다. 여러 쪽 중 일부만 번역했다면 미번역 쪽에서도 전체 다시 번역을 선택할 수 있습니다. 참고문헌만 있는 쪽은 제외합니다. ‘앞 장의 인용 문헌 활용’을 켜 두면 일치하는 참고문헌 발췌도 함께 보냅니다.
+
+전체 다시 번역은 **모든 응답을 확인한 뒤 한 번에 교체**합니다. 도중에 하단의 **번역 중단**을 누르거나 오류가 나면 기존 번역을 유지합니다. 앱을 다시 열어도 중단한 전체 재번역이 자동으로 시작되지 않습니다. 이미 전송한 요청은 구독 사용량에 포함될 수 있습니다.
 
 ### 논문 채팅에 지침 추가하기
 
 | 필요한 작업 | 내려받을 파일 | 채팅에서 부를 이름 |
 | --- | --- | --- |
-| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/paper-reflow.md) | `/paper-reflow` |
-| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/paper-layout.md) | `/paper-layout` |
+| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/paper-reflow.md) | `/paper-reflow` |
+| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/paper-layout.md) | `/paper-layout` |
 
 1. **설정 → 스킬 → 추가**에서 내려받은 파일을 열고 지침을 확인합니다.
 2. 새 스킬은 **저장**을 누르면 ‘부를 때만’으로 시작합니다. 같은 이름의 내 스킬이 있으면 **기존 지침 확인**을 펼쳐 비교하세요. **기존 지침 교체**를 누르면 제목과 지침이 바뀌고 적용 방식과 자동 적용 단어는 유지됩니다. 취소하면 원래 설정이 남습니다.

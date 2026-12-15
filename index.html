@@ -76,7 +76,7 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <div class="wrap">
-        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.38</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
+        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.39</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
         <h1 id="headline">원문과 번역을,<br><em>나란히</em> 읽습니다.</h1>
         <p class="lead">PDF 논문을 열면 원문 옆에 번역이 펼쳐집니다. 이미 구독 중인 ChatGPT나 Claude로 번역하고, 스캔 논문은 기기에서 글자를 읽습니다. 근거 문장과 그림은 메모와 함께 논문별로 모입니다.</p>
         <div class="actions">
@@ -85,7 +85,7 @@
           <a class="btn" href="#example">실제 앱 화면 보기 ↓</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
-        <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.38</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.38</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
+        <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.39</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.39</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
       </div>
 
       <figure class="hero-shot" id="example" aria-label="나란히 앱 화면" tabindex="0">
@@ -231,14 +231,14 @@
             <div class="os" data-os="mac" id="mac">
               <b>Mac (Apple Silicon · macOS 13 이상)</b>
               <p>이미 설치했다면 응용 프로그램에서 나란히를 열고 <strong>설정 → 업데이트 확인</strong>을 누르세요. 2.0.34에서는 <strong>개인정보 및 업데이트 → 지금 확인</strong>을 선택하세요.</p>
-              <p>처음 설치할 때는 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/Naranhi-Unified-Mac.zip">Mac용 ZIP 받기</a>를 눌러 압축을 풀고 <strong>naranhi</strong>를 응용 프로그램 폴더로 옮기세요.</p>
+              <p>처음 설치할 때는 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/Naranhi-Unified-Mac.zip">Mac용 ZIP 받기</a>를 눌러 압축을 풀고 <strong>naranhi</strong>를 응용 프로그램 폴더로 옮기세요.</p>
               <p>터미널에 아래 한 줄을 붙여 넣으면 SHA-256 확인과 설치를 자동으로 진행합니다. <a href="install.sh">스크립트 내용 보기</a></p>
               <div class="code"><button class="copycode">코드 복사</button><pre>curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh</pre></div>
             </div>
             <div class="os" data-os="windows" id="windows">
               <b>Windows 10·11 (64비트)</b>
               <p id="windows-on-mac" hidden>이 파일은 Windows PC에서만 실행됩니다. 이 Mac에 설치하려면 위에서 Mac을 선택하세요.</p>
-              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.38/Naranhi-Unified-Windows-x64.exe">Windows용 설치 파일(.exe)</a>을 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
+              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/Naranhi-Unified-Windows-x64.exe">Windows용 설치 파일(.exe)</a>을 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
             </div>
           </div>
           <div class="step">
@@ -264,8 +264,8 @@
         <details class="verify">
           <summary>내려받은 파일이 배포본과 같은지 확인하기 (SHA-256)</summary>
           <div class="verify-grid">
-            <div class="vbox" data-os="windows"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'c060f3add8275c23cd56cdc5d48cd2369bf1910c46f7d9e3797e29fae431dbc6'</pre></div></div>
-            <div class="vbox" data-os="mac"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '07552ed0e8cc956a70ed958b072c0bce728b762b69863cedac41c49a1146442d  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
+            <div class="vbox" data-os="windows"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '104a48cdf6a0eaf660483d9e16884ca52a603fe62e5bc177d4cd7bb01e46c5cd'</pre></div></div>
+            <div class="vbox" data-os="mac"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' 'e12ebdb3a86b9d5567bc1ee6ef5e95b6593bed16ccd3f461502e9ae3d9e3b50f  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
           </div>
         </details>
       </div>
@@ -280,7 +280,8 @@
           <a class="more" href="updates.html">업데이트 소식 전체 보기 →</a>
         </div>
         <div id="release-history">
-          <details open><summary>Windows · Mac 2.0.38 · 스캔 논문의 문단과 줄바꿈 개선</summary><p>두 단 논문에서 초록과 본문을 구분하고, 원문에서 줄마다 끊긴 문장을 문단으로 잇습니다. 양쪽 단은 본문 글자 크기와 자간을 통일하고 긴 문장은 다음 줄로 넘깁니다. 기존 번역을 열어도 바로 적용됩니다. 설정에서 같은 이름의 스킬을 가져오면 기존 내용을 비교하고 지침만 교체할 수 있습니다.</p></details>
+          <details open><summary>Windows · Mac 2.0.39 · 현재 쪽과 문서 전체를 골라 다시 번역하기</summary><p>번역 창에서 회전 옆 새로고침을 누르고 ‘전체 다시 번역’을 선택하세요. 이미 번역한 쪽까지 현재 설정으로 다시 요청합니다. 모든 응답을 확인한 뒤 한 번에 교체하며, 중단하거나 실패하면 기존 번역을 유지합니다.</p></details>
+          <details><summary>Windows · Mac 2.0.38 · 스캔 논문의 문단과 줄바꿈 개선</summary><p>두 단 논문에서 초록과 본문을 구분하고, 원문에서 줄마다 끊긴 문장을 문단으로 잇습니다. 양쪽 단은 본문 글자 크기와 자간을 통일하고 긴 문장은 다음 줄로 넘깁니다. 기존 번역을 열어도 바로 적용됩니다. 설정에서 같은 이름의 스킬을 가져오면 기존 내용을 비교하고 지침만 교체할 수 있습니다.</p></details>
           <details><summary>Windows · Mac 2.0.37 · 원고의 제목과 서지 분리, 번역문 줄바꿈 개선</summary><p>줄 간격이 넓은 한 단짜리 원고에서 번역문을 문단 단위로 배치합니다. 긴 문장은 다음 줄로 넘기고 본문 글자 크기와 자간을 페이지 안에서 통일합니다. 첫 쪽의 제목과 저자·출판 정보도 구분해 표시합니다. 번역 창에서 회전 옆 새로고침 버튼을 누르면 현재 쪽만 다시 번역할 수 있습니다.</p></details>
           <details><summary>Windows · Mac 2.0.34 · 설정에서 버전 확인</summary><p>설정 상단에서 현재 버전을 확인하고 업데이트 알림에서 새 버전과 비교할 수 있습니다. Mac 설치 후 앱이 자동으로 열리지 않던 문제도 수정했습니다.</p></details>
           <details><summary>Windows · Mac 2.0.33 · 복합 그림과 표</summary><p>공통 캡션을 쓰는 여러 패널을 한 장으로 묶습니다. 아래에 캡션이 있고 행 구조가 확인되는 표는 원본을 표시합니다.</p></details>
