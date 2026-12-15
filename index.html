@@ -74,15 +74,15 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <div class="wrap">
-        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.33</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
+        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.34</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
         <h1 id="headline">원문과 번역을,<br><em>나란히</em> 읽습니다.</h1>
         <p class="lead">PDF 논문을 열면 원문 옆에 번역이 펼쳐집니다. 이미 구독 중인 ChatGPT나 Claude로 번역하고, 스캔 논문은 기기에서 글자를 읽습니다. 근거 문장과 그림은 메모와 함께 논문별로 모입니다.</p>
         <div class="actions">
-          <a class="btn primary action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.33/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows용 내려받기</a>
+          <a class="btn primary action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/Naranhi-Unified-Windows-x64.exe" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows용 내려받기</a>
           <a class="btn" href="#mac"><svg aria-hidden="true"><use href="#i-term"/></svg>Mac에 설치하기</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
-        <p class="req" id="requirements">Windows <span data-version="windows">2.0.33</span> · 10·11(64비트) · Mac <span data-version="mac">2.0.33</span> · Apple Silicon, macOS 13 이상 · <a href="install.html">설치가 막혔을 때</a></p>
+        <p class="req" id="requirements">Windows <span data-version="windows">2.0.34</span> · 10·11(64비트) · Mac <span data-version="mac">2.0.34</span> · Apple Silicon, macOS 13 이상 · <a href="install.html">설치가 막혔을 때</a></p>
       </div>
 
       <div class="hero-shot">
@@ -268,13 +268,13 @@
             <h3>설치 파일 받기</h3>
             <div class="os">
               <b>Windows 10·11 (64비트)</b>
-              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.33/Naranhi-Unified-Windows-x64.exe">Naranhi-Unified-Windows-x64.exe</a>를 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
+              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/Naranhi-Unified-Windows-x64.exe">Naranhi-Unified-Windows-x64.exe</a>를 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
             </div>
             <div class="os" id="mac">
               <b>Mac (Apple Silicon · macOS 13 이상)</b>
               <p>터미널에 한 줄을 붙여 넣으면 SHA-256을 확인한 뒤 설치하고, 경고 창 없이 엽니다. 같은 줄을 다시 실행하면 업데이트됩니다.</p>
               <div class="code"><button class="copycode">코드 복사</button><pre>curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh</pre></div>
-              <p>터미널 대신 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.33/Naranhi-Unified-Mac.zip">ZIP으로 설치</a>할 수도 있습니다. <a href="install.sh">스크립트 내용 보기</a></p>
+              <p>터미널 대신 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.34/Naranhi-Unified-Mac.zip">ZIP으로 설치</a>할 수도 있습니다. <a href="install.sh">스크립트 내용 보기</a></p>
             </div>
           </div>
           <div class="step">
@@ -299,8 +299,8 @@
         <details class="verify">
           <summary>내려받은 파일이 배포본과 같은지 확인하기 (SHA-256)</summary>
           <div class="verify-grid">
-            <div class="vbox"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '4865ae22cf5884d217f9763486f36c473b8bd736ec60c871b4ceb3d305e5366f'</pre></div></div>
-            <div class="vbox"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '2425f0c25b2fc5ba93b92eb16c11570e82c40c353d4fdc39d20be2f006d9397d  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
+            <div class="vbox"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '3530fa254e31139c99886e3b3070a9029da20603a57f5b4a81103bd21c86d97c'</pre></div></div>
+            <div class="vbox"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '3c5da8295127a88bc88a79060593872be1bd213bf5b334b8e0c922f6194865ac  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
           </div>
         </details>
       </div>
@@ -315,7 +315,8 @@
           <a class="more" href="updates.html">업데이트 소식 전체 보기 →</a>
         </div>
         <div id="release-history">
-          <details open><summary>Windows · Mac 2.0.33 · 복합 그림과 표</summary><p>공통 캡션을 쓰는 여러 패널을 한 장으로 묶습니다. 아래에 캡션이 있고 행 구조가 확인되는 표는 원본을 표시합니다.</p></details>
+          <details open><summary>Windows · Mac 2.0.34 · 설정에서 버전 확인</summary><p>설정 상단에서 현재 버전을 확인하고 업데이트 알림에서 새 버전과 비교할 수 있습니다. Mac 설치 후 앱이 자동으로 열리지 않던 문제도 수정했습니다.</p></details>
+          <details><summary>Windows · Mac 2.0.33 · 복합 그림과 표</summary><p>공통 캡션을 쓰는 여러 패널을 한 장으로 묶습니다. 아래에 캡션이 있고 행 구조가 확인되는 표는 원본을 표시합니다.</p></details>
           <details><summary>Windows · Mac 2.0.32 · 그림과 스캔 소제목</summary><p>FIGURE 1 | 형식의 그림도 텍스트 보기와 Markdown에 표시합니다. 스캔 논문에서 제목 끝 단어만 작아지거나 본문이 제목에 섞이는 현상을 줄였습니다.</p></details>
           <details><summary>Windows · Mac 2.0.31 · 보관함과 OCR</summary><p>텍스트 보기 PDF를 저장하고 DOI가 없는 참고문헌도 원문에서 찾을 수 있습니다.</p></details>
         </div>
