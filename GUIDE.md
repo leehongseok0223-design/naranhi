@@ -4,21 +4,21 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.36) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.36)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.37) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.37)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.36 · Mac 2.0.36 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.37 · Mac 2.0.37 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'ed7787171c4fa0ad540fe3a4fab5cb1b2bcdcbcfd4188f4d162cc1ec60fa3be4'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '2e5b579f2f705016ea7c811c6302606d3bf614fb56853fc1e7a7df3a106ea670'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' '11d0d260e2efa89f52d64cf09946a1159c25b6eca39c31e1978762a3059ebfb6  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' 'e71b2798bfd7efd8cb8fe538d5286269d73973c73048df714a422e86f4258da3  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -174,7 +174,7 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 **설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.36 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.36/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.37 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.37/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
@@ -232,7 +232,7 @@ Windows에서 **설정 → 스킬**을 열고 `paper-`로 검색하세요. 새 �
 
 설정 → 스킬에서 35개 기본 지침을 관리합니다. 스스로 쓰기는 관련 작업에서 자동으로 적용하고, 부를 때만은 채팅에서 직접 선택할 때 적용합니다. 논문과 보관함 채팅에서 / 또는 $를 입력하면 질문 메뉴가 열립니다. /근거찾기, /선택설명, /논문비교, /연구표, /후속연구, /문헌고찰, /논문요약, /핵심구절, /유사연구, /검색전략 중 하나를 고르고 원하는 질문을 덧붙이세요. /후속연구는 선택한 자료에서 근거를 찾고 부족하면 검색어를 제안합니다. 외부 자료는 논문 검색에서 찾으세요.
 
-[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.36/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
+[논문 배치 정리 지침](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.37/paper-layout.md)은 설정 → 스킬 → 추가에서 파일을 열고 내용을 검토한 후 저장하세요. 지침은 적용 시 선택한 AI에 전달됩니다. 기존 번역은 그대로 유지됩니다.
 
 
 ## 텍스트 크기와 너비 맞춤
