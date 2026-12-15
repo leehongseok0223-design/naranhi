@@ -79,6 +79,8 @@ description: 번역이 끝난 논문, OCR 텍스트, 나란히의 저장된 번�
 
 내보낸 파일을 렌더링하고 좁은 폭에서 제목과 표가 잘리는지 확인한다. 입력과 결과의 숫자, 단위, 인용, DOI, 표의 행·열 수, 쪽 순서를 비교한다. 판단하기 어려웠던 부분은 결과와 함께 간단히 알린다.
 
+여러 패널과 노드명이 있는 도식은 [표와 그림](assets/paper-layout.md#표와-그림)에 따라 처리한다. 나란히에서는 tests/diagram.browser.mjs로 그림 참조, 중복 캡션, 이미지 누락, 캡션 뒤 라벨과 PNG 일치를 확인한다.
+
 그림이 있는 경우 원문과 렌더링 결과를 나란히 놓고 그림 번호별 위치, 패널 순서, 캡션 중복, 잘린 축과 범례를 확인한다. Markdown 파일이 있는 폴더를 기준으로 모든 로컬 이미지가 열리는지 검사한다. 폭이 좁아지면 이미지 비율을 유지하고 캡션이 다른 그림에 붙지 않도록 한다.
 
 나란히에서 자동화할 때는 Unified/frontend/src/reading.ts의 readingDocument와 exportReading을 공유한다. figure.ts의 figureSlots와 figureArea로 화면의 캡션 위치와 추출 영역을 확인한다. Document.tsx의 캔버스 표시와 Tools.tsx의 파일 저장을 따로 검증한다. 내보낸 Markdown과 실제 이미지 파일을 열어 보기 전에는 이미지 저장 성공으로 판단하지 않는다. tests/reading.test.mjs에 해당 사례를 추가한다.
