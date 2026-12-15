@@ -1,4 +1,4 @@
-<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 Windows 2.0.35 · Mac 2.0.35 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
+<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 Windows 2.0.36 · Mac 2.0.36 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
 
 <p align="center">
   <a href="https://github.com/leehongseok0223-design/naranhi/releases/latest/download/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
@@ -22,7 +22,7 @@ Mac과 Windows 모두 **논문 보관함**이 먼저 열립니다. **이어 읽�
 ## 업데이트와 소스
 
 - **Windows 스캔 논문 읽기** · 영어·한국어 OCR을 내장했습니다. 두 단과 다음 쪽에 걸친 문장을 여백에 맞춰 연결합니다. [스캔 논문과 스킬 사용법](GUIDE.md)
-- **Windows와 Mac 2.0.35** · 설정 상단의 **업데이트 확인**에서 최신판을 설치할 수 있습니다. AI 연결 시 로그인과 구독 이용 권한을 따로 확인합니다. [업데이트 안내](GUIDE.md#업데이트)
-- **현재 배포판** · [Windows 2.0.35](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.35) · [Mac 2.0.35](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.35) · [업데이트 방법](GUIDE.md#업데이트)
+- **Windows와 Mac 2.0.36** · 문헌 분석에서 관련 연구와 참고문헌을 표로 비교하고 복사할 수 있습니다. [실제 논문으로 읽기 체험](https://leehongseok0223-design.github.io/naranhi/#example) 설정 상단의 **업데이트 확인**에서 최신판을 설치할 수 있습니다. AI 연결 시 로그인과 구독 이용 권한을 따로 확인합니다. [업데이트 안내](GUIDE.md#업데이트)
+- **현재 배포판** · [Windows 2.0.36](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.36) · [Mac 2.0.36](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.36) · [업데이트 방법](GUIDE.md#업데이트)
 - **이전 Windows 배포판 공개 소스** · [2.0.10 배포판 소스](https://github.com/leehongseok0223-design/naranhi/tree/v2.0.10/Unified) · [2.0.9 소스](https://github.com/leehongseok0223-design/naranhi/tree/v2.0.9/Unified) · [2.0.8 소스](https://github.com/leehongseok0223-design/naranhi/tree/v2.0.8/Unified) · [2.0.7 배포판 소스](https://github.com/leehongseok0223-design/naranhi/tree/1d61da7a12ee00d6d14f2b7a2c8b5200bfc071c3/Unified) · [GPL-3.0-only](Unified/LICENSE)
 - **[Code signing policy](Unified/README.md#code-signing-policy)** · SignPath Foundation에 서명을 신청했습니다. 현재 Windows 설치 파일에는 디지털 서명이 없습니다.
