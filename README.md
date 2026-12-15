@@ -1,8 +1,8 @@
-<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 Windows 2.0.32 · Mac 2.0.32 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
+<h1 align="center"><a href="https://leehongseok0223-design.github.io/naranhi/"><img src="media/readme/hero.svg" width="820" alt="나란히 Windows 2.0.33 · Mac 2.0.33 · 원문과 번역을 나란히. 이미 구독 중인 ChatGPT나 Claude로 논문을 번역하고, 원문 옆에서 번역을 읽으며 그림과 문장을 메모와 함께 모으세요."></a></h1>
 
 <p align="center">
-  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.32/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
-  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.32/Naranhi-Unified-Mac.zip"><img src="media/readme/btn-mac.svg" width="280" alt="Mac용 다운로드"></a>
+  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.33/Naranhi-Unified-Windows-x64.exe"><img src="media/readme/btn-windows.svg" width="280" alt="Windows 설치 EXE 다운로드"></a>&nbsp;
+  <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.33/Naranhi-Unified-Mac.zip"><img src="media/readme/btn-mac.svg" width="280" alt="Mac용 다운로드"></a>
 </p>
 
 **나란히**는 PDF 원문과 번역을 한 화면에서 읽고, 문장과 그림을 메모와 함께 보관하는 논문 리더입니다.
@@ -22,7 +22,7 @@ Mac과 Windows 모두 **논문 보관함**이 먼저 열립니다. **이어 읽�
 ## 업데이트와 소스
 
 - **Windows 스캔 논문 읽기** · 영어·한국어 OCR을 내장했습니다. 두 단과 다음 쪽에 걸친 문장을 여백에 맞춰 연결합니다. [스캔 논문과 스킬 사용법](GUIDE.md)
-- **Windows와 Mac 2.0.32** · 세로 구분선이 있는 그림 설명과 스캔 논문의 소제목 표시를 개선했습니다. [변경 사항과 전송 범위](GUIDE.md#문단별-번역과-논문-분석)
-- **현재 배포판** · [Windows 2.0.32](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.32) · [Mac 2.0.32](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.32) · [업데이트 방법](GUIDE.md#업데이트)
+- **Windows와 Mac 2.0.33** · 여러 패널로 구성된 그림과 하단 캡션이 있는 표의 원본 표시를 개선했습니다. [변경 사항과 전송 범위](GUIDE.md#문단별-번역과-논문-분석)
+- **현재 배포판** · [Windows 2.0.33](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.33) · [Mac 2.0.33](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.33) · [업데이트 방법](GUIDE.md#업데이트)
 - **이전 Windows 배포판 공개 소스** · [2.0.10 배포판 소스](https://github.com/leehongseok0223-design/naranhi/tree/v2.0.10/Unified) · [2.0.9 소스](https://github.com/leehongseok0223-design/naranhi/tree/v2.0.9/Unified) · [2.0.8 소스](https://github.com/leehongseok0223-design/naranhi/tree/v2.0.8/Unified) · [2.0.7 배포판 소스](https://github.com/leehongseok0223-design/naranhi/tree/1d61da7a12ee00d6d14f2b7a2c8b5200bfc071c3/Unified) · [GPL-3.0-only](Unified/LICENSE)
 - **[Code signing policy](Unified/README.md#code-signing-policy)** · SignPath Foundation에 서명을 신청했습니다. 현재 Windows 설치 파일에는 디지털 서명이 없습니다.
