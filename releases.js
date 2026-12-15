@@ -26,12 +26,12 @@
       if (latest[key] || !/^sha256:[0-9a-f]{64}$/.test(asset.digest)) continue
       const labels = document.querySelectorAll('[data-version="'+key+'"]')
       if (newer(labels[0].textContent,version)) continue
-      const link = document.querySelector('a.action[href$="/'+name+'"]')
+      const links = document.querySelectorAll('a.action[href$="/'+name+'"]')
       const command = [...document.querySelectorAll('pre')].find(n=>n.textContent.includes(name) && /[0-9a-f]{64}/.test(n.textContent))
-      if (!link || !command) continue
+      if (!links.length || !command) continue
       latest[key]=version
       command.textContent=command.textContent.replace(/[0-9a-f]{64}/,asset.digest.slice(7))
-      link.href=url
+      links.forEach(n=>{n.href=url})
       labels.forEach(n=>{n.textContent=version})
     }
     if (!platforms.length || history.childElementCount>=5) continue
