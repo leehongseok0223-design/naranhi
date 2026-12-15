@@ -401,15 +401,21 @@
             <p>Apple 메뉴에서 ‘이 Mac에 관하여’를 열고 칩 종류와 macOS 버전을 확인하세요. Apple Silicon Mac에서 macOS 13 이상이 필요합니다.</p>
           </li>
           <li>
-            <h3>나란히 설치</h3>
+            <h3>터미널 한 줄로 설치 (추천)</h3>
+            <p>Spotlight(⌘ + Space)에서 ‘터미널’을 열고 아래 한 줄을 붙여 넣은 뒤 Return을 누르세요. 최신 Mac 앱을 내려받아 릴리스의 SHA-256과 대조하고, 일치할 때만 응용 프로그램 폴더에 설치해 엽니다. 이렇게 설치하면 보안 경고 창 없이 바로 열립니다. 새 버전이 나왔을 때 같은 줄을 다시 실행하면 업데이트되고 보관함은 그대로 유지됩니다.</p>
+            <button class="copycode">코드 복사</button><pre>curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh</pre>
+            <p>설치 스크립트 내용은 <a href="install.sh">install.sh</a>에서 먼저 확인할 수 있습니다. 터미널을 쓰지 않으려면 아래처럼 ZIP으로 설치하세요.</p>
+          </li>
+          <li>
+            <h3>ZIP으로 설치</h3>
             <p>Naranhi-Unified-Mac.zip을 이중 클릭해 압축을 풀고 naranhi.app을 응용 프로그램 폴더로 옮기세요.</p><p>이전 버전의 앱 이름은 NaranhiUnified.app입니다.</p>
             <details open><summary>다운로드 파일 확인</summary>
             <p>터미널에서 아래 명령으로 ZIP의 SHA-256을 확인하세요. FAILED가 표시되면 실행하지 말고 파일을 다시 내려받으세요.</p>
             <button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '2425f0c25b2fc5ba93b92eb16c11570e82c40c353d4fdc39d20be2f006d9397d  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></details>
           </li>
           <li>
-            <h3>처음 한 번 열기 허용</h3>
-            <p>Apple 개발자 서명이 없는 무료 앱이라서, 처음 한 번만 직접 허용합니다. 응용 프로그램 폴더에서 naranhi를 열고 경고 창이 뜨면 ‘완료’를 누르세요. 시스템 설정 → 개인정보 보호 및 보안을 열고 아래쪽 “naranhi이(가) 차단되었습니다” 옆의 ‘그래도 열기’를 누른 뒤 Mac 암호를 입력하세요. 다시 뜨는 창에서 ‘열기’를 누르면 다음부터는 바로 열립니다. (<a href="https://support.apple.com/ko-kr/102445">Apple 안내</a>)</p>
+            <h3>ZIP으로 설치했다면 처음 한 번 열기 허용</h3>
+            <p>Apple 개발자 서명이 없는 무료 앱이라서, ZIP으로 설치하면 처음 한 번만 직접 허용합니다. 응용 프로그램 폴더에서 naranhi를 열고 경고 창이 뜨면 ‘완료’를 누르세요. 시스템 설정 → 개인정보 보호 및 보안을 열고 아래쪽 “naranhi이(가) 차단되었습니다” 옆의 ‘그래도 열기’를 누른 뒤 Mac 암호를 입력하세요. 다시 뜨는 창에서 ‘열기’를 누르면 다음부터는 바로 열립니다. (<a href="https://support.apple.com/ko-kr/102445">Apple 안내</a>)</p>
             <details><summary>“손상되었기 때문에 열 수 없습니다”가 뜰 때</summary>
             <p>휴지통으로 옮기지 말고 터미널에서 아래 한 줄을 실행한 뒤 다시 여세요. 위의 SHA-256 확인을 통과한 파일에만 사용하세요.</p>
             <button class="copycode">코드 복사</button><pre>xattr -dr com.apple.quarantine /Applications/naranhi.app</pre></details>

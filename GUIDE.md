@@ -26,7 +26,13 @@
 </details>
 
 - **[Windows 설치](https://leehongseok0223-design.github.io/naranhi/#install)** · 설치 EXE를 실행하고 설치 폴더를 선택하세요. Microsoft Edge WebView2 런타임이 필요합니다. 이 버전에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
-- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple 메뉴의 **이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요. ZIP을 풀고 naranhi.app을 응용 프로그램 폴더로 옮기세요. 이전 버전의 앱 이름은 NaranhiUnified.app입니다. Apple 개발자 서명이 없는 무료 앱이라서, 처음 한 번만 직접 허용합니다. 앱을 열고 경고 창에서 **완료**를 누른 뒤 **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르고 Mac 암호를 입력하세요. 다시 뜨는 창에서 **열기**를 누르면 다음부터는 바로 열립니다. ([Apple 안내](https://support.apple.com/ko-kr/102445))
+- **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple Silicon Mac(macOS 13 이상)에서 **터미널**을 열고 아래 한 줄을 붙여 넣으세요. 최신 앱을 내려받아 릴리스의 SHA-256과 대조하고, 일치할 때만 응용 프로그램 폴더에 설치해 엽니다. 이렇게 설치하면 보안 경고 창 없이 열립니다. 같은 줄을 다시 실행하면 업데이트되고 보관함은 유지됩니다. 스크립트 내용은 [install.sh](install.sh)에서 볼 수 있습니다.
+
+  ```sh
+  curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh
+  ```
+
+  터미널 대신 ZIP으로 설치할 때는 Apple 메뉴의 **이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요. ZIP을 풀고 naranhi.app을 응용 프로그램 폴더로 옮기세요. 이전 버전의 앱 이름은 NaranhiUnified.app입니다. Apple 개발자 서명이 없는 무료 앱이라서, 처음 한 번만 직접 허용합니다. 앱을 열고 경고 창에서 **완료**를 누른 뒤 **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르고 Mac 암호를 입력하세요. 다시 뜨는 창에서 **열기**를 누르면 다음부터는 바로 열립니다. ([Apple 안내](https://support.apple.com/ko-kr/102445))
 
   “손상되었기 때문에 열 수 없습니다”가 뜨면 휴지통으로 옮기지 말고, SHA-256 확인을 통과한 파일인지 본 뒤 터미널에서 아래 한 줄을 실행하고 다시 여세요.
 
