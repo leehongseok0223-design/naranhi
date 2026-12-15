@@ -25,8 +25,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://api.github.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <title>나란히 · 원문과 번역을 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=6">
-  <script defer src="gallery.js"></script>
+  <link rel="stylesheet" href="site.css?v=7">
+  <script defer src="gallery.js?v=2"></script>
   <script defer src="copy.js?v=201b"></script>
   <script defer src="downloads.js?v=1"></script>
   <script defer src="releases.js?v=2"></script>
@@ -82,26 +82,28 @@
         <div class="actions">
           <a class="btn" href="#mac" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-term"/></svg>Mac에 설치하기</a>
           <a class="btn" href="#windows" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Windows 설치 안내</span></a>
-          <a class="btn" href="#example">실제 앱 화면 보기 ↓</a>
+          <a class="btn" href="#example">기능 미리보기 ↓</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
         <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.39</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.39</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
       </div>
 
-      <figure class="hero-shot" id="example" aria-label="나란히 앱 화면" tabindex="0">
+      <figure class="hero-shot" id="example" aria-label="가상 논문으로 보는 나란히 기능" tabindex="0">
         <div class="shot-controls" hidden>
-          <button type="button" aria-label="이전 화면">←</button>
-          <span aria-live="polite">1 / 5</span>
-          <button type="button" aria-label="다음 화면">→</button>
+          <button data-prev aria-label="이전 기능">←</button>
+          <div>
+            <button data-scene>나란히 번역</button>
+            <button data-scene>OCR</button>
+            <button data-scene>그림</button>
+            <button data-scene>메모</button>
+            <button data-scene>논문 채팅</button>
+          </div>
+          <button data-next aria-label="다음 기능">→</button>
+          <button data-play aria-label="자동 재생">▶</button>
         </div>
-        <div class="shots">
-          <a href="media/reader-1.png" target="_blank" rel="noopener" aria-label="1번 화면 확대"><img width="2868" height="1646" src="media/reader-1.png" alt="원문과 번역으로 대조하는 논문 제목과 초록"></a>
-          <a href="media/reader-2.png" target="_blank" rel="noopener" aria-label="2번 화면 확대"><img width="2859" height="1323" src="media/reader-2.png" alt="두 단 본문과 참여자 특성 표"></a>
-          <a href="media/reader-3.png" target="_blank" rel="noopener" aria-label="3번 화면 확대"><img width="2750" height="1312" src="media/reader-3.png" alt="원문과 큰 글씨로 읽는 한국어 번역"></a>
-          <a href="media/reader-4.png" target="_blank" rel="noopener" aria-label="4번 화면 확대"><img width="2858" height="1283" src="media/reader-4.png" alt="실험 일정 그림과 두 단 번역"></a>
-          <a href="media/reader-5.png" target="_blank" rel="noopener" aria-label="5번 화면 확대"><img width="2880" height="1399" src="media/reader-5.png" alt="실험 일정과 텍스트 보기의 그림 설명"></a>
-        </div>
-        <figcaption>화면을 누르면 원본 크기로 열립니다. · <a href="https://doi.org/10.1371/journal.pone.0035653">Drummond 외, PLOS ONE (2012)</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ko">CC0</a></figcaption>
+        <div class="demo-bar"><b>나란히</b> 읽기 시간과 회상 능력 <span>가상 논문 데모</span></div>
+        <div class="shots"><noscript>아래 소개 영상에서 주요 기능을 확인하세요.</noscript></div>
+        <figcaption>가상 논문으로 기능을 살펴보세요.</figcaption>
       </figure>
     </section>
 

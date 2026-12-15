@@ -51,14 +51,48 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
 .btn.primary:hover { background:var(--sun-deep); border-color:var(--sun-deep) }
 .req { margin-top:16px; font-size:14px; color:#b9d6ce }
 .req a { color:#fff; text-underline-offset:3px }
-.hero-shot { margin:44px auto 0; position:relative; z-index:1; width:min(96%,1500px); text-align:center; padding-bottom:28px }
- .shot-controls:not([hidden]) { display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:14px; font-variant-numeric:tabular-nums }
-.shot-controls button { color:white; border:1px solid #ffffff66; font-size:22px; border-radius:50%; width:44px; height:44px; background:#ffffff0e; cursor:pointer }
-.shot-controls button:hover { background:var(--pine) }
-.shots { background:#e8eeec; border-radius:12px; overflow:hidden; box-shadow:0 12px 36px #00211d44; touch-action:pan-y pinch-zoom }
-.shots a:not([hidden]) { display:grid; place-items:center; cursor:zoom-in; aspect-ratio:2868/1646 }
-.shots img { width:100%; height:auto }
-.hero-shot figcaption { margin-top:16px; color:#cce4df; font-size:14px }
+.hero-shot { width:min(94%,1100px); margin:48px auto 0; position:relative; z-index:1; padding-bottom:28px }
+.shot-controls:not([hidden]),.shot-controls div { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap }
+.shot-controls { margin-bottom:18px }
+.shot-controls button { background:transparent; color:white; font:inherit; font-weight:600; cursor:pointer; border:1px solid #ffffff40; padding:9px 15px; border-radius:40px; min-width:46px }
+.shot-controls button:hover { background:#ffffff20 }
+.shot-controls [aria-pressed=true] { background:var(--sun); color:var(--pine-night) }
+.demo-bar { display:flex; gap:16px; align-items:center; padding:16px 4%; border-radius:16px 16px 0 0; background:#f2f7f5; color:var(--ink); font-size:14px }
+.demo-bar b { color:var(--pine); font-size:18px }
+.demo-bar span { margin-left:auto; color:var(--pine); font-weight:700 }
+.shots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; background:var(--line); padding-top:1px; color:var(--ink); touch-action:pan-y pinch-zoom; text-align:left; border-radius:0 0 16px 16px; overflow:hidden; box-shadow:0 12px 36px #00211d44 }
+.shots article { background:white; padding:8%; font-size:clamp(16px,1.6vw,19px); min-height:22em; line-height:1.7; overflow-wrap:anywhere; word-break:normal }
+.shots small,.shots strong { color:var(--pine); font-weight:700; font-size:.8em; letter-spacing:.03em }
+.shots h3 { font-size:1.55em; line-height:1.25; margin:18px 0; letter-spacing:-.035em }
+.shots h4,.shots p { margin:10px 0 }
+.shots aside { background:#e5f4ef; padding:14px; border-radius:12px; margin:16px 0 }
+.shots mark { color:inherit; background:linear-gradient(#ffeb97,#ffeb97) left center / 100% 100% no-repeat }
+.shots .scan { position:relative; font-family:Georgia,serif; color:#46423f; transform:rotate(-1deg) }
+.bars { margin:24px 0; font-size:.85em; font-weight:600 }
+.bars div { display:grid; grid-template-columns:5em 1fr; align-items:center; margin-bottom:12px }
+.bars b { color:white; background:var(--pine); padding:10px; border-radius:0 5px 5px 0; text-align:right }
+.bars div:first-child b { background:#587386 }
+.hero-shot figcaption { margin-top:18px; color:white; text-align:center; font-size:17px; min-height:3.3em }
+@media (prefers-reduced-motion:no-preference) {
+  .shots article:last-child > * { animation:reveal .65s .45s backwards }
+  .shots article:last-child p { animation-delay:1s }
+  .shots mark { animation:highlight 1s .6s backwards }
+  .bars b { animation:grow .8s .6s backwards; transform-origin:left }
+  .scan::after { content:""; position:absolute; inset:0 0 auto; height:3px; background:#36b79c; box-shadow:0 0 15px #36b79c; animation:scan 1.3s forwards }
+}
+@keyframes reveal { from { opacity:0; transform:translateY(9px) } }
+@keyframes highlight { from { background-size:0% 100% } }
+@keyframes grow { from { transform:scaleX(0) } }
+@keyframes scan { to { top:100%; opacity:0 } }
+@media(max-width:720px) {
+  .shots { grid-template-columns:1fr }
+  .shots article { font-size:15px; min-height:18em; padding:20px }
+  .shots h3 { margin:8px 0; font-size:1.35em }
+  .shot-controls div { order:-1; width:100%; gap:3px }
+  .shot-controls button { padding:10px 8px; font-size:13px; min-width:40px }
+  .demo-bar { font-size:12px; gap:6px }
+  .hero-shot figcaption { font-size:15px }
+}
 /* ── 공통 섹션 ───────────────────────── */
 .section { padding:clamp(72px,9vw,120px) 0 }
 .section.tint { background:var(--soft) }
