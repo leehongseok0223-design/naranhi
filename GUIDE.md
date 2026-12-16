@@ -4,21 +4,21 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.42) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.42)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.42 · Mac 2.0.42 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.43 · Mac 2.0.43 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '2a9f5dc525ab6d6998d5a913721c73d2fe6ca8a3eaea72b1759abf5ce7f36dba'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'c44111f56dcc2b87b652481df9d38eb27f8965b90b2ddbc3fab16ca5cff529fe'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' '7a259cb178aca7490fecf9b746e5050bd057e2c43c618a9b8a27e16bf6313369  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' '107ed4e19e88ee8e928dcc8b277110752a1e7cd05206a8a99b44ade0ecf74acc  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -80,6 +80,12 @@
 같은 PDF의 원문과 언어·용어집 설정이 일치하면 ChatGPT와 Claude를 바꿔도 완료된 번역을 재사용합니다. 두 서비스에 모두 번역이 있으면 선택한 서비스의 결과를 먼저 보여 줍니다.
 
 ### 표와 그림을 보면서 본문 읽기
+
+**Windows와 Mac 2.0.43에서 원문과 대조하기**
+
+1. 논문을 다시 열고 **나란히 → 원본 양식**에서 제목의 중심과 인용문 들여쓰기, 각주 앞 간격을 확인하세요. 번역 길이가 바뀌면 같은 단 안에서 다음 문단과 소제목의 위치를 조정합니다. 그림만 있는 쪽은 **원본 도판**으로 표시합니다.
+2. 원본 표의 가로선과 행 이름, 숫자, 부호와 %를 함께 보세요. 번역 쪽을 **텍스트**로 바꾸면 인식한 표와 뒤 본문을 나누어 읽을 수 있습니다. **원문 확인 필요**가 보이면 원본 양식에서 행과 열을 다시 대조하세요. OCR에서 빠진 기호는 눈으로 확인해야 합니다.
+3. 기존에 내보낸 파일에는 새 배치가 자동으로 반영되지 않습니다. **번역 저장**에서 다시 내보내세요. Markdown은 표 앞뒤의 구분선과 열 제목 아래의 구분 행을 사용합니다. 뷰어에 따라 선 모양과 위치가 달라지므로 APA 형식의 가로선을 확인하려면 **텍스트 보기 PDF**를 선택하세요.
 
 **스캔한 두 열 표**
 
@@ -196,7 +202,7 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 **설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.42 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.42/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.43 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
@@ -274,8 +280,8 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 | 필요한 작업 | 내려받을 파일 | 채팅에서 부를 이름 |
 | --- | --- | --- |
-| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.42/paper-reflow.md) | `/paper-reflow` |
-| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.42/paper-layout.md) | `/paper-layout` |
+| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/paper-reflow.md) | `/paper-reflow` |
+| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/paper-layout.md) | `/paper-layout` |
 
 1. **설정 → 스킬 → 추가**에서 내려받은 파일을 열고 지침을 확인합니다.
 2. 새 스킬은 **저장**을 누르면 ‘부를 때만’으로 시작합니다. 같은 이름의 내 스킬이 있으면 **기존 지침 확인**을 펼쳐 비교하세요. **기존 지침 교체**를 누르면 제목과 지침이 바뀌고 적용 방식과 자동 적용 단어는 유지됩니다. 취소하면 원래 설정이 남습니다.
