@@ -34,8 +34,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
 /* ── 첫 화면 ───────────────────────── */
 .hero { position:relative; overflow:hidden; background:var(--pine-night); color:#fff; padding:68px 0 0 }
 .hero::before,.hero::after { content:""; position:absolute; border-radius:46px; pointer-events:none }
-.hero::before { width:330px; height:430px; right:-40px; top:40px; background:#1c7a6a; transform:rotate(-9deg) }
-.hero::after { width:300px; height:400px; right:150px; top:110px; background:transparent; border:26px solid var(--sun); transform:rotate(7deg); opacity:.95 }
+.hero::before { width:min(25vw,330px); height:min(34vw,430px); right:-40px; top:40px; background:#1c7a6a; transform:rotate(-9deg) }
+.hero::after { width:min(20vw,300px); height:min(26vw,400px); right:min(7vw,150px); top:80px; border:min(1.7vw,26px) solid var(--sun); transform:rotate(7deg); opacity:.95 }
 .hero .wrap { position:relative; z-index:1 }
 .badge { display:inline-flex; align-items:center; gap:10px; padding:7px 14px 7px 7px; border:1px solid #ffffff38; border-radius:999px; font-size:14.5px; font-weight:600; text-decoration:none; background:#ffffff0d }
 .badge b { background:var(--sun); color:var(--ink); border-radius:999px; padding:3px 10px; font-size:13.5px }
@@ -49,8 +49,32 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
 .btn:hover { background:#ffffff14 }
 .btn.primary { background:var(--sun); border-color:var(--sun); color:var(--ink) }
 .btn.primary:hover { background:var(--sun-deep); border-color:var(--sun-deep) }
-.req { margin-top:16px; font-size:14px; color:#b9d6ce }
-.req a { color:#fff; text-underline-offset:3px }
+.req,.release-stats { display:flex; align-items:baseline; flex-wrap:wrap; font-size:14px; font-weight:600; color:#bddbd2 }
+.req { margin-top:16px; column-gap:8px }
+.req > :not(:first-child)::before { content:"·"; display:inline-block; margin-right:8px; color:var(--mint) }
+.req [data-version="mac"] { margin-inline:4px }
+.req a,.release-stats a:hover { text-underline-offset:3px; text-decoration:underline }
+.req a:hover,.req > a,.release-stats a:hover { color:#fff }
+.release-stats { list-style:none; margin-top:24px; line-height:1.5; column-gap:16px; row-gap:12px }
+.release-stats li,.release-stats a { display:flex; align-items:baseline; gap:8px }
+.release-stats a { text-decoration:none }
+.release-stats li + li::before { content:""; align-self:center; width:3px; height:3px; border-radius:50%; margin-right:8px; background:var(--mint) }
+.release-stats strong { color:white; font-size:21px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em }
+.stats-date { position:absolute; margin-top:6px; color:#bddbd2; font-size:12px }
+.hero .wrap a:focus-visible { outline-color:var(--sun) }
+@media (max-width:760px) {
+  .release-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:420px }
+  .release-stats li + li::before { display:none }
+}
+@media (max-width:620px) {
+  .req > :nth-child(2)::before { display:none }
+  .req > :first-child { width:100% }
+  .release-stats li,.release-stats a { flex-direction:column; gap:0 }
+}
+@media (max-width:360px) {
+  .req > :first-child { width:auto }
+  .req > :nth-child(2) { width:100%; order:1 }
+}
 .hero-shot { width:min(94%,1100px); margin:48px auto 0; position:relative; z-index:1; padding-bottom:28px }
 .shot-controls:not([hidden]),.shot-controls div { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap }
 .shot-controls { margin-bottom:18px }
@@ -260,13 +284,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
   .split,.guide-grid { grid-template-columns:1fr }
   .mock { position:static }
   .hero::before { width:220px; height:290px; right:-90px; top:30px }
-  .hero::after { width:200px; height:270px; right:-10px; top:120px; border-width:18px }
+  .hero::after { width:200px; height:270px; right:-10px; top:80px; border-width:18px }
   .release { grid-template-columns:1fr; gap:14px }
   .release .meta { position:static }
 }
+@media (max-width:920px) {
+  .hero::before,.hero::after { opacity:.16 }
+}
 @media (max-width:620px) {
   .hero { padding-top:44px }
-  .hero::before,.hero::after { opacity:.35 }
   .actions { flex-direction:column; align-items:stretch }
   .btn { justify-content:center }
 }

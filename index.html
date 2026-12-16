@@ -25,11 +25,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://api.github.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <title>나란히 · 원문과 번역을 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=7">
+  <link rel="stylesheet" href="site.css?v=8">
   <script defer src="gallery.js?v=2"></script>
   <script defer src="copy.js?v=201b"></script>
-  <script defer src="downloads.js?v=1"></script>
-  <script defer src="releases.js?v=2"></script>
+  <script defer src="downloads.js?v=2"></script>
+  <script defer src="releases.js?v=3"></script>
 </head>
 <body id="top">
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -85,7 +85,18 @@
           <a class="btn" href="#example">기능 미리보기 ↓</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
-        <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.42</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.42</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
+        <p class="req" id="requirements">
+          <span><span data-version="windows">2.0.42</span> · <a href="#windows">Windows 10·11(64비트)</a></span>
+          <span><a href="#mac">Mac<span data-version="mac" hidden>2.0.42</span>(Apple Silicon, macOS 13 이상)</a></span>
+          <a href="install.html">설치 안내</a>
+        </p>
+        <ul class="release-stats" aria-label="GitHub 공개 버전의 파일 다운로드 수와 별 개수">
+          <li><a href="https://github.com/leehongseok0223-design/naranhi/releases" title="GitHub에 공개된 Windows와 Mac용 파일의 다운로드 합계입니다. Microsoft Store 설치는 제외합니다."><strong data-stat="total">261</strong> 누적 내려받기</a></li>
+          <li><strong data-stat="windows">175</strong> Windows 다운로드</li>
+          <li><strong data-stat="mac">86</strong> Mac 다운로드</li>
+          <li><a href="https://github.com/leehongseok0223-design/naranhi/stargazers"><strong data-stat="stars">0</strong> GitHub 별</a></li>
+        </ul>
+        <p class="stats-date">GitHub 공개 자료 · <time datetime="2026-12-16">2026. 12. 16.</time> 기준</p>
       </div>
 
       <figure class="hero-shot" id="example" aria-label="가상 논문으로 보는 나란히 기능" tabindex="0">

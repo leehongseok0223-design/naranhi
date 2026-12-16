@@ -18,7 +18,6 @@
     winLink.classList.add('primary', 'action')
     winLink.querySelector('span').textContent = 'Windows용 내려받기'
     macLink.before(winLink)
-    requirements.prepend(requirements.querySelector('[data-version="windows"]').parentElement)
   } else if (mac) {
     macLink.classList.add('primary')
     const badge = document.querySelector('.badge [data-version]')
@@ -54,7 +53,7 @@
   }
   // Reveal the destination before following an in-page anchor, including
   // links from the installation guide and back/forward navigation.
-  for (const link of [macLink, winLink]) {
+  for (const link of [macLink, winLink, ...requirements.querySelectorAll('a[href^="#"]')]) {
     if (link.hash) link.addEventListener('click', () => select(link.hash.slice(1)))
   }
   group.hidden = false
