@@ -4,21 +4,21 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.39) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.39)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.40) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.40)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.39 · Mac 2.0.39 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.40 · Mac 2.0.40 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '104a48cdf6a0eaf660483d9e16884ca52a603fe62e5bc177d4cd7bb01e46c5cd'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '4ac00e2814d490a82b9a410b2619ad304ffd9ccbe479394e849519bc9696a1c1'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' 'e12ebdb3a86b9d5567bc1ee6ef5e95b6593bed16ccd3f461502e9ae3d9e3b50f  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' '4fdbad99ea5728b5ad8c765cc6341afd1f8b818686d3d3b21461b7b1ff0c7158  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -40,6 +40,18 @@
   xattr -dr com.apple.quarantine /Applications/naranhi.app
   ```
 
+## 구독 연결하기
+
+나란히를 처음 열면 **구독 중인 AI를 연결하세요** 창이 나타납니다. 예제부터 읽으려면 **나중에 연결**을 누르세요. 다음 실행 때는 이 창이 자동으로 열리지 않습니다. 기존 사용자도 **설정 → 구독 및 번역 → 연결 안내**에서 같은 안내를 볼 수 있습니다.
+
+![서비스를 선택하고 공식 도구 설치, 로그인, 구독 확인 순서를 볼 수 있는 첫 실행 창](media/subscription-guide.png)
+
+1. **ChatGPT** 또는 **Claude**를 고르세요. 공식 도구가 없으면 **Codex 설치** 또는 **Claude Code 설치**를 누르고 새로 열린 터미널의 안내를 따르세요. 이미 설치했다면 이 단계는 건너뜁니다.
+2. 로그인이 필요하면 **ChatGPT 로그인** 또는 **Claude 로그인**을 누르세요. 브라우저에서 구독 중인 계정으로 로그인하세요.
+3. 나란히로 돌아오면 구독을 자동으로 확인합니다. 상태가 바뀌지 않으면 **다시 확인**을 누르세요. 구독을 확인한 뒤 **ChatGPT로 시작하기** 또는 **Claude로 시작하기**를 누르세요. 설정에서 안내를 열었다면 **이 계정 선택 → 설정 저장**을 누르세요.
+
+구독 확인에는 논문 내용이 포함되지 않습니다. 개인정보 보호 모드에서는 구독 연결을 중지합니다. [연결 문제 해결](https://leehongseok0223-design.github.io/naranhi/install.html#connect)
+
 ## 예제로 시작하기
 
 보관함에서 **Reading Time and Recall**을 선택하세요. **이어 읽기**는 최근 논문을 마지막 쪽에서 엽니다. 보관함 상단의 **톱니바퀴 → 보관함 및 백업 → 시작 화면**에서 **마지막으로 읽은 논문**을 선택하면 다음 실행 때 적용됩니다.
@@ -58,7 +70,7 @@
 
 > **PDF를 열기 전에 전송 범위를 확인하세요.** 구독을 연결한 상태에서 PDF를 열면 추출된 글자가 선택한 AI에 자동으로 전송될 수 있습니다. 구독 사용량이 차감될 수 있습니다. 외부 전송이 허용된 자료에만 사용하세요. 기밀 자료를 읽을 때는 먼저 **설정 → 개인정보 및 업데이트 → 개인정보 보호 모드**를 켜세요.
 
-1. **구독을 연결합니다.** 상단 톱니바퀴에서 **설정 → 구독 및 번역**을 여세요. ChatGPT([Codex CLI](https://developers.openai.com/codex/auth/)) 또는 Claude([Claude Code](https://code.claude.com/docs/en/cli-reference))를 고른 뒤 필요하면 **설치 → 로그인 → 다시 확인**을 누르세요. 공식 도구의 로그인과 이용 권한을 따로 확인합니다. 무료 계정이거나 구독 확인이 안 되면 자동 번역을 시작하지 않습니다. 확인이 안 되면 인터넷 연결과 공식 도구 버전을 확인하세요.
+1. **구독을 확인합니다.** 아직 연결하지 않았다면 [구독 연결하기](#구독-연결하기)를 따라 하세요. ChatGPT([Codex CLI](https://developers.openai.com/codex/auth/)) 또는 Claude([Claude Code](https://code.claude.com/docs/en/cli-reference))의 로그인과 구독 이용 권한을 따로 확인합니다. 무료 계정이거나 구독 확인이 안 되면 자동 번역을 시작하지 않습니다.
 2. **원문 언어와 번역 언어를 선택합니다.** 원하는 번역이 있다면 **내 용어집 → 편집**에서 `learning analytics = 학습 분석`처럼 한 줄에 `원어 = 번역어` 한 쌍씩 입력하세요.
 3. **PDF 열기**로 논문을 고르세요. 다른 논문을 여는 동안에는 이전 문서 위에 진행 안내가 나타납니다. 제목과 본문이 바뀌면 새 논문을 읽을 수 있습니다. 하단에서 진행 상황을 확인하고 필요하면 **전체 번역** 또는 **이어서 번역**을 누르세요.
 4. **결과를 확인합니다.** **검수 → 숫자·분량 비교**에서 차이가 있는 쪽을 찾아 표, 수식, 단위와 인용을 원문과 대조하세요. **번역 저장**에서 완료된 쪽을 **원본 양식 PDF** 또는 텍스트로 내보낼 수 있습니다. 한 쪽만 필요하면 **현재 쪽만**을 선택하세요.
@@ -174,7 +186,7 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 **설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.39 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.40 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.40/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
@@ -250,8 +262,8 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 | 필요한 작업 | 내려받을 파일 | 채팅에서 부를 이름 |
 | --- | --- | --- |
-| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/paper-reflow.md) | `/paper-reflow` |
-| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.39/paper-layout.md) | `/paper-layout` |
+| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.40/paper-reflow.md) | `/paper-reflow` |
+| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.40/paper-layout.md) | `/paper-layout` |
 
 1. **설정 → 스킬 → 추가**에서 내려받은 파일을 열고 지침을 확인합니다.
 2. 새 스킬은 **저장**을 누르면 ‘부를 때만’으로 시작합니다. 같은 이름의 내 스킬이 있으면 **기존 지침 확인**을 펼쳐 비교하세요. **기존 지침 교체**를 누르면 제목과 지침이 바뀌고 적용 방식과 자동 적용 단어는 유지됩니다. 취소하면 원래 설정이 남습니다.
