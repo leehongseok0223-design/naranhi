@@ -76,7 +76,7 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <div class="wrap">
-        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.40</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
+        <a class="badge" href="updates.html"><b><span data-version="windows">2.0.41</span></b>새 버전에서 달라진 것 <span aria-hidden="true">→</span></a>
         <h1 id="headline">원문과 번역을,<br><em>나란히</em> 읽습니다.</h1>
         <p class="lead">PDF 논문을 열면 원문 옆에 번역이 펼쳐집니다. 이미 구독 중인 ChatGPT나 Claude로 번역하고, 스캔 논문은 기기에서 글자를 읽습니다. 근거 문장과 그림은 메모와 함께 논문별로 모입니다.</p>
         <div class="actions">
@@ -85,7 +85,7 @@
           <a class="btn" href="#example">기능 미리보기 ↓</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
-        <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.40</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.40</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
+        <p class="req" id="requirements"><span>Mac <span data-version="mac">2.0.41</span> · Apple Silicon, macOS 13 이상 · </span><span>Windows <span data-version="windows">2.0.41</span> · 10·11(64비트) · </span><a href="install.html">설치가 막혔을 때</a></p>
       </div>
 
       <figure class="hero-shot" id="example" aria-label="가상 논문으로 보는 나란히 기능" tabindex="0">
@@ -233,14 +233,14 @@
             <div class="os" data-os="mac" id="mac">
               <b>Mac (Apple Silicon · macOS 13 이상)</b>
               <p>이미 설치했다면 응용 프로그램에서 나란히를 열고 <strong>설정 → 업데이트 확인</strong>을 누르세요. 2.0.34에서는 <strong>개인정보 및 업데이트 → 지금 확인</strong>을 선택하세요.</p>
-              <p>처음 설치할 때는 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.40/Naranhi-Unified-Mac.zip">Mac용 ZIP 받기</a>를 눌러 압축을 풀고 <strong>naranhi</strong>를 응용 프로그램 폴더로 옮기세요.</p>
+              <p>처음 설치할 때는 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.41/Naranhi-Unified-Mac.zip">Mac용 ZIP 받기</a>를 눌러 압축을 풀고 <strong>naranhi</strong>를 응용 프로그램 폴더로 옮기세요.</p>
               <p>터미널에 아래 한 줄을 붙여 넣으면 SHA-256 확인과 설치를 자동으로 진행합니다. <a href="install.sh">스크립트 내용 보기</a></p>
               <div class="code"><button class="copycode">코드 복사</button><pre>curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh</pre></div>
             </div>
             <div class="os" data-os="windows" id="windows">
               <b>Windows 10·11 (64비트)</b>
               <p id="windows-on-mac" hidden>이 파일은 Windows PC에서만 실행됩니다. 이 Mac에 설치하려면 위에서 Mac을 선택하세요.</p>
-              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.40/Naranhi-Unified-Windows-x64.exe">Windows용 설치 파일(.exe)</a>을 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
+              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.41/Naranhi-Unified-Windows-x64.exe">Windows용 설치 파일(.exe)</a>을 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
             </div>
           </div>
           <div class="step">
@@ -266,8 +266,8 @@
         <details class="verify">
           <summary>내려받은 파일이 배포본과 같은지 확인하기 (SHA-256)</summary>
           <div class="verify-grid">
-            <div class="vbox" data-os="windows"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '4ac00e2814d490a82b9a410b2619ad304ffd9ccbe479394e849519bc9696a1c1'</pre></div></div>
-            <div class="vbox" data-os="mac"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '4fdbad99ea5728b5ad8c765cc6341afd1f8b818686d3d3b21461b7b1ff0c7158  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
+            <div class="vbox" data-os="windows"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '474cb20fa2d3b5c23a69d348888ebe12b973f0617cd9e2e85915c3019de086c1'</pre></div></div>
+            <div class="vbox" data-os="mac"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '3b5b81ec5141cdfd995a9ab63debbed60653caa3800521a4f5ceae7357f9b312  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
           </div>
         </details>
       </div>
@@ -282,7 +282,8 @@
           <a class="more" href="updates.html">업데이트 소식 전체 보기 →</a>
         </div>
         <div id="release-history">
-          <details open><summary>Windows · Mac 2.0.40 · 첫 실행 AI 구독 연결 안내</summary><p>처음 열 때 ChatGPT 또는 Claude를 선택하면 공식 도구 설치, 로그인, 구독 확인을 차례로 안내합니다. 기존 사용자는 설정 → 구독 및 번역 → 연결 안내에서 열 수 있습니다.</p></details>
+          <details open><summary>Windows · Mac 2.0.41 · 세로선 없는 표의 행과 열 복원</summary><p>여러 줄에 걸친 응답은 같은 칸에 모으고, 통계표의 빈칸과 여러 열을 묶는 제목을 유지합니다. 기존 논문을 다시 열고 번역 쪽에서 텍스트를 누르면 다시 번역하지 않고도 바뀐 표를 볼 수 있습니다.</p></details>
+          <details><summary>Windows · Mac 2.0.40 · 첫 실행 AI 구독 연결 안내</summary><p>처음 열 때 ChatGPT 또는 Claude를 선택하면 공식 도구 설치, 로그인, 구독 확인을 차례로 안내합니다. 기존 사용자는 설정 → 구독 및 번역 → 연결 안내에서 열 수 있습니다.</p></details>
           <details><summary>Windows · Mac 2.0.39 · 현재 쪽과 문서 전체를 골라 다시 번역하기</summary><p>번역 창에서 회전 옆 새로고침을 누르고 ‘전체 다시 번역’을 선택하세요. 이미 번역한 쪽까지 현재 설정으로 다시 요청합니다. 모든 응답을 확인한 뒤 한 번에 교체하며, 중단하거나 실패하면 기존 번역을 유지합니다.</p></details>
           <details><summary>Windows · Mac 2.0.38 · 스캔 논문의 문단과 줄바꿈 개선</summary><p>두 단 논문에서 초록과 본문을 구분하고, 원문에서 줄마다 끊긴 문장을 문단으로 잇습니다. 양쪽 단은 본문 글자 크기와 자간을 통일하고 긴 문장은 다음 줄로 넘깁니다. 기존 번역을 열어도 바로 적용됩니다. 설정에서 같은 이름의 스킬을 가져오면 기존 내용을 비교하고 지침만 교체할 수 있습니다.</p></details>
           <details><summary>Windows · Mac 2.0.37 · 원고의 제목과 서지 분리, 번역문 줄바꿈 개선</summary><p>줄 간격이 넓은 한 단짜리 원고에서 번역문을 문단 단위로 배치합니다. 긴 문장은 다음 줄로 넘기고 본문 글자 크기와 자간을 페이지 안에서 통일합니다. 첫 쪽의 제목과 저자·출판 정보도 구분해 표시합니다. 번역 창에서 회전 옆 새로고침 버튼을 누르면 현재 쪽만 다시 번역할 수 있습니다.</p></details>
