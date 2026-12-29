@@ -40,7 +40,8 @@
       <div class="wrap">
         <p class="eyebrow">설치 도움말</p>
         <h1>설치가 막혔을 때</h1>
-        <p>Windows에서는 <a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR"><b>Microsoft Store에서 나란히 설치</b></a>를 선택하세요. GitHub의 EXE 파일은 따로 받지 않아도 됩니다.</p>
+        <p><a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR"><b>Microsoft Store에서 나란히 설치</b></a>를 선택했다면 업데이트도 스토어에서 받으세요. 스토어판 2.0.44는 아직 인증 전입니다.</p>
+        <p>GitHub 2.0.44 · <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Windows-x64.exe">Windows x64 EXE</a> · <a href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Mac.zip">Apple Silicon Mac ZIP</a> · <a href="#verify">파일 확인</a></p>
         <p>설치나 실행이 막혔다면 지금 보이는 화면을 고르세요.</p>
         <nav class="pick" aria-label="지금 보이는 화면 고르기">
           <a href="#mac-safari"><small>Mac · Safari</small><span>“Safari는 파일을 열 수 없습니다”가 떠요</span></a>
@@ -52,6 +53,7 @@
           <a href="#pc-protect"><small>GitHub EXE · Windows</small><span>“Windows의 PC 보호”가 떠요</span></a>
           <a href="#smart-app-control"><small>GitHub EXE · Windows</small><span>“스마트 앱 컨트롤”이 차단했어요</span></a>
           <a href="#webview2"><small>Windows</small><span>설치했는데 창이 비어 있거나 열리지 않아요</span></a>
+          <a href="#audio"><small>공통</small><span>낭독 도구를 설치하려면 어떻게 하나요?</span></a>
           <a href="#connect"><small>공통</small><span>ChatGPT·Claude 연결이 안 돼요</span></a>
           <a href="#verify"><small>공통</small><span>받은 파일이 진짜인지 확인하고 싶어요</span></a>
         </nav>
@@ -101,7 +103,7 @@
 나란히 최신 버전을 내려받는 중입니다…
 ######################################## 100.0%
 SHA-256 확인: e12ebdb3a86b9d5567bc…
-나란히 2.0.43 버전을 /Applications/naranhi.app에 설치했습니다. 보관함과 설정은 그대로 유지됩니다.
+나란히 2.0.44 버전을 /Applications/naranhi.app에 설치했습니다. 보관함과 설정은 그대로 유지됩니다.
 <span class="dim">~ %</span></pre></div>
         </div>
       </div>
@@ -267,6 +269,28 @@ SHA-256 확인: e12ebdb3a86b9d5567bc…
         </div>
         <div class="mock" aria-hidden="true">
           <div class="dlg" style="max-width:380px;text-align:center"><div class="app-ico"><svg><use href="#logo"/></svg></div><h4>나란히</h4><p>창이 비어 있다면 WebView2 런타임을 설치한 뒤 다시 여세요.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide" id="audio" aria-labelledby="audio-title">
+      <div class="wrap guide-grid">
+        <div>
+          <p class="eyebrow">Windows · Mac</p>
+          <h2 id="audio-title">낭독 도구를 설치하려면 어떻게 하나요?</h2>
+          <ol>
+            <li><span>64비트 Python 3.11~3.13을 준비하세요. 설치 후에는 나란히를 다시 엽니다.</span></li>
+            <li><span>PDF나 TXT를 열고 오른쪽 아래 <b>처음부터 읽기 → 낭독 도구 설치</b>를 누르세요.</span></li>
+            <li><span>PyPI에서 패키지를 받고, 필요한 경우 Hugging Face에서 Supertonic 3 모델 약 400MB를 받습니다. 설치가 끝나면 인터넷 없이도 낭독할 수 있습니다.</span></li>
+          </ol>
+          <p class="note">개인정보 보호 모드에서는 새 도구를 설치할 수 없습니다. 기밀 자료를 열기 전에는 예제 논문으로 설치를 마친 뒤 보호 모드를 켜세요.</p>
+          <a class="back" href="#top">↑ 다른 화면 고르기</a>
+        </div>
+        <div>
+          <h3>설치 후 사용하기</h3>
+          <p class="why">PDF에서 문장을 선택하고 <b>여기서 읽기</b>를 누르세요. 원문과 저장된 번역을 번갈아 들을 수 있습니다.</p>
+          <p class="why"><b>메모 → 논문 정리</b>에서 연구 방법과 결과를 직접 기록할 때는 낭독 도구나 AI 구독이 필요하지 않습니다.</p>
+          <p class="why"><a href="https://github.com/leehongseok0223-design/naranhi/blob/main/Unified/AUDIOBOOK.md">낭독과 오디오북 사용법</a> · <a href="privacy.html">AI 초안과 학습 질문의 전송 범위</a></p>
         </div>
       </div>
     </section>

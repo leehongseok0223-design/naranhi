@@ -1,26 +1,28 @@
 # 나란히 사용 안내
 
-[다운로드와 빠른 시작](README.md) · [예제](#예제로-시작하기) · [번역](#내-pdf-번역하기) · [문헌 분석](#문헌-분석과-정리) · [백업](#백업과-이전) · [업데이트](#업데이트) · [문제 해결](#문제-해결)
+[다운로드와 빠른 시작](README.md) · [예제](#예제로-시작하기) · [번역](#내-pdf-번역하기) · [낭독](#논문을-들으며-읽기) · [논문 정리](#논문-한-편-정리하기) · [문헌 분석](#문헌-분석과-정리) · [백업](#백업과-이전) · [업데이트](#업데이트) · [문제 해결](#문제-해결)
 
 ## 설치와 파일 확인
 
-**Windows**에서는 [Microsoft Store에서 나란히](https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&gl=KR)를 열고 **설치**를 누르세요. Windows 10 버전 2004 이상 또는 Windows 11(x64)과 Microsoft Edge WebView2 런타임이 필요합니다. 스토어에서 설치하면 별도로 EXE를 받거나 아래 파일 확인 명령을 실행할 필요가 없습니다.
+**GitHub 2.0.44** · [Windows x64 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Windows-x64.exe) · [Apple Silicon Mac ZIP](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Mac.zip)
 
-**GitHub에서 직접 받은 EXE 또는 ZIP**은 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+**Windows**에서는 [Microsoft Store에서 나란히](https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&gl=KR)를 설치할 수도 있습니다. 스토어판 2.0.44는 아직 인증 전입니다. 스토어에서 설치했다면 업데이트도 스토어에서 받으세요. Windows 10 버전 2004 이상 또는 Windows 11(x64)과 Microsoft Edge WebView2 런타임이 필요합니다.
+
+**GitHub에서 직접 받은 EXE 또는 ZIP**은 SHA-256을 [2.0.44 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.44)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
-<summary>다운로드 폴더에 있는 Windows 2.0.43 · Mac 2.0.43 파일을 확인하는 명령</summary>
+<summary>다운로드 폴더에 있는 Windows 2.0.44 · Mac 2.0.44 파일을 확인하는 명령</summary>
 
 **Windows PowerShell**에서 실행해 `True`가 표시되는지 확인하세요.
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'c44111f56dcc2b87b652481df9d38eb27f8965b90b2ddbc3fab16ca5cff529fe'
+(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq '9e1e63d985224a6c0a4153012299cc88fb9347eb62bb609e2c8b4135c38e6cbe'
 ```
 
 **Mac 터미널**에서 실행해 파일명 옆에 `OK`가 표시되는지 확인하세요.
 
 ```sh
-(cd "$HOME/Downloads" && printf '%s\n' '107ed4e19e88ee8e928dcc8b277110752a1e7cd05206a8a99b44ade0ecf74acc  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
+(cd "$HOME/Downloads" && printf '%s\n' '1aa9d6e778db9c23dfae2c014466610ca7b7b424dee286fa522749008b0564ea  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)
 ```
 
 파일 이름이나 저장 위치를 바꿨다면 경로도 맞춰 주세요.
@@ -141,6 +143,21 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 키워드 사전과 3줄·상세 요약을 생성하고 복사하거나 다시 생성할 수 있습니다. 외부 전송이 허용된 자료에서만 사용하세요.
 
+## 논문을 들으며 읽기
+
+1. PDF를 열거나 상단 **TXT 열기**로 텍스트 파일을 여세요. 오른쪽 아래 **처음부터 읽기**를 누르세요. PDF에서 특정 문장부터 들으려면 그 문장을 드래그하고 **여기서 읽기**를 선택하세요.
+2. 처음에는 64비트 Python 3.11~3.13을 준비하고 **낭독 도구 설치**를 누르세요. 설치할 때는 인터넷이 필요합니다. 설치 후에는 구독 없이도 기기에서 바로 읽어 줍니다.
+3. 원문과 저장된 번역이 함께 있으면 **무엇을 읽을까요?**에서 한 언어를 고르거나 **영어 → 한국어**로 번갈아 들으세요. 읽는 문장은 노란색으로 표시됩니다. 다른 문장을 클릭하면 그 자리로 이동합니다.
+
+PDF 원문이나 저장된 번역을 MP3로 만들려면 **번역 저장 → 오디오북 파일**에서 범위를 고르고 **원고 확인 → 오디오북 만들기**를 누르세요. 저장 폴더에는 음성과 본문 자막이 함께 들어갑니다. [오디오북과 낭독 사용법](Unified/AUDIOBOOK.md)
+
+## 논문 한 편 정리하기
+
+1. 논문을 열고 **메모 → 논문 정리**에서 연구 목적, 연구 방법, 주요 결과, 한계와 시사점, 내 생각을 적으세요. 입력한 내용은 논문별로 자동 저장됩니다.
+2. 원문이나 번역에서 구절을 드래그하고 **선택한 문장 담기**를 누르세요. 근거 문장에 쪽수가 붙습니다. 문장을 누르면 해당 쪽으로 돌아갑니다.
+3. **AI 초안 만들기**를 선택하면 논문 제목과 관련 원문을 연결한 AI에 보냅니다. 근거를 확인한 뒤 **빈 항목에 적용**을 누르세요. 직접 쓴 항목과 **내 생각**은 그대로 둡니다.
+4. **내보내기**를 누르면 정리 내용과 근거 문장을 Markdown 파일로 저장합니다. 보관함에 등록된 저자, 발행 연도, 학술지, DOI도 함께 담습니다.
+
 ## 문헌 분석과 정리
 
 통합판에서 여러 논문의 서지를 채우려면 **보관함 → 서지 가져오기**를 여세요. **공개 DB에서 서지 조회**를 누르면 DOI를 Crossref에 보내고 실패하면 DataCite와 OpenAlex를 차례로 확인합니다. DOI 없는 논문은 제목 검색을 선택하고 전송 목록을 확인하세요. 후보를 검토한 뒤 선택한 문헌의 빈칸만 채울 수 있습니다.
@@ -173,18 +190,21 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 | 기능 | 전송 대상과 내용 |
 | --- | --- |
 | 번역 | 선택한 AI에 본문, 도표 문구, 기기에서 인식한 글자와 해당 쪽의 용어집 항목을 보냅니다. |
+| 낭독 도구 설치 | PyPI에서 패키지를 받고 필요하면 Hugging Face에서 Supertonic 3 모델 약 400MB를 받습니다. 문서 내용은 보내지 않습니다. |
+| 오디오북 학습 옵션 | **한국어 사전 질문·요약·퀴즈 추가**를 켜고 저장 위치를 고르면 직접 수정한 내용이 포함된 학습 대상 장의 원고를 선택한 AI에 보냅니다. 기본 낭독과 음성 합성은 기기에서 처리합니다. |
+| 논문 정리 | 직접 작성한 내용은 보관함에 저장됩니다. **AI 초안 만들기**를 누르면 논문 제목과 관련 원문을 선택한 AI에 보냅니다. |
 | 채팅·문헌 분석 | 선택한 AI에 질문, 선택한 글, 논문 제목, 관련 원문과 최근 대화 일부를 보낼 수 있습니다. |
 | 초록 비교·분류 | 기준을 제안받을 때 제목을 최대 40개까지 AI에 보냅니다. 분류를 시작하면 제목·공개 초록·분류 기준과 앞서 만든 그룹 이름을 보냅니다. |
 | 폴더 분류·자료 정리 | 선택한 AI에 요청, 대상 논문의 서지·태그, 폴더 이름과 소속 정보를 보냅니다. |
 | 논문 검색·참고문헌 조회 | Crossref·OpenAlex·DataCite 등에 검색어와 조건 또는 DOI 등 식별자를 보냅니다. |
 
-**개인정보 보호 모드**에서는 새 번역·채팅·AI 정리·문헌 분석·외부 논문 검색·업데이트 확인을 중지합니다. 이미 저장한 자료는 계속 읽을 수 있습니다. 드라이브 앱의 동기화는 별도로 관리하세요. [개인정보 처리 안내](https://leehongseok0223-design.github.io/naranhi/privacy.html)
+**개인정보 보호 모드**에서는 새 번역·채팅·AI 정리·문헌 분석·외부 논문 검색·업데이트 확인과 낭독 도구 설치를 중지합니다. 이미 설치한 음성으로 듣거나 논문 정리를 직접 작성할 수 있습니다. 드라이브 앱의 동기화는 별도로 관리하세요. [개인정보 처리 안내](https://leehongseok0223-design.github.io/naranhi/privacy.html)
 
 ## 백업과 이전
 
 **설정 → 보관함 및 백업 → 저장 폴더 선택**에서 빈 폴더를 고르면 현재 보관함을 복사하고, 기존 보관함을 고르면 그 자료를 엽니다. 직접 연 PDF는 원래 위치에서 읽습니다. 동기화 폴더는 드라이브 앱이 자료를 클라우드에 올릴 수 있습니다.
 
-**암호화 백업**에는 서지·번역·메모·표시·원고가 포함됩니다. 원본 PDF와 구독 설정은 따로 보관하세요. 암호화는 백업 파일에만 적용되며 암호를 잊으면 열 수 없습니다.
+**암호화 백업**에는 서지·번역·메모·논문 정리·표시·원고가 포함됩니다. 원본 PDF, 내보낸 오디오북과 구독 설정은 따로 보관하세요. 암호화는 백업 파일에만 적용되며 암호를 잊으면 열 수 없습니다.
 
 <details>
 <summary>1.x 보관함과 이전 Mac 번역 가져오기</summary>
@@ -206,7 +226,7 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 **GitHub에서 직접 설치했다면** **설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
-**Windows 2.0.5 이하**에서는 [2.0.43 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
+**Windows 2.0.5 이하**에서는 [2.0.44 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
 **Windows 2.0.6 이상 EXE 설치판**은 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
@@ -284,8 +304,8 @@ go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/favicon.ico -o resour
 
 | 필요한 작업 | 내려받을 파일 | 채팅에서 부를 이름 |
 | --- | --- | --- |
-| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/paper-reflow.md) | `/paper-reflow` |
-| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/paper-layout.md) | `/paper-layout` |
+| 초록과 본문이 섞였거나 스캔한 문장이 줄마다 끊겼을 때 문단과 읽기 순서 확인 | [paper-reflow.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/paper-reflow.md) | `/paper-reflow` |
+| 기존 번역을 그림·캡션·표와 함께 Markdown으로 정리 | [paper-layout.md](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/paper-layout.md) | `/paper-layout` |
 
 1. **설정 → 스킬 → 추가**에서 내려받은 파일을 열고 지침을 확인합니다.
 2. 새 스킬은 **저장**을 누르면 ‘부를 때만’으로 시작합니다. 같은 이름의 내 스킬이 있으면 **기존 지침 확인**을 펼쳐 비교하세요. **기존 지침 교체**를 누르면 제목과 지침이 바뀌고 적용 방식과 자동 적용 단어는 유지됩니다. 취소하면 원래 설정이 남습니다.
