@@ -79,9 +79,54 @@ try {
         if ($item.PSIsContainer -or $item.LinkType -or !$item.Length) { throw 'Expected regular nonempty files' }
     }
     $exe = Join-Path $stage $appName
+    # Wails stores the version under the neutral language (0000) and NSIS
+    # uses English (0409). FileVersionInfo can choose a different string
+    # table on the runner. Read each file's declared translation directly.
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ReleaseVersion {
+    [DllImport("version.dll", CharSet=CharSet.Unicode)]
+    static extern int GetFileVersionInfoSize(string file, out int handle);
+    [DllImport("version.dll", CharSet=CharSet.Unicode)]
+    static extern bool GetFileVersionInfo(string file, int handle, int size, IntPtr buffer);
+    [DllImport("version.dll", CharSet=CharSet.Unicode)]
+    static extern bool VerQueryValue(IntPtr buffer, string key, out IntPtr result, out uint size);
+
+    static IntPtr Query(IntPtr data, string key, uint min) {
+        IntPtr value;
+        uint count;
+        if (!VerQueryValue(data, key, out value, out count) || count < min)
+            throw new InvalidOperationException("Missing version field " + key);
+        return value;
+    }
+
+    public static string[] Read(string path) {
+        int handle;
+        int size = GetFileVersionInfoSize(path, out handle);
+        if (size <= 0) throw new InvalidOperationException("No version resource in " + path);
+        IntPtr data = Marshal.AllocHGlobal(size);
+        try {
+            if (!GetFileVersionInfo(path, 0, size, data)) throw new InvalidOperationException("Cannot load version");
+            IntPtr root = Query(data, @"\", 52);
+            if (Marshal.ReadInt32(root) != unchecked((int)0xFEEF04BD))
+                throw new InvalidOperationException("Invalid version resource");
+            var fixedVersion = new Version((ushort)Marshal.ReadInt16(root,10), (ushort)Marshal.ReadInt16(root,8),
+                (ushort)Marshal.ReadInt16(root,14), (ushort)Marshal.ReadInt16(root,12));
+            IntPtr lang = Query(data, @"\VarFileInfo\Translation", 4);
+            string table = ((ushort)Marshal.ReadInt16(lang)).ToString("X4") + ((ushort)Marshal.ReadInt16(lang,2)).ToString("X4");
+            string product = Marshal.PtrToStringUni(Query(data, @"\StringFileInfo\" + table + @"\ProductVersion", 1));
+            return new string[]{product, fixedVersion.ToString()};
+        } finally {
+            Marshal.FreeHGlobal(data);
+        }
+    }
+}
+'@
     foreach ($binary in @($setup, $exe)) {
-        $info = (Get-Item -LiteralPath $binary).VersionInfo
-        if ($info.ProductVersion -cne $product -or $info.FileVersionRaw -ne [version]$version) {
+        $versions = [ReleaseVersion]::Read($binary)
+        Write-Host "$(Split-Path $binary -Leaf) product=$($versions[0]) file=$($versions[1])"
+        if ($versions[0] -cne $product -or $versions[1] -cne $version) {
             throw "Windows resource version does not match $Tag"
         }
     }
