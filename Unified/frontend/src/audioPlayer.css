@@ -1,0 +1,73 @@
+.audio-player {
+  --surface:white; --play-icon:white; --ink:#21393b; --muted:#52696c;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0;
+  padding:12px; color:var(--ink); border:1px solid var(--line); border-radius:14px;
+  background:var(--surface); white-space:normal; font:14px/1.5 var(--ui);
+}
+.audio-player button { min-width:0; color:var(--ink); background:none }
+.audio-player button:hover:enabled { background:var(--wash); color:var(--pine) }
+.audio-player :is(button,input,select):focus-visible { outline:2px solid var(--pine); outline-offset:1px }
+.audio-chapter,.audio-time,.audio-controls,.audio-message { display:flex; align-items:center; justify-content:center; gap:9px }
+.audio-chapter { color:var(--pine) }
+.audio-player .audio-chapter select {
+  flex:1; min-width:0; height:33px; border:1px solid var(--line); background:var(--surface);
+  border-radius:7px; color:var(--ink); padding-inline:8px; text-overflow:ellipsis; font:550 13px var(--ui); cursor:pointer;
+}
+.audio-player .audio-chapter select:last-child { flex:none; color:var(--pine); font-weight:650; background:var(--wash) }
+.audio-script,.audio-message {
+  position:relative; height:clamp(84px,calc(58vh - 176px),246px); padding:5px;
+  overflow:auto; overscroll-behavior:contain; border-radius:10px; background:var(--wash);
+  color:var(--muted); font-size:13px;
+}
+.audio-player .audio-message button { background:var(--tint); color:var(--pine) }
+.audio-player .audio-script button {
+  display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:12px; width:100%; height:auto;
+  text-align:left; white-space:normal; overflow-wrap:anywhere; padding:8px 10px; color:var(--muted);
+  font:400 14px/1.7 var(--ui);
+}
+.audio-player .audio-script button:not([aria-current]):hover:enabled { color:var(--ink); background:var(--surface) }
+.audio-player .audio-script button[aria-current=true] {
+  color:var(--pine); background:var(--tint); font-weight:650; box-shadow:inset 3px 0 var(--pine);
+}
+.audio-script button span,.audio-time { font:550 12px var(--ui); font-variant-numeric:tabular-nums }
+.audio-script .audio-answer {
+  display:inline-flex; justify-self:start; align-items:center; gap:5px; padding:2px 9px;
+  border-radius:7px; color:var(--pine); background:var(--tint); font-size:13px; font-weight:650;
+}
+.audio-script .audio-answer svg { width:14px; height:14px }
+.audio-time { color:var(--muted); gap:12px }
+.audio-player .audio-time input[type=range] {
+  flex:1; min-width:0; height:22px; margin:0; padding:0; border:0; background:none;
+  cursor:pointer; accent-color:var(--pine);
+}
+.audio-controls { gap:clamp(2px,1vw,12px) }
+.audio-player .audio-controls button { padding:0 8px; height:36px; gap:3px; font-weight:650 }
+.audio-player .audio-controls .audio-play {
+  flex:none; width:44px; height:44px; border-radius:50%; background:var(--pine); color:var(--play-icon);
+}
+.audio-player .audio-play:hover:enabled { background:var(--pine); color:var(--play-icon); filter:brightness(.9) }
+.audio-player .audio-controls svg { color:inherit }
+.audio-player .audio-play svg { width:20px; height:20px }
+@media (prefers-color-scheme:dark){
+  .audio-player {
+    color-scheme:dark; --surface:#192a2e; --wash:#213538; --tint:#234942; --ink:#e8f3f1;
+    --muted:#b9cac9; --line:#385053; --pine:#9be1ce; --play-icon:#15342f;
+  }
+}
+@media (max-height:520px),(max-width:420px){
+  .audio-player { gap:6px; padding:8px }
+  .audio-player .audio-controls button { padding-inline:4px }
+  .audio-chapter { gap:6px }
+}
+.audio-player.audio-compact {
+  display:flex; align-items:center; justify-content:center; gap:8px; max-width:240px;
+  padding:3px 7px; border:0; border-radius:9px;
+}
+.audio-compact .audio-chapter,.audio-compact [role=status],.audio-compact .audio-time :not(:first-child),
+.audio-compact .audio-controls button:is(:first-child,:last-child),.audio-compact [role=alert]~* { display:none }
+.audio-compact .audio-message { height:auto; padding:0; background:none; white-space:nowrap }
+.audio-compact .audio-time { order:1 }
+.audio-compact .audio-controls { gap:3px }
+.audio-compact .audio-controls button { height:32px; padding:0 4px }
+.audio-compact .audio-controls .audio-play { width:32px; height:32px }
+.audio-compact .audio-play svg { width:16px; height:16px }

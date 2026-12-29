@@ -87,6 +87,7 @@ func (a *App) SetPrivacy(on bool) error {
 		a.StopTranslation()
 		a.CancelChat()
 		a.CancelInsights()
+		a.audio.stop(true)
 	}
 	return nil
 }

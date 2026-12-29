@@ -1,6 +1,6 @@
 import {createContext, useContext, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import type {PointerEvent as ReactPointer, ReactNode} from 'react'
-import {Search, NotebookPen, Copy, Download, Hand, Highlighter, MousePointer2, Scan, Sparkles, Strikethrough, Trash2, Underline, Undo2} from 'lucide-react'
+import {Volume2, Search, NotebookPen, Copy, Download, Hand, Highlighter, MousePointer2, Scan, Sparkles, Strikethrough, Trash2, Underline, Undo2} from 'lucide-react'
 import {toCanvas} from 'html-to-image'
 import {reader, type View, type Mark, trackWrite} from './bridge'
 import {pageAngle,pdfPoint,pdfRect} from './rotation'
@@ -293,7 +293,7 @@ export function MarkTools({find}:{find?:ReactNode}){
 
 // Only deliberate PDF selections open the menu. Programmatic citation jumps and
 // text selected in a memo or a chat should leave the reader unobstructed.
-export function SelectionMenu({explore}:{explore:()=>void}){
+export function SelectionMenu({explore,readHere}:{explore:()=>void,readHere:()=>void}){
   const {tool,ready,choose,copy,view,hasSelection,color}=useMarks()
   const [anchor,setAnchor]=useState<{left:number,top:number}|null>(null)
   useEffect(()=>{
@@ -311,7 +311,7 @@ export function SelectionMenu({explore}:{explore:()=>void}){
       const edge=above?first:last
       const center=Math.min(pane.right,edge.right)/2+Math.max(pane.left,edge.left)/2
       setAnchor({
-        left:Math.max(110,Math.min(innerWidth-110,center)),
+        left:Math.max(168,Math.min(innerWidth-168,center)),
         top:above?edge.top-48:Math.min(pane.bottom-42,last.bottom+7)
       })
     }
@@ -344,6 +344,7 @@ export function SelectionMenu({explore}:{explore:()=>void}){
     <button title="형광펜" disabled={!ready} onClick={()=>choose('highlight')}><Highlighter/><i style={{background:color}}/></button>
     <button title="밑줄" disabled={!ready} onClick={()=>choose('underline')}><Underline/></button>
     <button title="선택 복사" onClick={()=>copy()}><Copy/></button>
+    <button className="ra-here" title="선택한 문장부터 읽어주기" onClick={readHere}><Volume2/>여기서 읽기</button>
     <button className="explore" title="선택한 글의 개념과 관련 연구 분석" onClick={explore}><Sparkles/>문헌 분석</button>
   </div>
 }

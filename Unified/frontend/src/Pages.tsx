@@ -18,6 +18,7 @@ export type Mode = 'original' | 'both' | 'translated'
 const TextLayer = memo(({page}: {page: Page}) => {
   const layer = useRef<HTMLDivElement>(null)
   const lines = page.lines.filter(l=>!l.clipped)
+  const runNumbers=new Map(page.lines.map((line,i)=>[line,i]))
   useLayoutEffect(() => {
     // The transparent DOM text is selectable. PDFium still paints every glyph.
     const nodes = layer.current!.children
@@ -31,7 +32,7 @@ const TextLayer = memo(({page}: {page: Page}) => {
   }, [page])
   return <div className="text-layer" ref={layer}>
     {lines.map((line, i) =>
-      <span key={i} style={{
+      <span key={i} data-pdf-run={runNumbers.get(line)} style={{
         left: line.x / page.width * 100 + '%', top: line.y / page.height * 100 + '%',
         fontSize: line.height / page.width * 100 + 'cqw',
         fontStyle: line.italic ? 'italic' : 'normal', fontWeight: line.bold ? 700 : 400
@@ -58,6 +59,7 @@ interface Props {
   view: View
   spread?: boolean
   flow?: Flow
+  readAhead?: Flow
   mode: Mode
   large: boolean
   toggleLarge(): void
@@ -80,7 +82,7 @@ interface Props {
   turn(step: number,prepared?:Page): Promise<boolean>|void
 }
 
-export default function Pages({view, spread, flow:windowFlow, mode, large, toggleLarge, notesVisible, toggleNotes, marksToggle, result, preview, pending, loading, busy, provider, target, region, queue, privacy, formats, changeFormat, onTranslate, turn}: Props) {
+export default function Pages({view, spread, flow:windowFlow, readAhead, mode, large, toggleLarge, notesVisible, toggleNotes, marksToggle, result, preview, pending, loading, busy, provider, target, region, queue, privacy, formats, changeFormat, onTranslate, turn}: Props) {
   const [zoom, setZoom] = useState(100)
   const [sync, setSync] = useState(true)
   const left = useRef<HTMLDivElement>(null)
@@ -94,8 +96,13 @@ export default function Pages({view, spread, flow:windowFlow, mode, large, toggl
   const [radius,setRadius]=useState(1)
   const flow=spread?undefined:windowFlow
   const first=spread?page.number-(page.number-1)%2:page.number
-  const buffered=useReadingWindow(windowFlow,view,result,spread?1:radius)
-  const rows=spread?buffered.filter(row=>row.number===first||row.number===first+1):buffered
+  // Single-page reading uses the same local preview as continuous view.
+  // Keep it outside the scroll area and never navigate just for synthesis.
+  const single=!!readAhead&&!windowFlow
+  const buffered=useReadingWindow(windowFlow??readAhead,view,result,single||spread?1:radius,single)
+  const ahead=readAhead&&(single||spread&&page.number===first+1)
+    ? buffered.find(row=>row.number===page.number+1):undefined
+  const rows=single?buffered.slice(0,1):spread?buffered.filter(row=>row.number===first||row.number===first+1):buffered
   const continuous=useContinuousScroll(!!flow,view,left,right,sync,loading,setRadius,
     d=>turn(d,rows.find(row=>row.number===page.number+d)?.page))
   const active=rows.find(row=>row.number===page.number)!
@@ -271,7 +278,7 @@ export default function Pages({view, spread, flow:windowFlow, mode, large, toggl
     const layout=sheetLayout(page,text,original,partial,formats[side]||reflow)
     const {body,cover,scanText,format,useSource}=layout
     const textMode=partial?formats[side]:format==='text'
-    const frames=rows.map(row=>{
+    const renderFrame=(row:typeof rows[number])=>{
       const selected=row.number===page.number
       const activate=()=>spread?turn(row.number-page.number,row.page):continuous.activate(row.number)
       if(!row.page)return <div key={row.number} data-page={row.number} className="page-frame waiting-sheet"
@@ -286,7 +293,8 @@ export default function Pages({view, spread, flow:windowFlow, mode, large, toggl
         previewing={selected && previewing} partial={selected && partial}
         onConflict={selected && !current?.override?onConflict:undefined}
         region={selected?(original?region?.layer:region?.overlay):null}/>
-    })
+    }
+    const frames=rows.map(renderFrame)
     return <section className="pane" key={label}>
       <div className="tools">
         {(original || mode==='translated') && marksToggle}
@@ -324,6 +332,7 @@ export default function Pages({view, spread, flow:windowFlow, mode, large, toggl
         onPointerDownCapture={()=>{wheelSource.current=null}} onScroll={flow?continuous.onScroll:align}>
         {spread?<div className="spread-stack" style={{width:zoom+'%'}}>{frames}</div>:flow?<div className="flow-stack">{frames}</div>:frames}
       </div>
+      {ahead&&<div className="ra-ahead" aria-hidden="true" inert>{renderFrame(ahead)}</div>}
     </section>
   }
 
@@ -379,7 +388,7 @@ function PageFrame({page,id,text,korean,zoom,layout,active,activate,angle,previe
   return <div className={turned?'turned-frame':'page-frame'} data-page={page.number} data-current={active}
     onPointerDownCapture={!active?activate:undefined}
     style={{width:zoom+'%',aspectRatio:turned?rotated.aspectRatio:undefined}}>
-    <div className="sheet" data-format={format} data-angle={turned?angle:0}
+    <div className="sheet" data-read-side={markSide} data-format={format} data-angle={turned?angle:0}
       data-preview={previewing?partial?'partial':'complete':undefined}
       onCopy={previewing?event=>event.preventDefault():undefined}
       style={turned?rotated.sheet:{width:'100%',aspectRatio:page.width+'/'+page.height}}>

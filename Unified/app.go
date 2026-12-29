@@ -33,6 +33,7 @@ type View struct {
 }
 
 type App struct {
+	audio         audioJob
 	mu            sync.Mutex
 	storage       sync.Mutex
 	metadataScan  sync.Mutex
@@ -100,6 +101,7 @@ func (a *App) appContext() context.Context {
 }
 
 func (a *App) shutdown(context.Context) {
+	a.audio.shutdown()
 	a.lockReady()
 	defer a.mu.Unlock()
 	a.cancel()

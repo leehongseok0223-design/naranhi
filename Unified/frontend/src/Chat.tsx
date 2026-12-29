@@ -15,6 +15,26 @@ declare module './bridge' {
   }
 }
 const history=new Map<string,Pair[]>()
+// The reader accepts one chat request at a time, including paper drafts.
+let inFlight:Request|undefined
+async function runChat(request:Request,signal?:AbortSignal){
+  if(inFlight)throw Error('진행 중인 논문 채팅이 끝난 뒤 다시 시도하세요.')
+  const cancel=()=>{
+    if(inFlight!==request)return
+    inFlight=undefined
+    void reader.CancelChat().catch(()=>{})
+  }
+  signal?.addEventListener('abort',cancel)
+  inFlight=request
+  try{return await reader.Chat(request)}
+  finally{
+    signal?.removeEventListener('abort',cancel)
+    if(inFlight===request)inFlight=undefined
+  }
+}
+export function requestPaperDraft(id:string,service:ServiceID,question:string,signal:AbortSignal){
+  return runChat({id,other:'',selection:'',page:0,question,service,history:[]},signal)
+}
 const suggestions=[
   {icon:Target,text:'핵심 연구 질문과 결과를 알려 줘.'},
   {icon:FlaskConical,text:'연구 방법과 표본을 설명해 줘.'},
@@ -56,7 +76,7 @@ export default function Chat({paper,papers,service,privacy,openPaper,add,initial
     sending.current=true
     setError('');setBusy(true)
     try{
-      const result=await reader.Chat({id:paper.id,other,service,page,selection:selected,question,history:pairs.slice(-3)})
+      const result=await runChat({id:paper.id,other,service,page,selection:selected,question,history:pairs.slice(-3)})
       history.set(key,[...pairs,{question,answer:result.text,sources:result.sources??[]}].slice(-50))
       if(!suggestion)setMessage('')
       setSelected('')

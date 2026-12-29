@@ -157,7 +157,8 @@ export default function DataPanel({close,privacy,setPrivacy,refresh,section,onBu
           const on=e.target.checked
           void run(async()=>{await reader.SetPrivacy(on);setPrivacy(on);if(on)clearHistory()})
         }}/></label>
-        <small>새 구독 번역, 채팅, 외부 검색과 업데이트 확인을 중지합니다. 저장된 자료는 계속 읽을 수 있습니다.</small>
+        <small>새 구독 번역, 채팅, AI 초안, 외부 검색, 낭독 도구 다운로드와 업데이트 확인을 중지합니다. 설치된 음성으로 저장된 자료를 읽을 수 있습니다.</small>
+        <small>낭독 도구는 PyPI와 Hugging Face에서 받습니다. AI 초안은 제목과 관련 원문을, 오디오북 학습 기능은 편집한 장별 원고를 선택한 AI 서비스로 보냅니다.</small>
         <div className="row"><ArrowUpCircle/><b>새 버전 알림</b><div className="grow"/>
           <button type="button" disabled={!updates||privacy} onClick={e=>{
             e.preventDefault();close();window.dispatchEvent(new Event('naranhi-update-check'))

@@ -1,0 +1,54 @@
+dialog.audiobook {width:min(588px,94vw); color:#1c303a; padding:22px 24px; max-height:92vh; font-size:14px}
+.ab-header,.ab-note,.ab-actions,.ab-working,.ab-count {display:flex; align-items:center; gap:8px}
+.ab-header>svg,.ab-note svg {color:var(--pine)}
+.ab-header>svg {width:21px; height:21px}
+.ab-toggle,.ab-preview {color:var(--pine); background:var(--wash)}
+.ab-title {margin:8px 0 16px; color:var(--sub); overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.ab-fields {min-width:0; border:none; display:grid; margin:0; padding:0; gap:12px}
+.ab-fields label {display:grid; min-width:0; gap:5px; font-weight:570}
+.ab-fields label.ab-clean {display:flex; align-items:center; font-weight:400; gap:6px; cursor:pointer}
+.ab-clean input {accent-color:var(--pine); margin:0}
+.ab-pair,.ab-voice {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.ab-voice {grid-template-columns:1.35fr 1fr .88fr auto; align-items:end; gap:8px}
+.audiobook .ab-fields select,.audiobook .ab-fields input[type=number] {width:100%; color:inherit; font:400 13px var(--ui); cursor:pointer}
+.ab-preview {height:36px; border:1px solid var(--line)}
+.ab-fields audio {width:100%; height:36px}
+.ab-warning {color:#935310; font-size:13px; overflow-wrap:anywhere}
+.ab-info,.ab-install {font-size:13px; line-height:1.7; overflow-wrap:anywhere; padding:12px 14px; background:var(--wash); border-radius:9px; word-break:keep-all}
+.ab-install strong {font-size:14px}
+.ab-install p:last-child {margin-bottom:0}
+.ab-count {font-size:13px; flex-wrap:wrap; gap:5px}
+.ab-count span {margin-left:auto; color:var(--sub); font-size:12px}
+.ab-fields textarea {width:100%; border:1px solid var(--line); border-radius:9px; resize:vertical;
+  font:14px/1.65 var(--ui); padding:11px 13px; height:clamp(110px,20vh,205px); min-height:72px; overflow-y:auto}
+.audiobook .ab-note {color:var(--sub); font-size:12.5px; margin:14px 0 0; overflow-wrap:anywhere}
+.ab-actions,.ab-working {border-top:1px solid var(--line); padding-top:14px; margin-top:16px; justify-content:space-between}
+.ab-actions button:first-child {padding-left:4px; color:var(--pine)}
+.ab-working {flex-wrap:wrap; color:var(--pine); font-size:13px; min-height:51px}
+.ab-working span {flex:1; min-width:0; white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+.ab-working b {font-variant-numeric:tabular-nums}
+.ab-working button {color:#934333; background:#fcf1ef}
+.ab-working progress {width:100%; accent-color:var(--pine); height:6px}
+.ab-error {margin-top:12px; overflow-wrap:anywhere; font-size:13px}
+dialog.audiobook.audio-mini[open] {position:fixed; z-index:20; inset:auto 14px 62px auto; display:flex; gap:4px; align-items:center;
+  margin:0; width:fit-content; border:1px solid var(--line); padding:6px 9px; border-radius:14px; box-shadow:0 5px 22px #1c303a30}
+.audio-mini .ab-title {display:none}
+.audio-mini .ab-header {order:2; gap:2px}
+.audio-mini .ab-toggle {padding:0 7px; height:30px}
+@media (max-width:560px){
+  dialog.audiobook {padding:16px}
+  .ab-voice {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ab-count span {margin-left:0}
+  dialog.audiobook.audio-mini[open] {bottom:84px}
+}
+@container (max-width:1050px){.workspace>footer .paper-options>button span,.workspace>footer .status.end>span {display:none}}
+.ab-plan,.ab-study {font-size:13px}
+.ab-plan summary {color:var(--pine); cursor:pointer; width:fit-content; font-weight:600}
+.ab-plan ol {max-height:110px; overflow-y:auto; margin:5px 0; line-height:1.8; padding-left:23px}
+.ab-study small,.ab-study .ab-warning {display:block; margin:5px 0 0 19px; font-size:12px; line-height:1.6; word-break:keep-all}
+.ab-study small {color:var(--sub)}
+.audiobook.audio-mini .ab-toggle {min-width:30px}
+.audiobook .ab-note span {flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.audiobook .ab-note button {height:28px; color:var(--pine)}
+.audio-mini .ab-working {order:1; width:218px; min-height:0; border:0; margin:0; padding:3px; gap:5px}
+.audio-mini:has(.ab-working) .ab-header .icon {display:none}

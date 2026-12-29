@@ -1,3 +1,5 @@
+import Audiobook from './Audiobook'
+import {ReadButton} from './ReadAloud'
 import {readingTurn,uprightGeometry} from './sideways'
 import {collectFigures} from './figure'
 import {stripDownloadNotice} from './publisherNotice'
@@ -27,7 +29,9 @@ export function audit(source:string,body:string){
   return issues.join(' · ')
 }
 
-export default function Tools({paper,tr,jump,report}:{
+export default function Tools({paper,tr,jump,report,listening,listen,beginReading}:{
+  beginReading:()=>void,
+  listening:boolean,listen:(on:boolean)=>void,
   paper:Paper,tr:ReturnType<typeof useTranslation>,jump:(n:number)=>void,report:(e:unknown)=>void
 }){
   const dialog=useRef<HTMLDialogElement>(null)
@@ -90,6 +94,7 @@ export default function Tools({paper,tr,jump,report}:{
     dialog.current?.showModal()
   }
   return <div className="paper-options">
+    <ReadButton active={listening} page={paper.page} begin={beginReading} onClick={()=>listen(!listening)}/>
     <button onClick={()=>show(true)} title="번역 검수"><FileCheck/><span>검수</span></button>
     <button onClick={()=>show(false)} title="번역 저장"><Download/><span>번역 저장</span></button>
     <dialog ref={dialog} className="reader-dialog" onCancel={e=>working&&e.preventDefault()}>
@@ -106,6 +111,10 @@ export default function Tools({paper,tr,jump,report}:{
           <><button className="primary" disabled={working||seeOld} onClick={()=>process('pdf')}>원본 양식 PDF</button>
             <button disabled={working} onClick={()=>process('txt')}>텍스트 저장</button>
             <button disabled={working} onClick={()=>process('md')}>Markdown 저장</button></>}
+      </div>
+      <div hidden={review||working} className="ra-file-export">
+        <Audiobook key={paper.id} paper={paper} tr={tr} listening={listening}
+          onShow={()=>{dialog.current?.close();listen(false)}}/>
       </div>
       {status && <p role="status">{status}</p>}
       {results.map(r=><button key={r.number} className="hit" onClick={()=>{dialog.current?.close();jump(r.number)}}>

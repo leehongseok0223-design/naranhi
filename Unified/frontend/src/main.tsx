@@ -17,6 +17,11 @@ import Research from './Research'
 import Catalog from './Catalog'
 import type {Threads} from './LibraryChat'
 import Tools from './Tools'
+import PaperNotes from './PaperNotes'
+import ReadAloud,{type ReadingStart} from './ReadAloud'
+import {pageLines} from './readSurface'
+import TextViewer,{openText} from './TextViewer'
+import type {OpenText} from './textFile'
 import Discover, {type Work} from './Discover'
 import Chat, {clearHistory} from './Chat'
 import Find from './Find'
@@ -43,8 +48,8 @@ function notesPreference() {
 }
 
 // A transient citation does not create an annotation or consume storage.
-function showQuote(text:string){
-  const sheet=document.querySelector<HTMLElement>('.scroll [data-current="true"] .text-layer')
+function showQuote(text:string,side:'original'|'translated'='original'){
+  const sheet=document.querySelector<HTMLElement>('.scroll [data-current="true"] .sheet[data-read-side="'+side+'"] :is(.text-layer,.tr-page,.doc-reading,.located)')
   if(!sheet)return
   const chars:Array<[Node,number]>=[]
   let source=''
@@ -69,6 +74,23 @@ function App() {
   const [list, setList] = useState<Paper[]>([])
   const [view, setView] = useState<View|null>(null)
   const workspace=useRef<HTMLDivElement>(null)
+  const [listening,setListening]=useState(false)
+  const [startReading,startAt]=useState<ReadingStart>()
+  function listen(on:boolean){
+    startAt(undefined)
+    setListening(on)
+  }
+  const [textFile,setTextFile]=useState<OpenText>()
+  const [pairPDF,pair]=useState(false)
+  const [textSession,nextSession]=useState(0)
+  async function pickText(){
+    try{
+      const file=await openText()
+      if(!file)return
+      listen(false);pair(false);setDrawer('');setExpanded(false);setWhole(false)
+      setTextFile(file);nextSession(n=>n+1);setError('')
+    }catch(e){report(e)}
+  }
   // Windows Snap can shrink a maximised reader to half a monitor. Keep
   // the wide layout and memo draft intact while using temporary drawers.
   const [compact,setCompact]=useState(compactReader.matches)
@@ -148,7 +170,7 @@ function App() {
   const threads=useRef<Threads>(new Map())
   const [activeID,setActiveID]=useState('')
   const [expanded,setExpanded]=useState(false)
-  const [tab,setTab]=useState<'memo'|'chat'|'insights'>('memo')
+  const [tab,setTab]=useState<'memo'|'paper-notes'|'chat'|'insights'>('memo')
   const [focus,setFocus]=useState<Focus|null>(null)
   const [chatContext,setChatContext]=useState('')
   const [read,setRead]=useState<number[]>([])
@@ -168,7 +190,7 @@ function App() {
     if(compactReader.matches)setDrawer('notes')
     else {wideView(false);setNotes(true)}
   }
-  const panelName=tab==='insights'?'문헌 분석':tab==='chat'?'논문 채팅':'메모'
+  const panelName=tab==='paper-notes'?'논문 정리':tab==='insights'?'문헌 분석':tab==='chat'?'논문 채팅':'메모'
   const filtered = list.filter(p => (p.title+' '+(p.filename??'')).toLowerCase().includes(query.trim().toLowerCase()))
   const report = (e: unknown) => setError(String(e))
 
@@ -300,6 +322,7 @@ function App() {
       if (next || remove) {
         // An earlier turn may have failed while the picker was queued.
         setError('')
+        listen(false);setTextFile(undefined)
         setView(next)
         setInput(next ? String(next.paper.page) : '')
         setMemo(next?.paper.memo ?? '')
@@ -386,7 +409,11 @@ function App() {
 
   useEffect(()=>{
     function hotkey(e: KeyboardEvent) {
-      if (document.querySelector('dialog[open]')||panel)return
+      if (document.querySelector('dialog[open]:not(.audio-mini)')||panel)return
+      if(textFile){
+        if(e.key==='Escape')setTextFile(undefined)
+        return
+      }
       if (e.key==='Escape') {
         if(compact && drawer && !expanded && !whole){setDrawer('');return}
         if(large && !expanded && !whole){wideView(false);return}
@@ -396,7 +423,7 @@ function App() {
         e.preventDefault();void begin('find');return
       }
       if ((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='m'){e.preventDefault();toggleNotes();return}
-      if (deleting || loading || (e.target as HTMLElement).matches('input, textarea, [contenteditable]')) return
+      if (deleting || loading || (e.target as HTMLElement).matches('input, textarea, select, [contenteditable]')) return
       if (e.key==='ArrowRight' || e.key==='PageDown') jump(following)
       else if (e.key==='ArrowLeft' || e.key==='PageUp') jump(previous)
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='o') void navigate(reader.Pick,false,true)
@@ -469,6 +496,34 @@ function App() {
     textArea.current?.focus()
   }
 
+  async function readBeginning(){
+    if(!paper||loading||turning)return
+    const hasFirst=isDemo(paper)||tr.completed.includes(1)||(paper.page===1&&!!tr.result.trim())
+    const firstMode=hasFirst?mode:'original'
+    if(paper.page!==1&&!await readPage(paper.id,1))return
+    window.getSelection()?.removeAllRanges()
+    startAt({page:1,index:0,mode:firstMode})
+    setListening(true)
+  }
+
+  function readHere(){
+    const selection=readerSelection()
+    if(!paper||!selection||!workspace.current||turning||loading)return
+    const {sheet,range,side}=selection
+    const page=paper.page
+    const paired=mode==='both'&&(isDemo(paper)||!!tr.result.trim())
+    const find=(which:Mode)=>pageLines(workspace.current!,which,page).findIndex(line=>
+      line.sheet===sheet&&line.range.compareBoundaryPoints(Range.START_TO_END,range)>0&&
+      line.range.compareBoundaryPoints(Range.END_TO_START,range)<0)
+    let which:Mode=paired?'both':side
+    let index=find(which)
+    if(index<0&&paired){which=side;index=find(which)}
+    if(index<0){report('이 위치에서 읽을 문장을 찾지 못했습니다. 텍스트 보기에서 다시 선택해 주세요.');return}
+    window.getSelection()?.removeAllRanges()
+    startAt({page,index,mode:which})
+    setListening(true)
+  }
+
   function explore(){
     if(!paper||loading)return
     const picked=readerSelection()
@@ -483,14 +538,29 @@ function App() {
     if(!notesVisible)toggleNotes()
     setTab('insights')
   }
-  async function revealSource(number:number,text:string){
+  // A saved translation can arrive after the PDF page. Wait for that side
+  // before selecting, and drop the pending selection if the reader moves on.
+  const [targetQuote,setTargetQuote]=useState<{id:string,page:number,text:string,side:'original'|'translated'}>()
+  useEffect(()=>{
+    if(!targetQuote)return
+    if(targetQuote.id!==paper?.id||targetQuote.page!==paper.page){setTargetQuote(undefined);return}
+    if(targetQuote.side==='translated'&&!isDemo(paper)&&!tr.savedReady)return
+    let frame=requestAnimationFrame(()=>{
+      frame=requestAnimationFrame(()=>{
+        showQuote(targetQuote.text,targetQuote.side)
+        setTargetQuote(undefined)
+      })
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[targetQuote,paper?.id,paper?.page,tr.savedReady])
+  async function revealSource(number:number,text:string,side:'original'|'translated'='original'){
     if(!paper||loading||turning)return
     setExpanded(false)
     if(compact)setDrawer('')
-    if(mode==='translated')setMode('both')
-    if(formats[0])changeFormat(0,false)
+    if(mode!=='both'&&mode!==side)setMode('both')
+    if(side==='original'&&formats[0])changeFormat(0,false)
     if(number!==paper.page && !await readPage(paper.id,number))return
-    requestAnimationFrame(()=>requestAnimationFrame(()=>showQuote(text)))
+    setTargetQuote({id:paper.id,page:number,text,side})
   }
   function appendMemo(text:string){
     saveMemo(memo+(memo?'\n\n':'')+text)
@@ -521,34 +591,48 @@ function App() {
       setLibrary(large || !library)
     }}><PanelLeft/></button>
 
-  return <MarkProvider translationKey={isDemo(paper)?'demo':tr.result?JSON.stringify([tr.resultService,tr.options.source,tr.options.target,tr.result]):''} view={view} jump={jump}><div className="app">
+  useEffect(()=>{if(panel||textFile)listen(false)},[panel,textFile])
+  const language=tr.options.source
+  const english=isDemo(paper)||language==='en'||(language==='auto'&&!!view&&
+    /[a-zA-Z]{3,}/.test(view.page.text)&&!/[가-힣ぁ-ヿ一-鿿]/.test(view.page.text))
+  const pdfView=view && paper && <Pages view={view} mode={textFile?'original':mode} large={large} toggleLarge={()=>wideView(!large)} result={tr.result} preview={tr.preview} target={tr.target}
+          spread={spread} flow={canScroll && (continuous||spread) ? tr : undefined}
+          readAhead={canScroll && listening && !textFile ? tr : undefined}
+          marksToggle={libraryVisible?null:marksToggle} notesVisible={notesVisible} toggleNotes={toggleNotes}
+          region={textFile?undefined:region} formats={formats} changeFormat={changeFormat}
+          queue={tr} privacy={privacy} pending={tr.pending} loading={loading||turning} busy={tr.busy} provider={tr.provider} onTranslate={tr.translate}
+          turn={(d,prepared)=>readPage(paper.id,paper.page+d,prepared)}/>
+  return <MarkProvider translationKey={isDemo(paper)?'demo':tr.result?JSON.stringify([tr.resultService,tr.options.source,tr.options.target,tr.result]):''} view={view} jump={jump}><div className="app" data-text-open={!!textFile}>
     <UpdateNotice privacy={privacy} busy={tr.running||loading} prepare={async()=>{
       await flushWrites()
       if(download.current)await download.current
       if(!await writes.current)throw new Error('저장 실패')
     }}/>
-    {paper && !loading && !panel && <SelectionMenu explore={explore}/>}
+    {paper && !textFile && !loading && !panel && <SelectionMenu explore={explore} readHere={readHere}/>}
     <header>
       <div className="identity"><img alt="나란히" src="./brand.png"/></div>
       <div className="rule"/>
-      <span className="doc-title" title={paper?.title}>{paper?.title}</span>
+      <span className="doc-title" title={textFile?.name??paper?.title}>{textFile?.name??paper?.title}</span>
       <nav className="modes">
-        {modes.map(([id,label,Icon])=><button key={id} disabled={!paper} aria-pressed={mode===id}
+        {textFile?<><button aria-pressed={!pairPDF} onClick={()=>pair(false)}>TXT</button>
+          {paper&&<button aria-pressed={pairPDF} onClick={()=>pair(true)}><Columns2/>PDF와 나란히</button>}
+          <button onClick={()=>setTextFile(undefined)}>TXT 닫기</button></>:modes.map(([id,label,Icon])=><button key={id} disabled={!paper} aria-pressed={mode===id}
           onClick={()=>{setMode(id);if(!whole)setDrawer('')}}><Icon/>{label}</button>)}
       </nav>
-      <div className="row ct-switch reader-nav" role="group" aria-label="작업 전환">
+      {!textFile&&<div className="row ct-switch reader-nav" role="group" aria-label="작업 전환">
         <button onClick={()=>begin('catalog')}><Library/>보관함</button>
         <button onClick={()=>begin('search')}><ScanSearch/>논문 검색</button>
         <button onClick={async()=>{setActiveID(paper?.id??'');await begin('research')}}><NotepadText/>연구실</button>
-      </div>
+      </div>}
       <div className="actions">
-        {paper&&<button className="icon" aria-label={toolLabel} title={toolLabel} aria-expanded={!folded} aria-controls="reader-tools" onClick={()=>{
+        {paper&&!textFile&&<button className="icon" aria-label={toolLabel} title={toolLabel} aria-expanded={!folded} aria-controls="reader-tools" onClick={()=>{
           setFolded(!folded)
           try{localStorage.setItem('naranhi.toolsFolded',folded?'no':'yes')}catch{/* Session only. */}
         }}>{folded?<ChevronDown/>:<ChevronUp/>}</button>}
         {tr.settings}
         <div className="rule"/>
-        <button aria-pressed={notesVisible} className={notesVisible?'on':''} disabled={!paper} onClick={toggleNotes}><NotebookPen/>메모</button>
+        {!textFile&&<button aria-pressed={notesVisible} className={notesVisible?'on':''} disabled={!paper} onClick={toggleNotes}><NotebookPen/>메모</button>}
+        <button className="ra-txt" aria-label="TXT 열기" title="텍스트 파일 열기" disabled={loading} onClick={pickText}><FileText/>TXT<span>열기</span></button>
         <button className="primary" disabled={loading} onClick={()=>navigate(reader.Pick,false,true)}><FolderOpen/>PDF 열기</button>
       </div>
     </header>
@@ -594,17 +678,17 @@ function App() {
 
       <div ref={workspace} className="workspace" aria-busy={openingPDF}>
         {openingPDF && paper && <div className="opening-pdf" role="status"><LoaderCircle className="spin"/>PDF를 여는 중입니다…</div>}
-        {view && paper ? <Pages view={view} mode={mode} large={large} toggleLarge={()=>wideView(!large)} result={tr.result} preview={tr.preview} target={tr.target}
-          spread={spread} flow={canScroll && (continuous||spread) ? tr : undefined}
-          marksToggle={libraryVisible?null:marksToggle} notesVisible={notesVisible} toggleNotes={toggleNotes}
-          region={region} formats={formats} changeFormat={changeFormat}
-          queue={tr} privacy={privacy} pending={tr.pending} loading={loading||turning} busy={tr.busy} provider={tr.provider} onTranslate={tr.translate}
-          turn={(d,prepared)=>readPage(paper.id,paper.page+d,prepared)}/> :
+        {textFile?<TextViewer key={textSession} file={textFile} pdfPage={paper?.page??0} pdfPages={paper?.pages??0}
+          pdf={pairPDF?pdfView:null} turnPDF={n=>jump(n)} close={()=>setTextFile(undefined)}/>:pdfView||
           <div className="blank">{loading ? <><LoaderCircle className="spin"/>논문을 열고 있습니다</> :
             <><FilePlus2/><h2>읽을 논문을 열어 주세요</h2>
             <button className="primary" onClick={()=>navigate(reader.Pick,false,true)}><FolderOpen/>PDF 열기</button>
             </>}</div>}
-        {paper && <footer>
+        {paper&&!textFile&&listening&&<ReadAloud key={paper.id} from={startReading} page={paper.page} pages={paper.pages}
+          mode={mode} source={english?'en':language} target={isDemo(paper)?'ko':tr.options.target}
+          translated={isDemo(paper)||!!tr.result.trim()} waiting={!isDemo(paper)&&!tr.savedReady}
+          turn={jump} changeMode={setMode} showText={side=>changeFormat(side,true)} close={()=>listen(false)}/>}
+        {paper && !textFile && <footer>
           <div className="status">
             <button onClick={markRead} aria-pressed={read.includes(paper.page)} title="이 쪽 읽음 상태 변경">
               {read.includes(paper.page)?<CheckCheck/>:<BookOpenCheck/>}읽음 {read.length}/{paper.pages}
@@ -635,19 +719,22 @@ function App() {
               onClick={()=>toggleReading('spread')}><BookOpen/><span>두 쪽 보기</span></button>}
           </div>
           <div className="status end">
-            <Tools paper={paper} tr={tr} jump={jump} report={report}/>
+            <Tools paper={paper} tr={tr} jump={jump} report={report} beginReading={readBeginning} listening={listening} listen={listen}/>
             <span>{failed?'메모 저장 실패':saving?'저장 중':<><Check/>자동 저장됨</>}</span></div>
         </footer>}
       </div>
       {paper && <aside id="reader-notes" hidden={!notesVisible} className={expanded?"notes full":"notes"} style={{width:whole?"50%":notesWidth}}>
         <div className="grip" onPointerDown={e=>resize(e,false)}/>
-        <div className="aside-head">{tab==='insights'?<><Sparkles/><b>문헌 분석</b></>:tab==='chat'?<><MessagesSquare/><b>논문 채팅</b></>:<><NotebookPen/><b>논문 메모</b></>}<div className="grow"/>
-          <button className="icon" title={panelName+(tab==='memo'?'와':'과')+' 논문 반반'} onClick={()=>{setExpanded(false);if(!large&&!compact)setLibrary(false);setWhole(!whole)}}><Split/></button>
+        <div className="aside-head">{tab==='paper-notes'?<><NotepadText/><b>논문 정리</b></>:tab==='insights'?<><Sparkles/><b>문헌 분석</b></>:tab==='chat'?<><MessagesSquare/><b>논문 채팅</b></>:<><NotebookPen/><b>논문 메모</b></>}<div className="grow"/>
+          <button className="icon" title={panelName+(tab==='memo'||tab==='paper-notes'?'와':'과')+' 논문 반반'} onClick={()=>{setExpanded(false);if(!large&&!compact)setLibrary(false);setWhole(!whole)}}><Split/></button>
           <button className="icon" title={panelName+(expanded?' 전체 화면 종료':' 전체 화면')} onClick={()=>setExpanded(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button>
           <button className="icon" aria-label={panelName+' 닫기'} onClick={toggleNotes}><X/></button></div>
         <div className="note-tabs"><button aria-pressed={tab==='memo'} onClick={()=>setTab('memo')}><NotebookPen/>메모</button>
+          <button className="pn-tab" aria-pressed={tab==='paper-notes'} onClick={()=>setTab('paper-notes')}><NotepadText/>논문 정리</button>
           <button aria-pressed={tab==='chat'} onClick={()=>{setChatContext('');setTab('chat')}}><MessagesSquare/>논문 채팅</button>
           <button aria-pressed={tab==='insights'} onClick={()=>setTab('insights')}><Sparkles/>문헌 분석</button></div>
+        <PaperNotes key={'notes/'+paper.id} paper={paper} service={tr.service} privacy={privacy}
+          hidden={tab!=='paper-notes'} reveal={revealSource}/>
         <Insights key={paper.id}
           hidden={tab!=='insights'} paper={paper} focus={focus?.id===paper.id?focus:null} service={tr.service} source={tr.options.source}
           privacy={privacy} loading={loading} memo={memo} add={appendMemo} reveal={revealSource} settings={tr.show} connected={tr.connected}

@@ -25,7 +25,7 @@ type Cached = Row & {revision:number}
 
 // Keep only the visible page and its neighbours. Neither changing the
 // translation options nor a late IPC response may mix two reading sessions.
-export function useReadingWindow(flow:Flow|undefined, view:View, body:string, radius:number) {
+export function useReadingWindow(flow:Flow|undefined, view:View, body:string, radius:number, forwardOnly=false) {
   const {paper:{id,pages},page}=view
   const n=page.number
   const {service,options,revision=0,savedReady=true}=flow??{}
@@ -35,7 +35,7 @@ export function useReadingWindow(flow:Flow|undefined, view:View, body:string, ra
   const rows=cache.current.scope===scope?cache.current.rows:undefined
   const numbers=[n]
   if(scope)for(let i=1;i<=radius;i++){
-    if(n-i>0)numbers.unshift(n-i)
+    if(!forwardOnly && n-i>0)numbers.unshift(n-i)
     if(n+i<=pages)numbers.push(n+i)
   }
   const saved=rows?.get(n)
@@ -69,12 +69,12 @@ export function useReadingWindow(flow:Flow|undefined, view:View, body:string, ra
     async function fill(){
       for(let i=1;i<=radius && !cancelled;i++){
         await prefetch(n+i)
-        await prefetch(n-i)
+        if(!forwardOnly)await prefetch(n-i)
       }
     }
     void fill()
     return ()=>{cancelled=true}
-  },[scope,id,n,pages,revision,service,options,radius])
+  },[scope,id,n,pages,revision,service,options,radius,forwardOnly])
   return numbers.map((number):Row=>number===n?active:rows?.get(number)??{number,body:''})
 }
 
@@ -212,7 +212,9 @@ export function useContinuousScroll(enabled:boolean,view:View, left:Pane,right:P
     const other=el===left.current?right.current:left.current
     const follower=other && tracks.current.get(other)
     if(sync && other && follower)restore(other,pos,follower)
-    if(prev?.top!==el.scrollTop){
+    const followingSpeech=el.dataset.readTop===String(el.scrollTop)
+    delete el.dataset.readTop
+    if(prev?.top!==el.scrollTop&&!followingSpeech){
       const page=visiblePage(el,track.sizes)
       want(page===number && !pending.current?0:page)
     }

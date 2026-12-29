@@ -1,4 +1,8 @@
-﻿# 나란히 Windows 통합판 2.0.10
+﻿# 나란히 Windows 통합판 공개 소스
+
+이 폴더는 Windows 2.0.10 공개 소스에 본문 낭독과 논문 정리를 추가한 개발용 빌드입니다. Mac과 Windows의 공통 배포판은 [정식 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/latest)에서 받을 수 있습니다.
+
+[PDF·TXT를 보면서 영어 원문과 한국어 번역 듣기 및 오디오북 저장](AUDIOBOOK.md)
 
 이 디렉터리의 Windows 통합판 자체 소스와 루트의 Resources/Example.pdf, Tests/GenerateExample.swift, Tests/GenerateIcon.swift는 GPL-3.0-only로 제공합니다. © 2026 Naranhi contributors. 법률이 허용하는 범위에서 무보증입니다. [GPL 전문](LICENSE) · [제3자 고지](THIRD-PARTY-NOTICES.txt)
 

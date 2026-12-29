@@ -18,7 +18,7 @@ export function translatedInk(color:string, bold:boolean) {
 
 // Keep non-text elements in their original coordinates. Text that cannot
 // reliably fit never turns the rest of the page into a continuous article.
-function Paragraph({b,page,body}:{b:Box,page:Page,body:boolean}) {
+function Paragraph({b,page,body,indices}:{b:Box,page:Page,body:boolean,indices:Map<Page["lines"][number],number>}) {
   const width=page.width
   const unit=(n:number)=>100*n/width+'cqw'
   const first=b.rows[0],multi=b.rows.length>1
@@ -59,7 +59,7 @@ function Paragraph({b,page,body}:{b:Box,page:Page,body:boolean}) {
     offset=i+v.length
   }
   children.push(b.translation.slice(offset))
-  return <Tag className="tr-block" data-body={body||undefined} data-count={b.rows.length} data-font={labelSize}
+  return <Tag data-runs={original.flatMap(run=>indices.get(run)??[]).join(' ')||undefined} className="tr-block" data-body={body||undefined} data-count={b.rows.length} data-font={labelSize}
     style={{top:unit(b.y-(b.leading-first.height)/2),left:unit(b.x),
       width:unit(b.width),fontSize:unit(labelSize),lineHeight:unit(b.leading),
       textIndent:unit(opening||contact?0:b.indent),textAlign:contact?'left':b.centered?'center':b.right?'right':
@@ -79,6 +79,7 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
       .map(row=>({...row,label:b.translation!==b.text?b.translation:undefined})))
     return {blocks:uniqueLinks(all.filter((b,i)=>!seen.has(i)&&!b.rows[0].preserve)),rects,kept}
   },[page,text])
+  const indices=useMemo(()=>new Map(page.lines.map((line,i)=>[line,i])),[page])
   const group=useMemo(()=>pageBody(blocks),[blocks])
   const root=useRef<HTMLElement>(null)
   useLayoutEffect(()=>{
@@ -194,6 +195,6 @@ export default function Translation({page,text,onConflict}:{page:Page,text:strin
     {rects.map(({x,y,width,height},i)=><img className="scan math-crop" alt="원문 수식" key={'m'+i} src={page.image}
       data-crop={[x,y,width,height].join(',')}
       style={{clipPath:'inset('+[y/page.height,1-(x+width)/page.width,1-(y+height)/page.height,x/page.width].map(n=>n*100+'%').join(' ')+')'}}/>)}
-    {blocks.map((b,i)=><Paragraph key={i} b={b} body={group.body.has(b)} page={page}/>)}
+    {blocks.map((b,i)=><Paragraph key={i} indices={indices} b={b} body={group.body.has(b)} page={page}/>)}
   </article>
 }

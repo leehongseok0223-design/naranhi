@@ -148,7 +148,13 @@ try{
  const systemFamily=await family('.reader-sample')
  assert.equal(await family('p.tr-block'),systemFamily)
  assert.equal(await family('h2.tr-block'),systemFamily)
- assert.ok(await page.locator('p.tr-block').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).textAlign!=='justify')))
+ // Since Windows 2.0.21, only multi-line Korean body paragraphs are justified.
+ const bodyAlignment=await page.locator('p.tr-block').evaluateAll(nodes=>nodes.map(n=>({
+   body:!!n.dataset.body&&Number(n.dataset.count)>1&&/[가-힣]/.test(n.textContent),
+   justified:getComputedStyle(n).textAlign==='justify'
+ })))
+ assert.ok(bodyAlignment.some(n=>n.body))
+ assert.ok(bodyAlignment.every(n=>n.justified===n.body))
  await page.locator('.reading-preferences select').selectOption('custom')
  await page.getByLabel('설치된 글꼴 이름').fill('Naranhi Unknown Font 240')
  await page.locator('.reading-preferences [role=status]').filter({hasText:'찾을 수 없어'}).waitFor()
@@ -189,6 +195,40 @@ try{
  assert.ok(await notes.isVisible())
  assert.equal(await notes.evaluate(n=>n.offsetWidth),310)
  assert.ok(await notes.evaluate(n=>!n.contains(document.activeElement)))
+ {
+   // Save on both sides and return from another page to the correct text layer.
+   await click('논문 정리',notes)
+   await notes.getByLabel('연구 목적').fill('읽기 시간과 회상 점수의 관계')
+   await shots('paper-notes')
+   const captureEvidence=async(selector,label)=>{
+     const text=await page.locator(selector).first().evaluate(el=>{
+       window.getSelection().selectAllChildren(el)
+       return window.getSelection().toString().trim()
+     })
+     assert.ok(text)
+     await click('선택한 문장 담기',notes)
+     const entry=notes.locator('.pn-quote').filter({hasText:label})
+     await entry.waitFor()
+     return {entry,text}
+   }
+   const original=await captureEvidence('.sheet[data-read-side=original] [data-pdf-run="1"]','1쪽 · 원문')
+   await page.getByLabel('다음 쪽').click()
+   await page.waitForFunction(()=>document.querySelector('.pager input').value==='2')
+   const translated=await captureEvidence('[data-page="2"] .sheet[data-read-side=translated] .tr-block[data-body]','2쪽 · 번역')
+   for(const [e,side,n] of [[original,'original',1],[translated,'translated',2],[original,'original',1]]){
+     await e.entry.locator('button').first().click()
+     await page.waitForFunction(({text,side,n})=>{
+       const sel=window.getSelection()
+       return document.querySelector('.pager input').value===String(n)&&
+         sel.anchorNode?.parentElement?.closest('.sheet')?.dataset.readSide===side&&
+         sel.toString().replace(/\s/g,'')===text.replace(/\s/g,'')
+     },{text:e.text,side,n})
+   }
+   assert.equal(await notes.getByLabel('연구 목적').inputValue(),'읽기 시간과 회상 점수의 관계')
+   await click('메모',notes)
+   assert.equal(await notes.getByLabel('논문 메모',{exact:true}).inputValue(),'')
+   console.log('PASS paper notes captures and reveals original and translated sentences across pages without editing the memo')
+ }
  for(const width of [900,1150,1300,1520]){
    await page.setViewportSize({width,height:850})
    assert.ok(await page.locator('.mark-tools').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'toolbar overflow '+width)
