@@ -1,33 +1,85 @@
 name: Microsoft Store MSIX
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published Naranhi release (vX.Y.Z)'
+        type: string
+        required: true
+        default: 'v2.0.44'
 permissions:
   contents: read
 jobs:
   package:
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version: '1.27.5'
-          cache: false
-      - working-directory: windows
-        run: |
-          go test ./...
-          if ($LASTEXITCODE) { exit 1 }
-          go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w -X main.channel=store" -o Naranhi.exe .
-      - shell: pwsh
+      - name: Verify the published installer and package its Unified app
+        id: package
+        shell: pwsh
         env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
           STORE_NAME: ${{ vars.STORE_NAME }}
           STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
           STORE_DISPLAY: ${{ vars.STORE_DISPLAY }}
-        run: ./store/pack.ps1
+        run: ./store/pack.ps1 -Tag $env:RELEASE_TAG
+      # Preserve only a verified package, including for diagnosis if startup fails.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Store-MSIX
-          path: store/*.msix
+          path: ${{ steps.package.outputs.msix }}
           if-no-files-found: error
           retention-days: 5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.x'
+      - name: Verify first launch from the unpacked MSIX in privacy mode
+        shell: pwsh
+        env:
+          VERIFIED_APP: ${{ steps.package.outputs.executable }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP ("store-launch-" + [guid]::NewGuid())
+          $env:APPDATA = Join-Path $root 'Roaming'
+          $env:LOCALAPPDATA = Join-Path $root 'Local'
+          $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $root 'WebView2'
+          $config = Join-Path $env:APPDATA 'NaranhiUnified'
+          New-Item -ItemType Directory -Path $config,$env:LOCALAPPDATA -Force | Out-Null
+          Set-Content -LiteralPath "$config\settings.json" -Value '{"private":true}' -Encoding utf8NoBOM
+          $app = Start-Process -FilePath $env:VERIFIED_APP -WorkingDirectory (Split-Path $env:VERIFIED_APP) -PassThru
+          try {
+            @'
+          import {DatabaseSync} from 'node:sqlite'
+          import {join} from 'node:path'
+          import {setTimeout as sleep} from 'node:timers/promises'
+          const file = join(process.env.APPDATA, 'NaranhiUnified', 'library.db')
+          const deadline = Date.now() + 90000
+          let ready = false
+          while (!ready && Date.now() < deadline) {
+            let db
+            try {
+              db = new DatabaseSync(file, {readOnly:true})
+              const row = db.prepare("SELECT title,page,pages FROM papers WHERE id='demo'").get()
+              ready = row?.title === 'Reading Time and Recall' && row.page === 1 && row.pages === 3
+            } catch {
+              // The first webview load creates and initializes this database.
+            } finally {
+              db?.close()
+            }
+            if (!ready) await sleep(500)
+          }
+          if (!ready) throw Error('The sample did not appear in the isolated library')
+          '@ | node --experimental-sqlite --input-type=module -
+            if ($LASTEXITCODE) { throw 'Store first launch check failed' }
+            $app.Refresh()
+            if ($app.HasExited -or !$app.CloseMainWindow() -or !$app.WaitForExit(20000) -or $app.ExitCode) {
+              throw 'The verified application did not close normally'
+            }
+          } finally {
+            if (!$app.HasExited) { $app.Kill($true) }
+            $app.Dispose()
+          }
