@@ -10,16 +10,13 @@
   const group = section.querySelector('.os-switch')
   const choices = [...group.querySelectorAll('button')]
   const macLink = document.querySelector('.actions a[href="#mac"]')
-  const winLink = document.querySelector('.actions a[href="#windows"]')
+  const winLink = document.querySelector('.actions .store')
   const requirements = document.querySelector('#requirements')
   if (windows) {
-    // releases.js keeps this URL and the installer checksum in sync.
-    winLink.href = section.querySelector('#windows .action').href
-    winLink.classList.add('primary', 'action')
-    winLink.querySelector('span').textContent = 'Windows용 내려받기'
-    macLink.before(winLink)
+    winLink.classList.add('primary')
   } else if (mac) {
     macLink.classList.add('primary')
+    winLink.before(macLink)
     const badge = document.querySelector('.badge [data-version]')
     badge.dataset.version = 'mac'
     badge.textContent = requirements.querySelector('[data-version="mac"]').textContent
@@ -53,8 +50,8 @@
   }
   // Reveal the destination before following an in-page anchor, including
   // links from the installation guide and back/forward navigation.
-  for (const link of [macLink, winLink, ...requirements.querySelectorAll('a[href^="#"]')]) {
-    if (link.hash) link.addEventListener('click', () => select(link.hash.slice(1)))
+  for (const link of [macLink, ...requirements.querySelectorAll('a[href^="#"]')]) {
+    link.addEventListener('click', () => select(link.hash.slice(1)))
   }
   group.hidden = false
   fromHash()

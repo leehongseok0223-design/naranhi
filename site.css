@@ -179,6 +179,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
 #download .os { scroll-margin-top:245px }
 #download .os a { overflow-wrap:anywhere }
 #download #windows-on-mac { color:var(--sun) }
+#windows .btn { margin-top:16px; padding:12px 16px; font-size:16px; justify-content:center; width:100% }
+#windows details { margin-top:16px; font-size:14px }
+#windows summary { color:var(--mint); cursor:pointer; font-weight:700 }
 #download[data-selected] .verify-grid { grid-template-columns:minmax(0,1fr) }
 .step .os { margin-top:18px; padding-top:16px; border-top:1px solid #ffffff1f }
 .step .os b { display:block; font-size:14px; color:var(--mint); margin-bottom:6px }
@@ -224,7 +227,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid #
 .kbd { display:inline-block; padding:0 6px; border:1px solid #c9d5d1; border-bottom-width:2px; border-radius:6px; background:#fff; font-size:.88em; font-weight:650 }
 
 /* 다시 그린 운영체제 창 */
-.mock { border-radius:16px; background:#e9eeec; padding:clamp(18px,3vw,34px); border:1px solid var(--line); position:sticky; top:96px }
+.mock { border-radius:16px; background:#e9eeec; padding:clamp(18px,3vw,34px); border:1px solid var(--line); position:sticky; top:96px; overflow-wrap:anywhere }
 .dlg { background:#fff; border-radius:14px; box-shadow:0 20px 50px -18px #0b2c2766,0 0 0 1px #00000010; padding:26px 24px 20px; max-width:380px; margin:auto; font-size:14px; line-height:1.55; color:#1c1c1e }
 .dlg.mac { text-align:center }
 .dlg .app-ico { width:56px; height:56px; margin:0 auto 12px; border-radius:13px; background:var(--pine); display:grid; place-items:center }

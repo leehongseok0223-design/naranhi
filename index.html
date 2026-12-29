@@ -25,10 +25,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://api.github.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <title>나란히 · 원문과 번역을 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=8">
+  <link rel="stylesheet" href="site.css?v=9">
   <script defer src="gallery.js?v=2"></script>
   <script defer src="copy.js?v=201b"></script>
-  <script defer src="downloads.js?v=2"></script>
+  <script defer src="downloads.js?v=3"></script>
   <script defer src="releases.js?v=3"></script>
 </head>
 <body id="top">
@@ -80,13 +80,13 @@
         <h1 id="headline">원문과 번역을,<br><em>나란히</em> 읽습니다.</h1>
         <p class="lead">PDF 논문을 열면 원문 옆에 번역이 펼쳐집니다. 이미 구독 중인 ChatGPT나 Claude로 번역하고, 스캔 논문은 기기에서 글자를 읽습니다. 근거 문장과 그림은 메모와 함께 논문별로 모입니다.</p>
         <div class="actions">
+          <a class="btn store" href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR" aria-label="Microsoft Store에서 설치 (Windows)" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg>Microsoft Store에서 설치</a>
           <a class="btn" href="#mac" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-term"/></svg>Mac에 설치하기</a>
-          <a class="btn" href="#windows" aria-describedby="requirements"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Windows 설치 안내</span></a>
           <a class="btn" href="#example">기능 미리보기 ↓</a>
           <a class="btn" href="https://github.com/leehongseok0223-design/naranhi"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
         </div>
         <p class="req" id="requirements">
-          <span><span data-version="windows">2.0.43</span> · <a href="#windows">Windows 10·11(64비트)</a></span>
+          <span>GitHub <span data-version="windows">2.0.43</span> · <a href="#windows">Windows 10·11(64비트)</a></span>
           <span><a href="#mac">Mac<span data-version="mac" hidden>2.0.43</span>(Apple Silicon, macOS 13 이상)</a></span>
           <a href="install.html">설치 안내</a>
         </p>
@@ -235,7 +235,7 @@
         <h2 id="download-title">설치는 세 단계.</h2>
         <div class="steps3">
           <div class="step" id="install">
-            <h3>설치 파일 받기</h3>
+            <h3>나란히 설치하기</h3>
             <div class="os-switch" role="group" aria-label="설치할 컴퓨터" hidden>
               <button type="button" aria-controls="mac">Mac</button>
               <button type="button" aria-controls="windows">Windows</button>
@@ -249,20 +249,31 @@
               <div class="code"><button class="copycode">코드 복사</button><pre>curl -fsSL https://leehongseok0223-design.github.io/naranhi/install.sh | sh</pre></div>
             </div>
             <div class="os" data-os="windows" id="windows">
-              <b>Windows 10·11 (64비트)</b>
-              <p id="windows-on-mac" hidden>이 파일은 Windows PC에서만 실행됩니다. 이 Mac에 설치하려면 위에서 Mac을 선택하세요.</p>
-              <p><a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/Naranhi-Unified-Windows-x64.exe">Windows용 설치 파일(.exe)</a>을 받아 실행하고 설치 폴더를 고르세요. Microsoft Edge WebView2가 필요합니다.</p>
+              <b>Windows 10(버전 2004 이상)·11 x64</b>
+              <p id="windows-on-mac" hidden>Windows PC용입니다. 이 Mac에 설치하려면 위에서 Mac을 선택하세요.</p>
+              <p>아래 버튼으로 Microsoft Store의 나란히 페이지를 열고 <strong>설치</strong>를 누르세요.</p>
+              <a class="btn primary" href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR"><svg aria-hidden="true"><use href="#i-win"/></svg>Microsoft Store 열기</a>
+              <details>
+                <summary>스토어를 이용할 수 없나요?</summary>
+                <p>GitHub에서 <a class="action" href="https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/Naranhi-Unified-Windows-x64.exe">Windows 설치 파일(.exe)</a>을 받을 수 있습니다. 이 파일에는 디지털 서명이 없습니다. 아래에서 SHA-256을 확인하세요.</p>
+                <p>경고가 뜨면 보안 설정을 유지하고 해당 안내를 확인하세요.</p>
+                <nav class="symptoms" aria-label="GitHub 설치 파일 경고">
+                  <a href="install.html#edge">Edge · “일반적으로 다운로드되지 않습니다”</a>
+                  <a href="install.html#pc-protect">Windows · “Windows의 PC 보호”</a>
+                  <a href="install.html#smart-app-control">Windows · 스마트 앱 컨트롤 차단</a>
+                </nav>
+              </details>
             </div>
           </div>
           <div class="step">
-            <h3>경고가 뜨면 이렇게</h3>
-            <p>디지털 서명과 Apple 공증이 없는 무료 앱이라 처음 한 번 확인 창이 뜰 수 있습니다. 지금 보이는 화면을 고르세요.</p>
+            <h3>처음 실행하기</h3>
+            <p data-os="windows">설치가 끝나면 Windows 시작 메뉴에서 <strong>나란히</strong>를 여세요. 창이 열리지 않으면 Microsoft Edge WebView2가 설치되어 있는지 확인하세요.</p>
+            <p data-os="mac">응용 프로그램에서 나란히를 여세요. Mac에서 확인 창이 뜨면 아래에서 해당 문구를 선택하세요.</p>
             <nav class="symptoms" aria-label="설치하다 막힌 화면 고르기">
               <a data-os="mac" href="install.html#mac-safari">Safari · “파일을 열 수 없습니다”</a>
               <a data-os="mac" href="install.html#mac-unverified">Mac · “악성 코드가 없음을 확인할 수 없습니다”</a>
               <a data-os="mac" href="install.html#mac-damaged">Mac · “손상되었기 때문에 열 수 없습니다”</a>
-              <a data-os="windows" href="install.html#pc-protect">Windows · “Windows의 PC 보호”</a>
-              <a data-os="windows" href="install.html#smart-app-control">Windows · “스마트 앱 컨트롤이 차단했습니다”</a>
+              <a data-os="windows" href="install.html#webview2">Windows · 창이 비거나 열리지 않아요</a>
               <a href="install.html">다른 화면 보기 →</a>
             </nav>
           </div>
@@ -275,7 +286,7 @@
         </div>
 
         <details class="verify">
-          <summary>내려받은 파일이 배포본과 같은지 확인하기 (SHA-256)</summary>
+          <summary>GitHub에서 받은 EXE 또는 ZIP 확인하기 (SHA-256)</summary>
           <div class="verify-grid">
             <div class="vbox" data-os="windows"><h3>Windows PowerShell</h3><p><b>True</b>가 나오면 배포 파일과 같습니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(Get-FileHash -Algorithm SHA256 -LiteralPath "$HOME\Downloads\Naranhi-Unified-Windows-x64.exe").Hash -eq 'c44111f56dcc2b87b652481df9d38eb27f8965b90b2ddbc3fab16ca5cff529fe'</pre></div></div>
             <div class="vbox" data-os="mac"><h3>Mac 터미널</h3><p><b>OK</b>가 나오면 배포 파일과 같습니다. 터미널 한 줄 설치는 이 확인을 자동으로 합니다.</p><div class="code"><button class="copycode">코드 복사</button><pre>(cd "$HOME/Downloads" &amp;&amp; printf '%s\n' '107ed4e19e88ee8e928dcc8b277110752a1e7cd05206a8a99b44ade0ecf74acc  Naranhi-Unified-Mac.zip' | shasum -a 256 -c -)</pre></div></div>
@@ -288,8 +299,9 @@
       <div class="wrap split">
         <div>
           <p class="eyebrow">업데이트</p>
-          <h2 id="updates-title">새 버전은 앱이 알려 줍니다.</h2>
-          <p class="sub">앱을 열 때와 실행 중 하루 한 번 GitHub에서 새 정식 버전을 확인합니다. Mac과 Windows에서 ‘업데이트하기’를 누르면 새 파일을 검증하고 앱을 교체한 뒤 다시 엽니다. 보관함과 번역은 그대로 유지됩니다.</p>
+          <h2 id="updates-title">새 버전으로 업데이트하기</h2>
+          <p class="sub">스토어에서 설치했다면 <a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR">Microsoft Store</a>에서 업데이트하세요. GitHub와 스토어의 게시 시점은 다를 수 있습니다.</p>
+          <p class="sub">GitHub에서 직접 설치한 Windows판과 Mac판은 앱에서 <strong>설정 → 업데이트 확인 → 업데이트하기</strong>를 선택하세요. 보관함과 번역은 그대로 유지됩니다.</p>
           <a class="more" href="updates.html">업데이트 소식 전체 보기 →</a>
         </div>
         <div id="release-history">

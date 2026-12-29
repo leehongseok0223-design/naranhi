@@ -4,7 +4,9 @@
 
 ## 설치와 파일 확인
 
-먼저 내려받은 **설치 EXE 또는 ZIP 파일**의 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
+**Windows**에서는 [Microsoft Store에서 나란히](https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&gl=KR)를 열고 **설치**를 누르세요. Windows 10 버전 2004 이상 또는 Windows 11(x64)과 Microsoft Edge WebView2 런타임이 필요합니다. 스토어에서 설치하면 별도로 EXE를 받거나 아래 파일 확인 명령을 실행할 필요가 없습니다.
+
+**GitHub에서 직접 받은 EXE 또는 ZIP**은 SHA-256을 [Windows 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43) 또는 [Mac 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.43)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 
 <details>
 <summary>다운로드 폴더에 있는 Windows 2.0.43 · Mac 2.0.43 파일을 확인하는 명령</summary>
@@ -25,7 +27,7 @@
 
 </details>
 
-- **[Windows 설치](https://leehongseok0223-design.github.io/naranhi/#install)** · 설치 EXE를 실행하고 설치 폴더를 선택하세요. Microsoft Edge WebView2 런타임이 필요합니다. 이 버전에는 디지털 서명이 없습니다. Smart App Control이 차단하면 보안 설정을 유지하고 서명된 버전을 기다려 주세요.
+- **스토어를 이용할 수 없는 Windows PC**에서는 [Windows 설치 안내](https://leehongseok0223-design.github.io/naranhi/#windows)의 ‘스토어를 이용할 수 없나요?’를 펼치면 GitHub 설치 파일을 받을 수 있습니다. 이 EXE에는 디지털 서명이 없습니다. 보안 경고가 뜨면 실행하지 말고 [설치 도움말](https://leehongseok0223-design.github.io/naranhi/install.html)을 확인하세요.
 - **[Mac 설치](https://leehongseok0223-design.github.io/naranhi/#mac)** · Apple Silicon Mac(macOS 13 이상)에서 **터미널**을 열고 아래 한 줄을 붙여 넣으세요. 최신 앱을 내려받아 릴리스의 SHA-256과 대조하고, 일치할 때만 응용 프로그램 폴더에 설치해 엽니다. 이렇게 설치하면 보안 경고 창 없이 열립니다. 다음 업데이트는 앱 설정에서 확인하세요. 보관함은 유지됩니다. 스크립트 내용은 [install.sh](install.sh)에서 볼 수 있습니다.
 
   ```sh
@@ -196,15 +198,17 @@ Windows 2.0.33에서는 첫 쪽의 교신저자와 이메일, DOI, 저작권을 
 
 ## 업데이트
 
+**Microsoft Store에서 설치했다면** [스토어의 나란히 페이지](https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&gl=KR)에서 업데이트하세요. GitHub와 스토어의 게시 시점은 다를 수 있습니다.
+
 **설정 ⚙ → 개인정보 및 업데이트**에서 현재 버전을 확인하세요. 2.0.34부터 인터넷 연결이 없어도 설정 상단에 버전이 표시됩니다. 업데이트 알림에는 현재 버전과 새 버전이 함께 표시됩니다.
 
 **새 버전 알림**은 기본으로 켜져 있습니다. 앱을 열 때와 실행 중 하루 한 번 GitHub에서 운영체제에 맞는 정식 릴리스를 확인합니다. 이 요청에 논문과 메모는 포함되지 않습니다. 앱을 종료하거나 개인정보 보호 모드를 켜면 확인을 중단합니다.
 
-**설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
+**GitHub에서 직접 설치했다면** **설정 → 업데이트 확인 → 업데이트하기**를 선택하세요. 알림을 꺼도 직접 확인할 수 있습니다. 2.0.34에서는 **설정 → 개인정보 및 업데이트 → 지금 확인**을 누르세요.
 
 **Windows 2.0.5 이하**에서는 [2.0.43 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.43/Naranhi-Unified-Windows-x64.exe)을 한 번 직접 설치하세요. 작업을 저장하고 앱을 종료한 뒤 기존 폴더를 선택합니다. 기존 앱을 먼저 삭제할 필요가 없습니다.
 
-**Windows 2.0.6 설치판부터** 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
+**Windows 2.0.6 이상 EXE 설치판**은 다음 버전 알림에서 **업데이트하기**를 누르면 설치 파일의 크기와 GitHub SHA-256을 확인합니다. 번역이 진행 중이면 끝날 때까지 기다리세요. 앱이 저장을 마치고 닫히면 실행 파일을 교체하고 다시 엽니다. 보관함과 번역 기록은 유지합니다. Mac 2.0.34부터는 앱에서 다음 버전으로 직접 업데이트할 수 있습니다. 앱에서 업데이트를 진행할 수 없으면 배포 사이트에서 설치하세요.
 
 ## 문제 해결
 

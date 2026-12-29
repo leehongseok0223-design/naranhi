@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>설치 도움말 · 나란히</title>
   <link rel="icon" href="windows/web/favicon.ico">
-  <link rel="stylesheet" href="site.css?v=2">
+  <link rel="stylesheet" href="site.css?v=9">
   <script defer src="copy.js?v=201b"></script>
 </head>
 <body id="top">
@@ -40,16 +40,17 @@
       <div class="wrap">
         <p class="eyebrow">설치 도움말</p>
         <h1>설치가 막혔을 때</h1>
-        <p>나란히는 디지털 서명과 Apple 공증이 없는 무료 앱이라 처음 한 번 확인 창이 뜰 수 있습니다. 지금 보이는 화면을 고르면 누를 곳을 차례로 보여 드립니다.</p>
+        <p>Windows에서는 <a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR"><b>Microsoft Store에서 나란히 설치</b></a>를 선택하세요. GitHub의 EXE 파일은 따로 받지 않아도 됩니다.</p>
+        <p>설치나 실행이 막혔다면 지금 보이는 화면을 고르세요.</p>
         <nav class="pick" aria-label="지금 보이는 화면 고르기">
           <a href="#mac-safari"><small>Mac · Safari</small><span>“Safari는 파일을 열 수 없습니다”가 떠요</span></a>
           <a href="#mac-terminal"><small>Mac · 추천</small><span>터미널 한 줄로 경고 없이 설치하기</span></a>
           <a href="#mac-unverified"><small>Mac</small><span>“악성 코드가 없음을 확인할 수 없습니다”가 떠요</span></a>
           <a href="#mac-damaged"><small>Mac</small><span>“손상되었기 때문에 열 수 없습니다”가 떠요</span></a>
           <a href="#mac-requirements"><small>Mac</small><span>“Apple Silicon Mac이 필요합니다”가 떠요</span></a>
-          <a href="#edge"><small>Windows · Edge</small><span>“일반적으로 다운로드되지 않습니다”가 떠요</span></a>
-          <a href="#pc-protect"><small>Windows</small><span>“Windows의 PC 보호”가 떠요</span></a>
-          <a href="#smart-app-control"><small>Windows</small><span>“스마트 앱 컨트롤”이 차단했어요</span></a>
+          <a href="#edge"><small>GitHub EXE · Edge</small><span>“일반적으로 다운로드되지 않습니다”가 떠요</span></a>
+          <a href="#pc-protect"><small>GitHub EXE · Windows</small><span>“Windows의 PC 보호”가 떠요</span></a>
+          <a href="#smart-app-control"><small>GitHub EXE · Windows</small><span>“스마트 앱 컨트롤”이 차단했어요</span></a>
           <a href="#webview2"><small>Windows</small><span>설치했는데 창이 비어 있거나 열리지 않아요</span></a>
           <a href="#connect"><small>공통</small><span>ChatGPT·Claude 연결이 안 돼요</span></a>
           <a href="#verify"><small>공통</small><span>받은 파일이 진짜인지 확인하고 싶어요</span></a>
@@ -171,7 +172,7 @@ SHA-256 확인: e12ebdb3a86b9d5567bc…
           <ol>
             <li><span>Apple 메뉴 → <b>이 Mac에 관하여</b>에서 ‘칩’이 Apple M으로 시작하는지 봅니다.</span></li>
             <li><span>macOS 버전이 13 미만이면 <b>시스템 설정 → 일반 → 소프트웨어 업데이트</b>로 올린 뒤 다시 실행합니다.</span></li>
-            <li><span>Intel Mac은 아직 지원하지 않습니다. Windows PC가 있다면 Windows판을 쓰세요.</span></li>
+            <li><span>Intel Mac은 아직 지원하지 않습니다. Windows PC가 있다면 <a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR">Microsoft Store에서 나란히를 설치</a>하세요.</span></li>
           </ol>
           <a class="back" href="#top">↑ 다른 화면 고르기</a>
         </div>
@@ -187,22 +188,19 @@ SHA-256 확인: e12ebdb3a86b9d5567bc…
     <section class="guide" id="edge" aria-labelledby="edge-title">
       <div class="wrap guide-grid">
         <div>
-          <p class="eyebrow">Windows · Edge</p>
+          <p class="eyebrow">GitHub EXE · Edge</p>
           <h2 id="edge-title">“일반적으로 다운로드되지 않습니다”가 떠요</h2>
-          <p class="why">내려받은 사람이 아직 많지 않은 설치 파일에 Edge가 붙이는 안내입니다. 파일을 지킬지 직접 고르면 됩니다.</p>
+          <p class="why">GitHub에서 Windows용 설치 파일을 받을 때 Edge가 표시하는 경고입니다.</p>
           <ol>
-            <li><span>다운로드 목록에서 파일 이름 옆 <b>…</b>(더 보기)를 누릅니다.</span></li>
-            <li><span><b>유지</b>를 누릅니다.</span></li>
-            <li><span>다음 창에서 <b>자세히 표시</b>를 누른 뒤 <b>그래도 계속</b>을 누릅니다.</span></li>
+            <li><span>경고가 뜬 파일은 실행하지 말고 다운로드 창을 닫으세요.</span></li>
+            <li><span><a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR">Microsoft Store에서 나란히</a>를 열고 <b>설치</b>를 누르세요.</span></li>
           </ol>
-          <p class="note">출처가 이 사이트나 GitHub 릴리스인지 확인하세요. 다른 곳에서 받은 파일이라면 유지하지 말고 삭제하세요.</p>
           <a class="back" href="#top">↑ 다른 화면 고르기</a>
         </div>
         <div class="mock" aria-hidden="true">
           <div class="dlg" style="max-width:400px">
             <h4 style="font-size:14px">다운로드</h4>
-            <div class="rowx" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:8px;background:#f3f3f3;font-size:12.5px"><svg style="width:22px;height:22px;flex:none"><use href="#warn"/></svg><span>Naranhi-Unified-Windows-x64.exe은(는) 일반적으로 다운로드되지 않습니다. 열기 전에 Naranhi-Unified-Windows-x64.exe을(를) 신뢰하는지 확인하세요.</span><span class="b hit" style="padding:2px 8px">…</span></div>
-            <div style="margin-top:10px;margin-left:auto;width:150px;border-radius:8px;box-shadow:0 6px 20px #0002;background:#fff;font-size:12.5px;overflow:hidden"><div class="b hit" style="border-radius:0;background:#fff;text-align:left">유지</div><div style="padding:7px 10px">삭제</div><div style="padding:7px 10px">이 파일이 안전하다고 보고</div></div>
+            <div class="rowx" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:8px;background:#f3f3f3;font-size:12.5px"><svg style="width:22px;height:22px;flex:none"><use href="#warn"/></svg><span>Naranhi-Unified-Windows-x64.exe은(는) 일반적으로 다운로드되지 않습니다. 열기 전에 Naranhi-Unified-Windows-x64.exe을(를) 신뢰하는지 확인하세요.</span><span class="b" style="padding:2px 8px">…</span></div>
           </div>
         </div>
       </div>
@@ -211,24 +209,22 @@ SHA-256 확인: e12ebdb3a86b9d5567bc…
     <section class="guide" id="pc-protect" aria-labelledby="pc-title">
       <div class="wrap guide-grid">
         <div>
-          <p class="eyebrow">Windows</p>
+          <p class="eyebrow">GitHub EXE · Windows</p>
           <h2 id="pc-title">“Windows의 PC 보호”가 떠요</h2>
           <p class="why">디지털 서명이 없는 설치 파일을 처음 실행할 때 Microsoft Defender SmartScreen이 띄우는 파란 창입니다.</p>
           <ol>
-            <li><span>본문 아래의 <b>추가 정보</b>를 누릅니다.</span></li>
-            <li><span>앱 이름이 <b>Naranhi-Unified-Windows-x64.exe</b>인지 확인합니다.</span></li>
-            <li><span>오른쪽 아래에 생긴 <b>실행</b>을 누르면 설치 창이 열립니다.</span></li>
+            <li><span><b>실행 안 함</b>을 눌러 창을 닫으세요.</span></li>
+            <li><span><a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR">Microsoft Store에서 나란히</a>를 열고 <b>설치</b>를 누르세요.</span></li>
           </ol>
-          <p class="note">조직(학교·회사)에서 관리하는 PC는 ‘실행’ 버튼이 없을 수 있습니다. 이때는 관리자에게 문의하세요.</p>
+          <p class="note">학교나 회사에서 Microsoft Store를 제한한 경우에는 관리자에게 문의하세요.</p>
           <a class="back" href="#top">↑ 다른 화면 고르기</a>
         </div>
         <div class="mock" aria-hidden="true">
           <div class="dlg win">
             <h4>Windows의 PC 보호</h4>
             <p>Microsoft Defender SmartScreen에서 인식할 수 없는 앱의 시작을 차단했습니다. 이 앱을 실행하면 PC가 위험에 노출될 수 있습니다.</p>
-            <span class="link b hit" style="border:0;padding:2px 4px">추가 정보</span>
-            <p style="margin-top:14px">앱: Naranhi-Unified-Windows-x64.exe<br>게시자: 알 수 없는 게시자</p>
-            <div class="btns" style="margin-top:22px"><span class="b hit">실행</span><span class="b">실행 안 함</span></div>
+            <span class="link b" style="border:0;padding:2px 4px">추가 정보</span>
+            <div class="btns" style="margin-top:22px"><span class="b hit">실행 안 함</span></div>
           </div>
         </div>
       </div>
@@ -237,13 +233,12 @@ SHA-256 확인: e12ebdb3a86b9d5567bc…
     <section class="guide" id="smart-app-control" aria-labelledby="sac-title">
       <div class="wrap guide-grid">
         <div>
-          <p class="eyebrow">Windows</p>
+          <p class="eyebrow">GitHub EXE · Windows</p>
           <h2 id="sac-title">“스마트 앱 컨트롤”이 차단했어요</h2>
           <p class="why">스마트 앱 컨트롤이 켜진 Windows 11은 서명 없는 앱을 앱마다 허용하는 방법이 없습니다. 이 기능을 끄면 PC 전체의 보호가 약해지므로, 나란히 때문에 끄는 것은 권하지 않습니다.</p>
           <ol>
             <li><span><b>확인</b>을 눌러 창을 닫습니다. 보안 설정은 그대로 두세요.</span></li>
-            <li><span>서명된 버전이 나오면 그때 다시 설치하세요. 소식은 <a href="updates.html">업데이트 소식</a>에서 확인할 수 있습니다.</span></li>
-            <li><span>Mac이 있다면 Mac판을 먼저 써 볼 수 있습니다.</span></li>
+            <li><span><a href="https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&amp;gl=KR">Microsoft Store에서 나란히</a>를 열고 <b>설치</b>를 누르세요.</span></li>
           </ol>
           <a class="back" href="#top">↑ 다른 화면 고르기</a>
         </div>
@@ -301,9 +296,9 @@ SHA-256 확인: e12ebdb3a86b9d5567bc…
         <div>
           <p class="eyebrow">공통</p>
           <h2 id="verify-title">받은 파일이 진짜인지 확인하고 싶어요</h2>
-          <p class="why">릴리스마다 파일의 SHA-256 값을 함께 올립니다. 내려받은 파일의 값이 같으면 배포한 파일 그대로입니다. 값이 같아도 앱의 안전성 자체를 보장하지는 않습니다.</p>
+          <p class="why">GitHub에서 EXE나 ZIP을 직접 받았다면 SHA-256으로 배포한 파일과 같은지 확인할 수 있습니다. Microsoft Store에서 설치했다면 이 과정은 건너뛰세요.</p>
           <ol>
-            <li><span><a href="./#download">내려받기</a> 아래 ‘SHA-256 확인하기’를 펼쳐 운영체제에 맞는 명령을 복사합니다.</span></li>
+            <li><span><a href="./#download">내려받기</a> 아래 ‘GitHub에서 받은 EXE 또는 ZIP 확인하기’를 펼쳐 운영체제에 맞는 명령을 복사합니다.</span></li>
             <li><span>Windows는 PowerShell, Mac은 터미널에 붙여 넣습니다.</span></li>
             <li><span>Windows는 <b>True</b>, Mac은 <b>OK</b>가 나오면 같은 파일입니다. 다르면 실행하지 말고 다시 받으세요.</span></li>
           </ol>
