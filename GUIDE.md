@@ -6,7 +6,7 @@
 
 **GitHub 2.0.44** · [Windows x64 설치 파일](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Windows-x64.exe) · [Apple Silicon Mac ZIP](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Mac.zip)
 
-**Windows**에서는 [Microsoft Store에서 나란히](https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&gl=KR)를 설치할 수도 있습니다. 스토어판 2.0.44는 아직 인증 전입니다. 스토어에서 설치했다면 업데이트도 스토어에서 받으세요. Windows 10 버전 2004 이상 또는 Windows 11(x64)과 Microsoft Edge WebView2 런타임이 필요합니다.
+**Windows**에서는 [Microsoft Store에서 나란히](https://apps.microsoft.com/detail/9NX313D0Z04R?hl=ko-KR&gl=KR)를 설치할 수도 있습니다. 스토어판 2.0.44는 Microsoft 인증을 통과하면 자동으로 게시됩니다. 스토어에서 설치했다면 업데이트도 스토어에서 받으세요. Windows 10 버전 2004 이상 또는 Windows 11(x64)과 Microsoft Edge WebView2 런타임이 필요합니다.
 
 **GitHub에서 직접 받은 EXE 또는 ZIP**은 SHA-256을 [2.0.44 릴리스](https://github.com/leehongseok0223-design/naranhi/releases/tag/v2.0.44)의 값과 대조하세요. 값이 다르거나 악성 소프트웨어 경고가 뜨면 실행하지 마세요. 값이 일치해도 앱의 안전성이 보장되지는 않습니다.
 

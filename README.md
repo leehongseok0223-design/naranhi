@@ -6,7 +6,7 @@
 </p>
 
 **GitHub 2.0.44** · [Windows x64 EXE](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Windows-x64.exe) · [Apple Silicon Mac ZIP](https://github.com/leehongseok0223-design/naranhi/releases/download/v2.0.44/Naranhi-Unified-Mac.zip) · [파일 확인](GUIDE.md#설치와-파일-확인)<br>
-Microsoft Store판 2.0.44는 아직 인증 전입니다.
+Microsoft Store판 2.0.44도 인증 심사에 제출했으며, 통과하면 자동으로 게시됩니다.
 
 **나란히**는 PDF 원문과 번역을 한 화면에서 읽고 들으며, 근거 문장과 그림을 논문별로 정리하는 리더입니다.
 
